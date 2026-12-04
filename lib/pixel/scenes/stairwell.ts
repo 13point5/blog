@@ -4,8 +4,8 @@ import { copyFrame, develop, draw, frame, lookup, type Frame, type Light, type L
 import { FLIGHTS, H, PALETTE, START, W, flightPanels, world, type World } from "../stairwell";
 import { pose, stairsMachine } from "../../machines/stairs";
 
-// The blog page's picture: a stairwell with walls full of portraits, after a
-// watercolour of the moving staircases. The place itself is in ../stairwell.ts
+// The blog page's picture: a library in a stairwell, its walls all books,
+// composed after a watercolour of the moving staircases. The place itself is in ../stairwell.ts
 // and is drawn in perspective by ../render3d.ts; whose turn it is to swing is
 // lib/machines/stairs.ts. This file keeps the drawing cheap: everything that
 // is standing still is drawn once and kept, and only the flight that is
@@ -53,10 +53,10 @@ function build(s: State, k: Kept, ms: number) {
 
 export const stairwell: Scene<State> = {
   w: W, h: H, fps: 15, poster: 0,
-  alt: "Pixel art of a tall stairwell seen from above, its walls crowded with gilt-framed portraits and lit by lanterns. Wooden staircases swing slowly from one landing to another.",
-  init: (rng) => ({
+  alt: "Pixel art of a tall library stairwell seen from above, its walls lined with books from top to bottom and lit by lanterns. Wooden staircases swing slowly from one landing to another.",
+  init: () => ({
     stairs: createActor(stairsMachine, { input: { berths: [...START] } }).start(),
-    place: world(rng),
+    place: world(),
     work: frame(W, H),
     colours: lookup(PALETTE),
     image: null,

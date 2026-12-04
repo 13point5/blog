@@ -140,9 +140,7 @@ test("stairwell: no flight is ever in another's way, wherever the others are ber
 });
 
 test("stairwell: the picture is drawn in the palette and nothing else", () => {
-  let seed = 7;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-  const w = S.world(rnd);
+  const w = S.world();
   const fr = R.frame(S.W, S.H);
   R.draw(fr, w.cam, w.day, w.fixed);
   S.FLIGHTS.forEach((f, i) => R.draw(fr, w.cam, w.day, S.flightPanels(f, f.berths[S.START[i]], 10 + i * 10)));

@@ -1,8 +1,8 @@
 // The stairwell on the blog page, as a place: a square well with a landing in
-// each corner at every other floor, walls hung with pictures, lanterns, and
-// flights of stairs that swing round from one landing to another. This file
-// only says what is where (render3d.ts draws it), and imports nothing but
-// that, so it can be drawn and tested outside a browser.
+// each corner at every other floor, walls that are bookcases from top to
+// bottom, lanterns, and flights of stairs that swing round from one landing
+// to another. This file only says what is where (render3d.ts draws it), and
+// imports nothing but that, so it can be drawn and tested outside a browser.
 
 import { add, box, camera, flat, hex, mul, type Camera, type Lamp, type Light, type Paint, type Panel, type V3 } from "./render3d";
 
@@ -71,6 +71,8 @@ export const PALETTE = [
   "#4e4038", "#58463c", "#664c3d", "#6a544a", "#78543f", "#795e4e", "#886a58", "#8b5f47", "#987a66", "#9b6b4f", "#a87859",
   "#af886c", "#bd9a7f", "#be7f57", "#cf9465", "#deaa77", "#e9c497", "#efdabe", "#fff3cf",
   "#667274", "#3f5560", "#34424f", "#4f6a5a", "#7b3a30", "#a2533c", "#b8923f", "#d9b65a", "#8a6a2c", "#d2a183",
+  // and a few deeper ones, for books in the shade
+  "#3a4f44", "#5a3a52", "#2a3644",
 ].map(hex);
 
 const hash = (x: number, y: number, seed = 0) => {
@@ -79,23 +81,41 @@ const hash = (x: number, y: number, seed = 0) => {
   h ^= h >>> 16;
   return (h >>> 0) / 4294967296;
 };
-/** Soft blotches, like a wash of paint: 0 to 1. */
-const blotch = (x: number, y: number, seed: number) => {
-  const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
-  const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
-  const a = hash(xi, yi, seed), b = hash(xi + 1, yi, seed), c = hash(xi, yi + 1, seed), d = hash(xi + 1, yi + 1, seed);
-  return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
-};
-
-const PLASTER = hex("#dba873"), WOOD = hex("#8f6248"), NOSING = hex("#c9986f"), RISER = hex("#5c4034"), STRING = hex("#6b4a3a");
+const WOOD = hex("#8f6248"), NOSING = hex("#c9986f"), RISER = hex("#5c4034"), STRING = hex("#6b4a3a");
 const RAIL = hex("#7a4f3a"), POST = hex("#6f4a38"), KNOB = hex("#c98a5e"), SPINDLE = hex("#d6ab84"), UNDER = hex("#4e4038");
-const GOLD = hex("#d9b65a"), GOLD_DARK = hex("#8a6a2c"), GOLD_MID = hex("#b8923f");
+const GOLD = hex("#d9b65a");
 
-/** A plastered wall `w` paces by `h`, washed unevenly, darker toward the skirting of each floor. */
-const plaster = (w: number, h: number, seed: number): Paint => (u, v, out) => {
-  const k = 0.9 + 0.2 * (blotch(u * w * 0.45, v * h * 0.45, seed) * 0.65 + blotch(u * w * 1.4, v * h * 1.4, seed + 7) * 0.35);
-  out[0] = PLASTER[0] * k; out[1] = PLASTER[1] * k; out[2] = PLASTER[2] * k;
-  return true;
+// mostly the browns, reds and ochres of old bindings, with a few greens and blues among them
+const BOOKS = [
+  "#7b3a30", "#a2533c", "#5a2a26", "#8b5f47", "#78543f", "#58463c", "#9b6b4f", "#b8923f", "#af886c", "#c4ae9d", "#bd9a7f", "#8a6a2c",
+  "#7b3a30", "#a2533c", "#78543f", "#4f6a5a", "#3a4f44", "#34424f", "#3f5560", "#5a3a52",
+].map(hex);
+const CASE = hex("#8a6248"), SHADOW = hex("#3a2e2a");
+const SHELF = 1.4, BOARD = 0.17, BAY = 3.4, UPRIGHT = 0.22, PAIR = 0.58;
+
+/**
+ * A wall of bookcases, `w` paces by `h`: a shelf every pace and a half, an
+ * upright every few paces, and between them books of every width, height and
+ * colour, some with a gilt band, and here and there a gap where one is out.
+ */
+const bookcase = (w: number, h: number, seed: number): Paint => (u, v, out) => {
+  const set = (c: V3, k = 1) => { out[0] = c[0] * k; out[1] = c[1] * k; out[2] = c[2] * k; return true; };
+  const x = u * w, y = v * h;
+  const row = Math.floor(y / SHELF), down = y - row * SHELF; // how far below the board above
+  const open = SHELF - BOARD;
+  if (down > open) return set(CASE, down < open + 0.07 ? 1.3 : 1); // the board the books stand on, its front edge catching the light
+  const inBay = x % BAY;
+  if (inBay < UPRIGHT) return set(CASE, inBay < 0.07 ? 1.15 : 0.85);
+  // books come two to a stretch of shelf, the stretch divided unevenly between them
+  const pair = Math.floor(x / PAIR), t = x / PAIR - pair, split = 0.36 + 0.28 * hash(pair, row, seed);
+  const book = pair * 2 + (t > split ? 1 : 0);
+  const r = (k: number) => hash(book, row * 7 + k, seed + 3);
+  const tall = open * (0.6 + 0.36 * r(1));
+  if (r(2) < 0.06 || down < open - tall) return set(SHADOW, down < 0.22 ? 0.7 : 1); // a gap, or the dark above a short book
+  const across = t > split ? (t - split) / (1 - split) : t / split; // 0 to 1 across the spine
+  const up = (open - down) / tall; // 0 at the foot of the book, 1 at its head
+  if (r(3) < 0.28 && Math.abs(up - (0.25 + 0.5 * r(4))) < 0.07) return set(GOLD, 0.85); // a gilt band
+  return set(BOOKS[Math.floor(r(5) * BOOKS.length)], (0.88 + 0.24 * r(6)) * (across < 0.2 ? 1.16 : across > 0.82 ? 0.7 : 1));
 };
 
 /** Floorboards, running along u. */
@@ -114,36 +134,6 @@ const doorway = (w: number, h: number): Paint => (u, v, out) => {
   else { out[0] = 0.62; out[1] = 0.5; out[2] = 0.42; }
   return true;
 };
-
-const SKIES = ["#667274", "#3f5560", "#34424f", "#4f6a5a", "#58463c", "#7b3a30", "#4a4445"].map(hex);
-const ROBES = ["#7b3a30", "#34424f", "#4f6a5a", "#a2533c", "#3f5560", "#c4ae9d", "#b8923f"].map(hex);
-const SKINS = ["#d2a183", "#be7f57", "#8b5f47", "#e9c497", "#9b6b4f"].map(hex);
-
-/** A picture in a gilt frame, `w` paces by `h`: somebody's portrait, or a landscape. */
-function picture(w: number, h: number, seed: number): Paint {
-  const r = (k: number) => hash(seed, k, 11);
-  const edge = Math.min(0.26, Math.min(w, h) * 0.16);
-  const ground = SKIES[Math.floor(r(1) * SKIES.length)], robe = ROBES[Math.floor(r(2) * ROBES.length)], skin = SKINS[Math.floor(r(3) * SKINS.length)];
-  const kind = w > h * 1.15 || r(4) < 0.3 ? "land" : r(5) < 0.3 ? "hat" : "head";
-  const lean = (r(6) - 0.5) * 0.12, horizon = 0.5 + r(7) * 0.2;
-  const set = (out: Float32Array, c: V3, k = 1) => { out[0] = c[0] * k; out[1] = c[1] * k; out[2] = c[2] * k; return true; };
-  return (u, v, out) => {
-    const x = u * w, y = v * h;
-    const d = Math.min(x, y, w - x, h - y);
-    if (d < edge) return set(out, d > edge * 0.62 ? GOLD_DARK : y < edge || x < edge ? GOLD : GOLD_MID);
-    const s = (x - edge) / (w - 2 * edge), t = (y - edge) / (h - 2 * edge);
-    if (kind === "land") {
-      if (t > horizon + 0.08 * Math.sin(s * 9 + seed)) return set(out, robe, 0.75);
-      if (t > horizon - 0.2 && Math.abs(s - 0.5 - lean * 3) < 0.1 * (1 - (horizon - t) / 0.2)) return set(out, skin, 0.7); // something on the skyline
-      return set(out, ground, 1.15 - 0.3 * (1 - t / horizon));
-    }
-    const hx = (s - 0.5 - lean) / 0.19, hy = (t - 0.4) / 0.2;
-    if (kind === "hat" && t < 0.34 && Math.abs(s - 0.5 - lean) < 0.05 + (t - 0.04) * 0.75 && t > 0.04) return set(out, robe, 0.6);
-    if (hx * hx + hy * hy < 1) return set(out, skin);
-    if (t > 0.6 && Math.abs(s - 0.5 - lean) < 0.16 + (t - 0.6) * 0.75) return set(out, robe);
-    return set(out, ground, 0.8 + 0.25 * t);
-  };
-}
 
 /* ------------------------------------------------------------------ */
 /* the parts                                                           */
@@ -209,20 +199,25 @@ const { eye: EYE, look: LOOK, fov: FOV } = VIEW;
 
 export type World = { cam: Camera; fixed: Panel[]; day: Light; night: Light };
 
-/** Everything that stays where it is. `rnd` hangs the pictures. */
-export function world(rnd: () => number): World {
+/** Everything that stays where it is. */
+export function world(): World {
   const fixed: Panel[] = [];
   const lamps: Lamp[] = [];
   let thing = 100;
 
-  // walls: the one ahead and the two at the sides, each with v running down it
+  // walls: the one ahead and the two at the sides, each with v running down it, and each one bookcase from top to bottom
   const tall = TOP - BOTTOM, deep = FAR - BACK;
-  // (They go into the list last: drawn after everything that hangs on them, only the bare parts need painting.)
-  const walls: Panel[] = [
-    { o: [-HALF, TOP, FAR], e1: [2 * HALF, 0, 0], e2: [0, -tall, 0], paint: plaster(2 * HALF, tall, 1), thing: 1 },
-    { o: [-HALF, TOP, BACK], e1: [0, 0, deep], e2: [0, -tall, 0], paint: plaster(deep, tall, 2), thing: 1 },
-    { o: [HALF, TOP, BACK], e1: [0, 0, deep], e2: [0, -tall, 0], paint: plaster(deep, tall, 3), thing: 1 },
-  ];
+  // (They go into the list last: drawn after everything that stands in front of them, only what shows needs painting.)
+  // (And each in a few strips from top to bottom, so that no one piece is long in the drawing.)
+  const STRIPS = 8;
+  const wall = (o: V3, e1: V3, seed: number): Panel[] => {
+    const paint = bookcase(Math.hypot(e1[0], e1[2]), tall, seed);
+    return Array.from({ length: STRIPS }, (_, i) => ({
+      o: add(o, [0, (-tall * i) / STRIPS, 0]), e1, e2: [0, -tall / STRIPS, 0] as V3,
+      paint: ((u, v, out) => paint(u, (i + v) / STRIPS, out)) as Paint, thing: 1, fine: 0.2,
+    }));
+  };
+  const walls: Panel[] = [...wall([-HALF, TOP, FAR], [2 * HALF, 0, 0], 1), ...wall([-HALF, TOP, BACK], [0, 0, deep], 2), ...wall([HALF, TOP, BACK], [0, 0, deep], 3)];
 
   // the floor of the well, a long way down: flagstones
   const flags: Paint = (u, v, o) => {
@@ -232,16 +227,13 @@ export function world(rnd: () => number): World {
   };
   walls.push({ o: [-HALF, BOTTOM, BACK], e1: [2 * HALF, 0, 0], e2: [0, 0, deep], paint: flags, thing: 1 });
 
-  // A wall as a sheet of paper: `a` paces along it and `y` up. `put` turns a rectangle on it into a panel standing `off` proud of it.
-  type Sheet = { len: number; taken: number[][]; at: (a: number, y: number, off: number) => V3; along: V3; out: V3 };
+  // A wall as a sheet of paper: `a` paces along it and `y` up, and `at` is the point that stands `off` proud of it there.
+  type Sheet = { len: number; at: (a: number, y: number, off: number) => V3; along: V3; out: V3 };
   const sheets: Record<"far" | "left" | "right", Sheet> = {
-    far: { len: 2 * HALF, taken: [], at: (a, y, off) => [-HALF + a, y, FAR - off], along: [1, 0, 0], out: [0, 0, -1] },
-    left: { len: deep, taken: [], at: (a, y, off) => [-HALF + off, y, BACK + a], along: [0, 0, 1], out: [1, 0, 0] },
-    right: { len: deep, taken: [], at: (a, y, off) => [HALF - off, y, FAR - a], along: [0, 0, -1], out: [-1, 0, 0] },
+    far: { len: 2 * HALF, at: (a, y, off) => [-HALF + a, y, FAR - off], along: [1, 0, 0], out: [0, 0, -1] },
+    left: { len: deep, at: (a, y, off) => [-HALF + off, y, BACK + a], along: [0, 0, 1], out: [1, 0, 0] },
+    right: { len: deep, at: (a, y, off) => [HALF - off, y, FAR - a], along: [0, 0, -1], out: [-1, 0, 0] },
   };
-  const free = (s: Sheet, a: number, y: number, w: number, h: number, gap: number) =>
-    a > 0.4 && a + w < s.len - 0.4 && s.taken.every(([ta, ty, tw, th]) => a + w + gap < ta || ta + tw + gap < a || y + h + gap < ty || ty + th + gap < y);
-
   // landings, each with a doorway behind it and a lantern beside the door
   for (const { corner, y } of landings()) {
     const [cx, cz] = AT[corner];
@@ -252,7 +244,6 @@ export function world(rnd: () => number): World {
     const s = far ? sheets.far : leftSide ? sheets.left : sheets.right;
     const a = far ? (leftSide ? (PAD - 2.1) / 2 : s.len - (PAD + 2.1) / 2) : leftSide ? NEAR + (PAD - 2.1) / 2 - BACK : FAR - NEAR - (PAD + 2.1) / 2;
     fixed.push({ o: s.at(a, y + 3.3, 0.03), e1: mul(s.along, 2.1), e2: [0, -3.3, 0], paint: doorway(2.1, 3.3), thing: 1 });
-    s.taken.push([a - 0.2, y - 0.8, 2.5, 4.4]);
     // the far landings also touch a side wall: hang the lantern there, and by the door for the near ones
     const t = far ? (leftSide ? sheets.left : sheets.right) : s;
     const la = far ? (leftSide ? t.len - PAD / 2 : PAD / 2) : leftSide ? NEAR + PAD + 0.8 - BACK : FAR - NEAR - PAD - 0.8;
@@ -267,23 +258,6 @@ export function world(rnd: () => number): World {
     fixed.push(...box([p[0] - 0.27, p[1] + 0.3, p[2] - 0.27], [0.54, 0, 0], [0, 0.16, 0], [0, 0, 0.54], flat(hex("#3a2c26")), id));
     fixed.push(...box(add(s.at(a, y + 0.42, 0), mul(s.along, -0.06)), mul(s.along, 0.12), [0, 0.1, 0], mul(s.out, 0.6), flat(hex("#3a2c26")), id));
     lamps.push({ at: s.at(a, y - 0.1, 0.9), colour: [0.62, 0.42, 0.18], reach: 6.5 });
-    s.taken.push([a - 0.7, y - 0.9, 1.4, 2]);
-  }
-
-  // pictures, wherever there is room for one
-  for (const s of Object.values(sheets)) {
-    for (let tries = 0; tries < 1200; tries++) {
-      const big = rnd() < 0.25;
-      const w = big ? 2.2 + rnd() * 1.4 : 1.1 + rnd() * 1.1, h = big ? 2.6 + rnd() * 1.6 : 1.3 + rnd() * 1.5;
-      const a = rnd() * s.len, y = -26 + rnd() * 44;
-      if (!free(s, a, y, w, h, 0.45)) continue;
-      s.taken.push([a, y, w, h]);
-      const id = thing++;
-      const paint = picture(w, h, Math.floor(rnd() * 1e6));
-      // a shallow box: the picture on its face, gilt round its edge
-      fixed.push({ o: s.at(a, y + h, 0.16), e1: mul(s.along, w), e2: [0, -h, 0], paint, thing: id });
-      fixed.push(...box(s.at(a, y, 0), mul(s.along, w), [0, h, 0], mul(s.out, 0.16), flat(GOLD_DARK), id).filter((_p, i) => i !== 1 && i !== 3));
-    }
   }
 
   fixed.push(...walls);
@@ -292,7 +266,7 @@ export function world(rnd: () => number): World {
   const gloom = hex("#45454d");
   const day: Light = { ambient: [1, 0.45, 0.66, 0.98, 0.6, 0.84], tint: [1, 1, 1], lamps, gloom, low: -30, high: -4 };
   const night: Light = {
-    ambient: [0.62, 0.3, 0.42, 0.6, 0.38, 0.52], tint: [0.86, 0.88, 1.08], gloom: hex("#2a2a35"), low: -26, high: -2,
+    ambient: [0.66, 0.3, 0.5, 0.66, 0.4, 0.6], tint: [0.88, 0.9, 1.06], gloom: hex("#2a2a35"), low: -26, high: -2,
     lamps: lamps.map((l) => ({ ...l, colour: mul(l.colour, 1.35) as V3, reach: 8.5 })),
   };
   return { cam, fixed, day, night };

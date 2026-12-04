@@ -28,6 +28,13 @@ export type Panel = {
   glows?: boolean;
   /** Which way it faces. Worked out from the edges if not given (and turned toward the eye either way). */
   n?: V3;
+  /**
+   * The width, along the first edge, of the finest thing painted on it. Where
+   * the panel is seen so nearly edge-on that one pixel takes in several of
+   * them, the pixel is given the average of what it covers, not whichever one
+   * its middle lands on (which would come out as confetti).
+   */
+  fine?: number;
 };
 
 export type Lamp = { at: V3; colour: V3; reach: number };
@@ -125,6 +132,7 @@ function drawPanel(fr: Frame, cam: Camera, light: Light, p: Panel) {
     };
     const [zx, zy, z0] = grad(2), [ux, uy, u0] = grad(3), [vx, vy, v0] = grad(4);
 
+    const fine = p.fine ?? 0, wide = Math.hypot(p.e1[0], p.e1[1], p.e1[2]);
     let top = Infinity, bottom = -Infinity;
     for (const q of pts) { if (q[1] < top) top = q[1]; if (q[1] > bottom) bottom = q[1]; }
     const yFrom = Math.max(0, Math.ceil(top - 0.5)), yTo = Math.min(h - 1, Math.ceil(bottom - 0.5) - 1);
@@ -146,6 +154,18 @@ function drawPanel(fr: Frame, cam: Camera, light: Light, p: Panel) {
         if (z >= depth[i]) continue;
         const u = Math.min(1, Math.max(0, (ux * px + uy * py + u0) * z)), v = Math.min(1, Math.max(0, (vx * px + vy * py + v0) * z));
         if (!p.paint(u, v, tmp)) continue;
+        if (fine) {
+          const ua = (ux * (px - 0.5) + uy * py + u0) / (zx * (px - 0.5) + zy * py + z0), ub = (ux * (px + 0.5) + uy * py + u0) / (zx * (px + 0.5) + zy * py + z0);
+          const n = Math.min(7, Math.ceil((Math.abs(ub - ua) * wide) / fine));
+          if (n > 1) {
+            let r = 0, g = 0, b = 0;
+            for (let k = 0; k < n; k++) {
+              p.paint(Math.min(1, Math.max(0, ua + ((ub - ua) * (k + 0.5)) / n)), v, tmp);
+              r += tmp[0]; g += tmp[1]; b += tmp[2];
+            }
+            tmp[0] = r / n; tmp[1] = g / n; tmp[2] = b / n;
+          }
+        }
         depth[i] = z; thing[i] = p.thing;
         if (p.glows) { rgb[i * 3] = tmp[0]; rgb[i * 3 + 1] = tmp[1]; rgb[i * 3 + 2] = tmp[2]; continue; }
         const wx = p.o[0] + p.e1[0] * u + p.e2[0] * v, wy = p.o[1] + p.e1[1] * u + p.e2[1] * v, wz = p.o[2] + p.e1[2] * u + p.e2[2] * v;
