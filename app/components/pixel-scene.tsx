@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Gfx, mulberry32 } from "@/lib/pixel/engine";
 import { SCENES, DEFAULT_COVER } from "@/lib/pixel";
 import { cn } from "@/lib/utils";
-import { bell, coin, keys, plop, rain } from "@/lib/audio";
+import { bell, coin, keys, plop, rain, rumble } from "@/lib/audio";
 
 /** What each scene sounds like when tapped. (The shelf's objects each have their own.) */
 export const SCENE_SOUNDS: Record<string, (() => void) | undefined> = {
@@ -14,6 +14,7 @@ export const SCENE_SOUNDS: Record<string, (() => void) | undefined> = {
   castle: bell,
   "vibe-rl": keys,
   dungeon: coin,
+  stairwell: rumble,
 };
 
 type Props = {
@@ -158,7 +159,7 @@ export function PixelScene({ scene, className, interactive, wide, maxPx = 640, i
       last = now;
       if (still()) {
         if (!wasStill) paint(frame);
-        wasStill = true;
+        wasStill = def.settled ? def.settled(state) : true;
         return;
       }
       wasStill = false;

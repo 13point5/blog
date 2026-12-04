@@ -6,6 +6,7 @@ import { castle } from "./scenes/castle";
 import { hogwarts } from "./scenes/hogwarts";
 import { vibeRl } from "./scenes/covers-a";
 import { dungeon } from "./scenes/covers-b";
+import { stairwell } from "./scenes/stairwell";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const SCENES: Record<string, Scene<any>> = {
@@ -16,6 +17,7 @@ export const SCENES: Record<string, Scene<any>> = {
   hogwarts,
   "vibe-rl": vibeRl,
   dungeon,
+  stairwell,
 };
 
 export type SceneName = keyof typeof SCENES;

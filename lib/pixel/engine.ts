@@ -179,6 +179,12 @@ export interface Scene<S = unknown> {
   band?: [number, number];
   init: (rng: Rng, w: number) => S;
   draw: (g: Gfx, f: number, s: S, env: Env) => void;
+  /**
+   * For a scene that takes a moment to put its first picture together: false
+   * until it has drawn one. (With motion off a scene is drawn only once, so
+   * this is how it gets drawn again when it is ready.)
+   */
+  settled?: (s: S) => boolean;
   /** Canvas-space click. Return true if the scene reacted. */
   pointer?: (s: S, x: number, y: number) => boolean;
 }

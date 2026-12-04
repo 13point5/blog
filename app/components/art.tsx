@@ -9,6 +9,11 @@ type Props = {
   interactive?: boolean;
   /** Widest the scene itself is drawn, in CSS px; anything beyond is more scenery. */
   maxPx?: number;
+  /**
+   * For a picture with no plain background to carry on with: it still runs
+   * edge to edge on a phone, but on a wider screen it keeps to the column.
+   */
+  framed?: boolean;
   className?: string;
 };
 
@@ -16,10 +21,10 @@ type Props = {
  * A piece of pixel art laid out according to the menu's "Art" settings:
  * across the whole screen or just the text column, in colour or in ink.
  */
-export function Art({ scene, interactive, maxPx, className }: Props) {
+export function Art({ scene, interactive, maxPx, framed, className }: Props) {
   const { artWidth, artStyle } = useTheme();
   return (
-    <div className={cn(artWidth === "full" && "w-screen ml-[calc(50%-50vw)]", className)}>
+    <div className={cn(artWidth === "full" && "w-screen ml-[calc(50%-50vw)]", artWidth === "full" && framed && "sm:w-auto sm:ml-0", className)}>
       <PixelScene scene={scene} interactive={interactive} wide maxPx={maxPx} ink={artStyle === "ink"} />
     </div>
   );
