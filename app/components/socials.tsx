@@ -1,15 +1,19 @@
-import { Link } from "@/components/ui/link";
+import { IconBrandGithub, IconBrandLinkedin, IconBrandX } from "@tabler/icons-react";
 
-export const Socials = () => {
+const profiles = [
+  { label: "GitHub", url: "https://github.com/13point5", icon: IconBrandGithub },
+  { label: "X", url: "https://x.com/27upon2", icon: IconBrandX },
+  { label: "LinkedIn", url: "https://www.linkedin.com/in/13point5", icon: IconBrandLinkedin },
+];
+
+export function Socials() {
   return (
-    <div className="flex items-center gap-2">
-      <Link href="https://x.com/27upon2" variant="muted">twitter</Link>
-      <span className="text-foreground-muted">•</span>
-      <Link href="https://github.com/13point5" variant="muted">github</Link>
-      <span className="text-foreground-muted">•</span>
-      <Link href="https://www.linkedin.com/in/13point5" variant="muted">
-        linkedin
-      </Link>
+    <div className="socials">
+      {profiles.map(({ label, url, icon: Icon }) => (
+        <a key={label} href={url} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
+          <Icon size={21} stroke={1.8} aria-hidden />
+        </a>
+      ))}
     </div>
   );
-};
+}

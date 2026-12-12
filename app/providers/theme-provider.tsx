@@ -1,98 +1,53 @@
 "use client";
 
-import React, {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { createContext, useContext, useLayoutEffect, useState } from "react";
 
 type Theme = "light" | "dark";
-type FontFamily = "sans" | "dyslexia";
+export type FontFamily = "serif" | "sans" | "dyslexia";
 
-interface ThemeContextType {
+type Preferences = {
   theme: Theme;
   setTheme: (theme: Theme) => void;
   fontFamily: FontFamily;
   setFontFamily: (font: FontFamily) => void;
-}
+};
 
-const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
-
-function getStoredTheme(): Theme {
-  if (typeof window === "undefined") return "light";
-  const stored = localStorage.getItem("theme");
-  if (stored === "dark") return "dark";
-  return "light";
-}
-
-function getStoredFont(): FontFamily {
-  if (typeof window === "undefined") return "sans";
-  const stored = localStorage.getItem("fontFamily");
-  if (stored === "dyslexia") return "dyslexia";
-  return "sans";
-}
-
-function useHasMounted() {
-  return useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false
-  );
-}
+const ThemeContext = createContext<Preferences | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const hasMounted = useHasMounted();
-  const [theme, setThemeState] = useState<Theme>(() => getStoredTheme());
-  const [fontFamily, setFontFamilyState] = useState<FontFamily>(() =>
-    getStoredFont()
+  // The inline script applies saved preferences before the first paint.
+  const [theme, setTheme] = useState<Theme>(() =>
+    typeof document !== "undefined" && document.documentElement.classList.contains("dark")
+      ? "dark"
+      : "light"
   );
+  const [fontFamily, setFontFamily] = useState<FontFamily>(() => {
+    if (typeof document === "undefined") return "serif";
+    const font = document.documentElement.dataset.font;
+    return font === "sans" || font === "dyslexia" ? font : "serif";
+  });
 
-  useEffect(() => {
-    if (!hasMounted) return;
-
+  useLayoutEffect(() => {
     const root = document.documentElement;
-    root.classList.remove("dark", "warm");
-
-    if (theme === "dark") {
-      root.classList.add("dark");
+    root.classList.toggle("dark", theme === "dark");
+    root.dataset.font = fontFamily;
+    try {
+      localStorage.setItem("theme", theme);
+      localStorage.setItem("fontFamily", fontFamily);
+    } catch {
+      // Preferences still work for this visit when browser storage is disabled.
     }
-
-    localStorage.setItem("theme", theme);
-  }, [theme, hasMounted]);
-
-  useEffect(() => {
-    if (!hasMounted) return;
-
-    const root = document.documentElement;
-    root.classList.remove("font-sans", "font-dyslexia");
-    root.classList.add(`font-${fontFamily}`);
-
-    localStorage.setItem("fontFamily", fontFamily);
-  }, [fontFamily, hasMounted]);
-
-  const setTheme = (newTheme: Theme) => {
-    setThemeState(newTheme);
-  };
-
-  const setFontFamily = (newFont: FontFamily) => {
-    setFontFamilyState(newFont);
-  };
+  }, [theme, fontFamily]);
 
   return (
-    <ThemeContext.Provider
-      value={{ theme, setTheme, fontFamily, setFontFamily }}
-    >
+    <ThemeContext.Provider value={{ theme, setTheme, fontFamily, setFontFamily }}>
       {children}
     </ThemeContext.Provider>
   );
 }
 
 export function useTheme() {
-  const context = useContext(ThemeContext);
-  if (context === undefined) {
-    throw new Error("useTheme must be used within a ThemeProvider");
-  }
-  return context;
+  const preferences = useContext(ThemeContext);
+  if (!preferences) throw new Error("Missing ThemeProvider");
+  return preferences;
 }

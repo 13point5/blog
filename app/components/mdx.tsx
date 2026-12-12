@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
-import { MDXRemote } from "next-mdx-remote/rsc";
+import { compileMDX } from "next-mdx-remote/rsc";
+import { articleHeadings, type Section } from "@/lib/article-headings";
 import React from "react";
 import { Tweet } from "react-tweet";
 import { TweetGallery } from "./tweet-gallery";
@@ -106,6 +107,7 @@ function RoundedImage({
     >
       <Image
         {...props}
+        sizes={props.sizes ?? "(max-width: 730px) calc(100vw - 40px), 690px"}
         alt={alt ?? ""}
         width={resolvedWidth}
         height={resolvedHeight}
@@ -116,42 +118,13 @@ function RoundedImage({
   );
 }
 
-function slugify(str: string) {
-  return str
-    .toString()
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, "-")
-    .replace(/&/g, "-and-")
-    .replace(/[^\w\-]+/g, "")
-    .replace(/\-\-+/g, "-");
-}
-
-const headingStyles: Record<number, string> = {
-  1: "text-3xl font-semibold mb-6 mt-8 text-foreground",
-  2: "text-2xl font-semibold mb-4 mt-6 text-foreground",
-  3: "text-xl font-semibold mb-3 mt-5 text-foreground",
-  4: "text-lg font-semibold mb-2 mt-4 text-foreground",
-  5: "text-base font-semibold mb-2 mt-3 text-foreground",
-  6: "text-sm font-semibold mb-2 mt-3 text-foreground",
-};
-
 function createHeading(level: number) {
-  const Heading = ({ children }: { children: React.ReactNode }) => {
-    const slug = slugify(String(children));
-    return React.createElement(
+  const Heading = ({ children, id, ...props }: React.HTMLAttributes<HTMLHeadingElement>) =>
+    React.createElement(
       `h${level}`,
-      { id: slug, className: headingStyles[level] },
-      [
-        React.createElement("a", {
-          href: `#${slug}`,
-          key: `link-${slug}`,
-          className: "anchor",
-        }),
-      ],
-      children,
+      { ...props, id, tabIndex: -1 },
+      id ? <a href={`#${id}`}>{children}</a> : children
     );
-  };
 
   Heading.displayName = `Heading${level}`;
   return Heading;
@@ -211,8 +184,18 @@ function Figure({
     "data-rehype-pretty-code-figure"
   ];
   if (dataAttr !== undefined) {
+    // Untitled code blocks consist of a single pre. Keep a caption row so
+    // the copy control never covers the first line of a diagram.
+    const language = React.isValidElement<{ "data-language"?: string }>(children)
+      ? children.props["data-language"]
+      : undefined;
     return (
       <figure className={`group/code ${className || ""}`} {...props}>
+        {language && (
+          <Figcaption data-rehype-pretty-code-title="" data-language={language}>
+            {language === "text" ? "Plain text" : language}
+          </Figcaption>
+        )}
         {children}
       </figure>
     );
@@ -253,7 +236,7 @@ function Pre({
   const hasMaxHeight = typeof className === "string" && className.includes("max-h-scroll");
   const scrollbarClass = hasMaxHeight ? "" : "no-scrollbar";
   return (
-    <pre className={`${scrollbarClass} ${className || ""}`.trim()} {...props}>
+    <pre tabIndex={0} className={`${scrollbarClass} ${className || ""}`.trim()} {...props}>
       {children}
     </pre>
   );
@@ -328,7 +311,7 @@ const components = {
   ),
   hr: () => <hr className="section-divider my-8" />,
   table: ({ children }: { children: React.ReactNode }) => (
-    <div className="overflow-x-auto mb-6 rounded-lg border border-border overflow-hidden">
+    <div className="overflow-x-auto mb-6 rounded-md border border-border">
       <table className="min-w-full">{children}</table>
     </div>
   ),
@@ -375,18 +358,14 @@ const components = {
 // Rehype Pretty Code options
 const rehypePrettyCodeOptions: Options = {
   theme: {
-    dark: "github-dark",
-    light: "github-light",
+    dark: "github-dark-high-contrast",
+    light: "github-light-high-contrast",
   },
   keepBackground: false,
   defaultLang: "plaintext",
   bypassInlineCode: true, // Don't process inline code (single backticks)
   transformers: [
     {
-      pre(node) {
-        node.properties["class"] =
-          "no-scrollbar min-w-0 overflow-x-auto outline-none !bg-transparent";
-      },
       code(node) {
         if (node.tagName === "code") {
           // Store raw code for copy button
@@ -401,22 +380,23 @@ const rehypePrettyCodeOptions: Options = {
   ],
 };
 
-export function CustomMDX(props: { source: string }) {
-  return (
-    <MDXRemote
-      source={props.source}
-      options={{
-        blockJS: false,
-        mdxOptions: {
-          remarkPlugins: [remarkGfm, remarkMath],
-          rehypePlugins: [
-            rehypeKatex,
-            [rehypePrettyCode, rehypePrettyCodeOptions],
-            rehypeCodeMaxHeight,
-          ],
-        },
-      }}
-      components={components}
-    />
-  );
+export async function compileArticle(source: string) {
+  const sections: Section[] = [];
+  const { content } = await compileMDX({
+    source,
+    options: {
+      blockJS: false,
+      mdxOptions: {
+        remarkPlugins: [remarkGfm, remarkMath],
+        rehypePlugins: [
+          [articleHeadings, sections],
+          rehypeKatex,
+          [rehypePrettyCode, rehypePrettyCodeOptions],
+          rehypeCodeMaxHeight,
+        ],
+      },
+    },
+    components,
+  });
+  return { content, sections };
 }

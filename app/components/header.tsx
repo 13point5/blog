@@ -1,69 +1,64 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { SettingsDropdown } from "./settings-dropdown";
-import { cn } from "@/lib/utils";
+import { Popover } from "radix-ui";
+import { ArrowRight, Gamepad2 } from "lucide-react";
+import { ThemeToggle } from "./settings-dropdown";
 
-export function Header() {
-  const [isVisible, setIsVisible] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
-  const pathname = usePathname();
-  const isOnBlogPage = pathname.startsWith("/blog");
+const notes = [
+  "I’m Pip. I look after the library. There’s a book in there I can’t open on my own.",
+  "Try the moon in the corner. Someone stays up very late in the tallest tower.",
+  "If you find a loose page, please bring it back. I’m running out of bookmarks.",
+];
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-
-      // Show header when scrolling up or at the top
-      if (currentScrollY < lastScrollY || currentScrollY < 10) {
-        setIsVisible(true);
-      } else if (currentScrollY > lastScrollY && currentScrollY > 60) {
-        // Hide header when scrolling down (after 60px)
-        setIsVisible(false);
-      }
-
-      setLastScrollY(currentScrollY);
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [lastScrollY]);
+function Owl() {
+  const [note, setNote] = useState(0);
 
   return (
-    <header
-      className={cn(
-        "fixed top-0 left-0 right-0 z-50 h-12 sm:h-14 bg-background/80 backdrop-blur-xs transition-transform duration-300",
-        isVisible ? "translate-y-0" : "-translate-y-full"
-      )}
-    >
-      <nav className="max-w-5xl mx-auto px-4 sm:px-6 h-full flex items-center justify-between gap-4">
-        <div className="flex items-center gap-1.5 min-w-0 text-base sm:text-lg tracking-tight">
-          <Link
-            href="/"
-            className={cn(
-              "font-bold hover:text-foreground-muted transition-colors shrink-0",
-              isOnBlogPage && "text-foreground-muted"
-            )}
-          >
-            sriraam
-          </Link>
-          {isOnBlogPage && (
-            <>
-              <span className="text-foreground-muted" aria-hidden="true">
-                /
-              </span>
-              <Link
-                href="/blog"
-                className="font-normal hover:text-foreground-muted transition-colors"
-              >
-                blog
-              </Link>
-            </>
-          )}
-        </div>
-        <SettingsDropdown />
+    <Popover.Root onOpenChange={(open) => {
+      if (!open) setNote((current) => (current + 1) % notes.length);
+    }}>
+      <Popover.Trigger className="owl-button" aria-label="Talk to Pip the owl">
+        <Image src="/art/owl.webp" alt="" width={46} height={44} unoptimized />
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content aria-label="A note from Pip" className="owl-note" sideOffset={6} align="start" collisionPadding={14}>
+          <p>{notes[note]}</p>
+          <Popover.Close asChild>
+            <Link href="/explore">Visit the library <ArrowRight size={16} /></Link>
+          </Popover.Close>
+          <Popover.Arrow width={16} height={8} />
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+
+export function Header() {
+  const pathname = usePathname();
+  if (pathname.startsWith("/blog/") || pathname === "/explore") return null;
+
+  return (
+    <header className="site-header" data-home={pathname === "/"}>
+      <nav aria-label="Main" className="shell main-nav">
+        <Owl />
+        <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>
+          Home
+        </Link>
+        <Link href="/blog" aria-current={pathname === "/blog" ? "page" : undefined}>
+          Writing
+        </Link>
+        <Link href="/about" aria-current={pathname === "/about" ? "page" : undefined}>
+          About
+        </Link>
+        <Link href="/explore" className="explore-link">
+          <Gamepad2 size={21} strokeWidth={1.75} />
+          Explore
+        </Link>
+        <ThemeToggle />
       </nav>
     </header>
   );

@@ -1,5 +1,8 @@
 import { notFound } from "next/navigation";
-import { CustomMDX } from "@/app/components/mdx";
+import { compileArticle } from "@/app/components/mdx";
+import { Reader } from "@/app/components/reader";
+import "katex/dist/katex.min.css";
+import "./reading.css";
 import { formatDate, getBlogPosts } from "@/app/blog/utils";
 import Image from "next/image";
 
@@ -57,9 +60,11 @@ export default async function BlogPost({
     notFound();
   }
 
+  const { content, sections } = await compileArticle(post.content);
+
   return (
-    <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-14 pb-16">
-      <article className="prose prose-lg animate-fade-blur">
+    <Reader sections={sections}>
+      <article className="article">
         <script
           type="application/ld+json"
           suppressHydrationWarning
@@ -74,19 +79,18 @@ export default async function BlogPost({
             }),
           }}
         />
-        <h1 className="text-3xl font-semibold mb-4 mt-8 text-foreground text-center">
-          {post.metadata.title}
-        </h1>
-        <div className="flex items-center justify-center gap-2 text-sm text-foreground-muted mb-6">
-          <time>{formatDate(post.metadata.publishedAt)}</time>
-          {post.metadata.author && (
-            <>
-              <span>•</span>
-              <span>{post.metadata.author}</span>
-            </>
-          )}
-        </div>
-
+        <header className="article-title" id="top" tabIndex={-1}>
+          <h1>{post.metadata.title}</h1>
+          <div className="article-byline">
+            {post.metadata.author && (
+              <>
+                <span>{post.metadata.author}</span>
+                <span aria-hidden>·</span>
+              </>
+            )}
+            <time dateTime={post.metadata.publishedAt}>{formatDate(post.metadata.publishedAt)}</time>
+          </div>
+        </header>
         {post.metadata.image && (
           <div className="max-w-lg mx-auto mb-8">
             <Image
@@ -99,8 +103,8 @@ export default async function BlogPost({
           </div>
         )}
 
-        <CustomMDX source={post.content} />
+        <div className="prose">{content}</div>
       </article>
-    </main>
+    </Reader>
   );
 }

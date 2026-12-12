@@ -1,19 +1,19 @@
+import Image from "next/image";
 import { BlogPosts } from "@/app/components/posts";
 
 export const metadata = {
-  title: "Blog",
-  description: "Thoughts on AI, engineering, and development by 13point5.",
+  title: "Writing",
+  description: "Essays and experiments on reinforcement learning by Sriraam Raja.",
 };
 
 export default function BlogPage() {
   return (
-    <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-14 pb-16">
-      <section className="animate-fade-blur">
-        <h1 className="text-2xl font-semibold mb-4 mt-6 text-foreground">
-          blog
-        </h1>
-        <BlogPosts />
-      </section>
-    </main>
+    <section className="inner-page archive">
+      <div className="page-heading">
+        <Image src="/art/quill.webp" alt="" width={54} height={66} unoptimized />
+        <h1>Writing</h1>
+      </div>
+      <BlogPosts />
+    </section>
   );
 }

@@ -5,9 +5,18 @@ settings:
   excludeLinksFromLockfile: false
 
 dependencies:
+  '@fontsource-variable/geist':
+    specifier: ^5.3.1
+    version: 5.3.1
+  '@fontsource-variable/newsreader':
+    specifier: ^5.3.1
+    version: 5.3.1
   '@fontsource/opendyslexic':
     specifier: ^5.2.5
     version: 5.2.5
+  '@fontsource/pixelify-sans':
+    specifier: ^5.3.1
+    version: 5.3.1
   '@mdx-js/loader':
     specifier: ^3.1.1
     version: 3.1.1
@@ -44,6 +53,12 @@ dependencies:
   clsx:
     specifier: ^2.1.1
     version: 2.1.1
+  hast-util-to-string:
+    specifier: 3.0.1
+    version: 3.0.1
+  katex:
+    specifier: 0.16.33
+    version: 0.16.33
   lucide-react:
     specifier: ^0.560.0
     version: 0.560.0(react@19.2.1)
@@ -567,8 +582,20 @@ packages:
     resolution: {integrity: sha512-RiB/yIh78pcIxl6lLMG0CgBXAZ2Y0eVHqMPYugu+9U0AeT6YBeiJpf7lbdJNIugFP5SIjwNRgo4DhR1Qxi26Gg==}
     dev: false
 
+  /@fontsource-variable/geist@5.3.1:
+    resolution: {integrity: sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w==}
+    dev: false
+
+  /@fontsource-variable/newsreader@5.3.1:
+    resolution: {integrity: sha512-4Q0C5ZKVhL2s6H89ZGsbqdSkA7mc4mcbjw1281TLggSU5ukNrCmF4Ut+4FQmirV/uXzqJ8bw68oe6xRs+tDf3A==}
+    dev: false
+
   /@fontsource/opendyslexic@5.2.5:
     resolution: {integrity: sha512-NNS9aaPQx2TlaTvb3vTEjw3xz8lKj23mBc+6rM00mSNFDygdoll0/nLMHFtDKKrBT6sMfY6TFFPOR0D9ktdspg==}
+    dev: false
+
+  /@fontsource/pixelify-sans@5.3.1:
+    resolution: {integrity: sha512-K0LXKpITSpGAGUhmIDyfyKG0ooPwqeunFn871emxD98YwWGIPWBMmfPwjObnbShxSQeq56BNvYP/ZGgUXPWtKA==}
     dev: false
 
   /@hono/node-server@1.19.10(hono@4.12.4):

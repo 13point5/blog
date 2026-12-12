@@ -4,6 +4,7 @@ import { transformers } from "./lib/highlight-code.mjs";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  devIndicators: false,
   // Configure `pageExtensions` to include markdown and MDX files
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
   images: {
@@ -21,8 +22,8 @@ const nextConfig = {
 /** @type {import('rehype-pretty-code').Options} */
 const rehypePrettyCodeOptions = {
   theme: {
-    dark: "github-dark",
-    light: "github-light",
+    dark: "github-dark-high-contrast",
+    light: "github-light-high-contrast",
   },
   transformers,
   keepBackground: false,

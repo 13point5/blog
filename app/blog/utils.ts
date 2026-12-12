@@ -51,7 +51,9 @@ function getMDXData(dir: string) {
 }
 
 export function getBlogPosts() {
-  return getMDXData(path.join(process.cwd(), "app", "blog", "posts"));
+  return getMDXData(path.join(process.cwd(), "app", "blog", "posts")).sort(
+    (a, b) => b.metadata.publishedAt.localeCompare(a.metadata.publishedAt)
+  );
 }
 
 export function formatDate(date: string, includeRelative = false, abbreviated = false) {

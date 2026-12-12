@@ -1,21 +1,27 @@
+import { Link } from "@/components/ui/link";
+import { Castle } from "./components/castle";
+import { Socials } from "./components/socials";
 import WorkSection from "./components/work-section";
-import Bio from "@/content/bio.mdx";
 
 export default function Home() {
   return (
-    <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-14 pb-25 flex flex-col">
-      {/* Hero Section */}
-      <section className="animate-fade-blur">
-        <Bio />
+    <>
+      <section className="landscape">
+        <Castle />
+        <div className="shell">
+          <div className="intro">
+            <h1>Hi, I’m Sriraam.</h1>
+            <p>
+              I’m an applied researcher at{" "}
+              <Link href="https://www.chakra.dev/">Chakra Labs</Link>,
+              building RL environments and data for post-training.
+              I write about how people and machines learn.
+            </p>
+            <Socials />
+          </div>
+        </div>
       </section>
-
-      {/* Blog Section */}
       <WorkSection />
-
-      {/* Contact Section */}
-      {/* <section id="contact" className="animate-fade-blur animation-delay-200">
-        <Contact />
-      </section> */}
-    </main>
+    </>
   );
 }

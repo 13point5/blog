@@ -17,14 +17,14 @@ export function CopyButton({
   value: string;
   className?: string;
 }) {
-  const [hasCopied, setHasCopied] = React.useState(false);
+  const [feedback, setFeedback] = React.useState("");
 
   React.useEffect(() => {
-    if (hasCopied) {
-      const timer = setTimeout(() => setHasCopied(false), 2000);
+    if (feedback) {
+      const timer = setTimeout(() => setFeedback(""), 2500);
       return () => clearTimeout(timer);
     }
-  }, [hasCopied]);
+  }, [feedback]);
 
   return (
     <Tooltip>
@@ -37,13 +37,19 @@ export function CopyButton({
             "absolute top-3 right-3 z-10 size-7 text-code-foreground bg-code-bg opacity-100 transition-opacity hover:bg-code-highlight hover:text-code-foreground",
             className
           )}
-          onClick={() => {
-            navigator.clipboard.writeText(value);
-            setHasCopied(true);
+          onClick={async (event) => {
+            const code = event.currentTarget.closest("pre")?.querySelector("code");
+            try {
+              await navigator.clipboard.writeText(value);
+              setFeedback("Copied");
+            } catch {
+              if (code) window.getSelection()?.selectAllChildren(code);
+              setFeedback("Copy the selected text");
+            }
           }}
         >
-          <span className="sr-only">Copy</span>
-          {hasCopied ? (
+          <span className="sr-only" aria-live="polite">{feedback || "Copy"}</span>
+          {feedback === "Copied" ? (
             <IconCheck className="size-3.5" />
           ) : (
             <IconCopy className="size-3.5" />
@@ -51,7 +57,7 @@ export function CopyButton({
         </Button>
       </TooltipTrigger>
       <TooltipContent>
-        {hasCopied ? "Copied!" : "Copy to clipboard"}
+        {feedback || "Copy to clipboard"}
       </TooltipContent>
     </Tooltip>
   );

@@ -1,0 +1,650 @@
+.game, .game-card {
+  --pixel: "Pixelify Sans", ui-monospace, monospace;
+  --honey: #ffde99;
+  --plum: #211829;
+  --edge: #b28558;
+  --ink: #46291c;
+  --paper: #fff1ce;
+}
+
+.game {
+  isolation: isolate;
+  height: 100dvh;
+  overflow: hidden;
+  position: relative;
+  background: #100d1d;
+  color: var(--paper);
+  font: 500 18px/1.2 var(--pixel);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.playfield, .scene, .scene canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.playfield {
+  overflow: hidden;
+}
+
+.scene {
+  width: 1536px;
+  height: 1024px;
+  transform-origin: top left;
+  background-size: cover;
+}
+
+.scene.library { background-image: url(/game/library.webp); }
+.scene.cellar { background-image: url(/game/cellar.webp); }
+.scene.archive { background-image: url(/game/archive.webp); }
+
+/* Local pools of light stay anchored to the hearth, cauldron and mirror
+   when the camera follows the player. */
+.scene::before {
+  content: "";
+  position: absolute;
+  left: 1410px;
+  top: 486px;
+  width: 220px;
+  height: 210px;
+  translate: -50% -50%;
+  background: radial-gradient(ellipse, #ffa0278c, #ef69293b 34%, transparent 70%);
+  pointer-events: none;
+  mix-blend-mode: screen;
+  animation: hearth 1.76s ease-in-out infinite alternate;
+}
+
+.scene.cellar::before, .scene.archive::before {
+  left: 768px;
+  top: 310px;
+  width: 320px;
+  height: 360px;
+  animation-duration: 2.8s;
+  background: radial-gradient(ellipse, #41fdbb75, transparent 70%);
+}
+
+.scene.archive::before {
+  background: radial-gradient(ellipse, #ce87ff80, transparent 70%);
+}
+
+@keyframes hearth {
+  0%, 65% { opacity: 0.35; }
+  24%, 100% { opacity: 0.9; }
+  42% { opacity: 0.55; }
+}
+
+.scene canvas {
+  cursor: crosshair;
+}
+
+.scene[data-in-front] canvas { z-index: 1; }
+
+.library-owl {
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  position: absolute;
+  left: 928px;
+  top: 644px;
+  width: 100px;
+  pointer-events: none;
+  filter: drop-shadow(0 7px 4px #15081899);
+}
+
+.library-owl img:first-child {
+  z-index: 1;
+  margin-bottom: -22px;
+  animation: looking 7s steps(2) infinite;
+  transform-origin: 50% 95%;
+}
+
+@keyframes looking {
+  0%, 80%, 100% { transform: rotate(0); }
+  85%, 94% { transform: rotate(10deg); }
+}
+
+.landmark {
+  z-index: 2;
+  cursor: url(/art/wand.svg) 25 6, pointer;
+  width: 172px;
+  height: 155px;
+  display: grid;
+  place-items: center;
+  position: absolute;
+  translate: -50% -50%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.landmark:focus-visible {
+  outline: 2px dashed var(--honey);
+  border-radius: 12px;
+}
+
+.marker {
+  color: #fff7b3;
+  font: 38px/1 Georgia, serif;
+  text-shadow: 0 2px #65370a, 0 0 14px #ff9a02, 0 0 22px #ffe491;
+  animation: glow 2.4s ease-in-out infinite;
+}
+
+@keyframes glow {
+  50% { transform: translateY(-7px); filter: brightness(1.35); }
+}
+
+.landmark[data-visited=true] .marker {
+  color: #c1ffe2;
+  text-shadow: 0 0 12px #01ffbb;
+  scale: 0.7;
+  animation: none;
+}
+
+.landmark[data-object=pip] .marker {
+  margin: 0 0 48px 94px;
+}
+
+.landmark[data-object=stairs][data-near=true] {
+  translate: -50% calc(-50% - 104px);
+}
+
+.landmark[data-object=stairs] .marker,
+.landmark[data-object=return] .marker {
+  width: 52px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: #211829ed;
+  border: 3px solid #f9c173;
+  box-shadow: 0 3px 0 3px #1d1429, 0 0 18px #fff69d99;
+  border-radius: 50%;
+}
+
+.landmark-name {
+  pointer-events: none;
+  position: absolute;
+  bottom: calc(50% + 40px);
+  white-space: nowrap;
+  padding: 7px 15px;
+  background: #1b1225f5;
+  border: 2px solid var(--edge);
+  box-shadow: 0 0 0 3px #100c17;
+  color: var(--honey);
+  font-size: 23px;
+  opacity: 0;
+  transition: opacity 120ms;
+}
+
+.landmark[data-object=crystal] .landmark-name { left: 12px; }
+.landmark[data-object=flower] .landmark-name { right: 12px; }
+.landmark[data-object=return][data-near=false] .landmark-name { opacity: 1; }
+
+@media (hover:hover) {
+  .landmark:hover .landmark-name { opacity: 1; }
+}
+
+.landmark:focus-visible .landmark-name { opacity: 1; }
+.landmark[data-object=return][data-near=true] { opacity: 0.25; }
+.landmark:disabled { opacity: 0; }
+
+.game-header, .game-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+
+.game-header {
+  top: 0;
+  padding: max(22px, env(safe-area-inset-top)) 26px 55px;
+  background: linear-gradient(to bottom, #0a0616df, transparent);
+}
+
+.game-header h1 {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #fff1cc;
+  text-align: center;
+  font-size: clamp(20px, 2.2vw, 32px);
+  text-shadow: 0 3px #190d19, 0 0 9px #110919, 0 0 16px #110919;
+  white-space: nowrap;
+}
+
+.game-header h1::before, .game-header h1::after {
+  content: "✦";
+  color: var(--honey);
+  margin-inline: 14px;
+  font: 16px Georgia, serif;
+  vertical-align: middle;
+}
+
+.game-button {
+  pointer-events: auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid #daac69;
+  border-radius: 5px;
+  background: #1c1629f2;
+  color: var(--paper);
+  box-shadow: 0 0 0 2px #1b101f, inset 0 0 0 2px #4c3440, 0 4px 0 2px #100b19;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: background 120ms, translate 120ms;
+}
+
+.game-button.exit {
+  margin-right: auto;
+  padding-inline: 16px;
+}
+
+.game-button:is(:hover, :focus-visible) {
+  background: #3b293a;
+  color: var(--honey);
+}
+
+.game-button:active {
+  translate: 0 2px;
+}
+
+.game-controls {
+  bottom: 0;
+  padding: 56px 26px max(26px, env(safe-area-inset-bottom));
+  background: linear-gradient(to top, #0a0616e6, transparent);
+  justify-content: flex-end;
+}
+
+.game-button.journal {
+  position: absolute;
+  left: 26px;
+  bottom: max(26px, env(safe-area-inset-bottom));
+  z-index: 1;
+  padding-inline: 12px 15px;
+}
+
+.game-button.journal.complete {
+  color: var(--honey);
+  box-shadow: 0 0 15px #ffdd7a;
+}
+
+.game-actions, .movement-hint {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.game-actions {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.game-actions button {
+  padding: 10px 16px;
+}
+
+.game-actions .spell {
+  color: var(--honey);
+}
+
+.game kbd {
+  font: inherit;
+  font-size: 15px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  border: 1px solid #c9bda884;
+  background: #191329aa;
+}
+
+.movement-hint {
+  font-size: 16px;
+  text-shadow: 0 2px 1px #160917;
+  gap: 7px;
+}
+
+.direction-pad {
+  display: none;
+}
+
+/* Journal and puzzle pages */
+.quest-shade, .game-card {
+  position: fixed;
+  z-index: 50;
+}
+
+.quest-shade {
+  inset: 0;
+  background: #0805158c;
+  backdrop-filter: blur(3px);
+}
+
+.game-card {
+  width: min(calc(100% - 38px), 400px);
+  max-height: 88dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  text-align: center;
+  padding: 30px 30px 28px;
+  background:
+    linear-gradient(110deg, #f4dfbc, #fff6e2 40%, #fff0da 85%, #fae3ba),
+    url(/art/paper.webp) center / 420px;
+  background-blend-mode: multiply;
+  color: var(--ink);
+  font: 18px/1.4 var(--serif);
+  border: 3px solid #77422b;
+  outline: 2px solid #ffcc80;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 4px #efd6a3, inset 0 0 0 5px #ad7749, 0 0 0 5px #241322, 0 16px 48px #130d25a6;
+}
+
+.game-card h2 {
+  font: 500 26px/1.1 var(--pixel);
+  margin: 10px 0 16px;
+  text-wrap: balance;
+}
+
+.game-card p, .game-card blockquote {
+  margin-block: 12px;
+  text-wrap: pretty;
+}
+
+.game-card p a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+
+.portrait {
+  width: 90px;
+  height: 106px;
+  margin: 0 auto 20px;
+  border: 3px solid #e2af59;
+  border-radius: 48% 48% 6px 6px;
+  box-shadow: 0 0 0 3px var(--ink), 0 0 0 5px #dba76b;
+  background:
+    url(/game/mage.png) -154px -14px / 392px auto no-repeat,
+    url(/game/archive.webp) 28% 8% / 740px auto;
+  image-rendering: pixelated;
+}
+
+.aligned-owl {
+  font-size: 18px;
+  line-height: 1.1;
+  color: #813e23;
+}
+
+.game-card blockquote {
+  font-style: italic;
+}
+
+.close-card {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  position: absolute;
+  right: 5px;
+  top: 5px;
+}
+
+.card-art {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  margin-inline: auto;
+}
+
+.quest-action, .quiet-action, .quick-travel button, .star-dial button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  margin: 12px auto 0;
+  font: 500 18px/1.25 var(--pixel);
+  gap: 8px;
+  color: #fff0ca;
+  background: #603125;
+  border: 2px solid #432318;
+  box-shadow: inset 0 0 0 1px #aa7143, 0 2px #381c1a;
+  border-radius: 4px;
+}
+
+.quest-action:hover {
+  background: #803f28;
+}
+
+.quiet-action {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: 16px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.chapter-list {
+  text-align: left;
+  margin: 0 auto 16px;
+  width: fit-content;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.quick-travel, .star-dial, .star-clue {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  justify-content: center;
+  align-items: center;
+  margin-block: 14px;
+}
+
+.star-clue, .dial-status, .role-title {
+  font: 500 16px/1.4 var(--pixel);
+}
+
+.role-title {
+  color: #823717;
+  font-size: 15px;
+  margin-bottom: 16px;
+}
+
+.quick-travel button, .star-dial button {
+  margin: 0;
+  background: #f6e4be;
+  border: 1px solid #b37d51;
+  color: var(--ink);
+  box-shadow: 0 2px #cba672;
+  font-size: 16px;
+}
+
+.quick-travel button:hover, .star-dial button:hover {
+  background: #e7c78e;
+}
+
+.ascii-puzzle {
+  background: #302234;
+  color: var(--honey);
+  padding: 8px;
+  margin-top: 14px;
+  border-radius: 4px;
+}
+
+.ascii-puzzle button {
+  width: 100%;
+  display: block;
+  white-space: pre;
+  padding: 5px;
+  font: bold 22px/34px monospace;
+}
+
+.ascii-puzzle button span {
+  display: block;
+}
+
+.ascii-puzzle button:hover {
+  background: #533447;
+}
+
+.ink-spell {
+  position: relative;
+  max-width: 256px;
+  aspect-ratio: 256 / 236;
+  margin: 16px auto 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: url(/art/wand.svg) 25 6, pointer;
+  border-radius: 6px;
+  background: radial-gradient(#21555c, #162432 80%);
+  box-shadow: inset 0 0 0 3px #261722, inset 0 0 0 4px var(--edge);
+}
+
+.ink-spell polyline {
+  filter: drop-shadow(0 0 5px #4dffe4);
+}
+
+.ink-spell button {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  cursor: inherit;
+  font: 500 24px/1 var(--pixel);
+  background: var(--plum);
+  color: var(--honey);
+  border: 2px solid var(--edge);
+}
+
+.ink-spell button[aria-current] {
+  background: var(--honey);
+  color: var(--ink);
+  border-color: #fff9bd;
+  box-shadow: 0 0 16px #fbb733;
+}
+
+.ink-spell button[aria-pressed=true] {
+  color: #aaffea;
+  background: #184c52;
+  border-color: #71ffe5;
+}
+
+@media (max-width: 950px), (pointer: coarse) {
+  .game {
+    font-size: 16px;
+  }
+
+  .game-header {
+    padding-inline: 15px;
+    padding-top: max(13px, env(safe-area-inset-top));
+    gap: 9px;
+  }
+
+  .movement-hint, .game kbd {
+    display: none;
+  }
+
+  .game-actions {
+    position: static;
+    transform: none;
+    flex-direction: column;
+    align-items: end;
+    gap: 10px;
+    white-space: normal;
+  }
+
+  .game-controls {
+    justify-content: space-between;
+    padding: 0 18px max(18px, env(safe-area-inset-bottom));
+    gap: 14px;
+  }
+
+  .direction-pad {
+    display: grid;
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(2, 44px);
+    gap: 6px;
+  }
+
+  .direction-pad button {
+    touch-action: none;
+  }
+
+  .ArrowLeft { grid-area: 2/1; }
+  .ArrowRight { grid-area: 2/3; }
+  .ArrowUp { grid-area: 1/2; }
+  .ArrowDown { grid-area: 2/2; }
+
+  .game-button.journal {
+    left: 15px;
+    top: calc(max(13px, env(safe-area-inset-top)) + 56px);
+    bottom: auto;
+    gap: 6px;
+    padding: 4px 10px;
+  }
+
+  .journal img {
+    width: 28px;
+    height: auto;
+  }
+
+  .playfield {
+    bottom: 120px;
+  }
+
+  .game-actions button {
+    padding: 6px 10px;
+  }
+}
+
+@media (max-width: 600px) {
+  .game-header h1 {
+    left: calc(50% - 24px);
+    font-size: clamp(15px, 4.6vw, 21px);
+  }
+  .game-button.exit {
+    padding-inline: 8px;
+  }
+  .game-header h1::before, .game-header h1::after, .exit span {
+    display: none;
+  }
+  .game-card {
+    padding: 24px 20px;
+  }
+}
+
+@media (max-height: 590px) and (orientation: landscape) {
+  .playfield {
+    inset: 0;
+  }
+  .game-controls {
+    background: transparent;
+  }
+  .game-header h1 { font-size: 21px; }
+  .game-button.journal {
+    top: 70px;
+  }
+  .game-actions .interact {
+    max-width: 125px;
+  }
+  .game-actions .spell {
+    min-width: 75px;
+  }
+  .game-button {
+    font-size: 14px;
+  }
+}

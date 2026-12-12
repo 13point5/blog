@@ -4,51 +4,72 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background-card: oklch(1 0 0);
-  --background-alt: oklch(0.92 0 0);
-  --foreground-muted: oklch(0.55 0 0);
-  --link: oklch(0.53 0.18 257);
-  --link-hover: oklch(0.48 0.2 257);
-  --accent: oklch(0.97 0 0);
-  --accent-light: oklch(0.9 0 0);
-  --border: oklch(0.82 0 0);
-  --radius: 0.625rem;
+  --background: #fbf8ef;
+  --sky: #fcf6e4;
+  --foreground: #30271e;
+  --foreground-muted: #736452;
+  --link: #854022;
+  --link-hover: #ab4b25;
+  --gold: #ac7834;
+  --border: #dacfb9;
+  --accent: #f2ebda;
+  --accent-light: #eadcbe;
+  --code-bg: #f6f2e8;
+  --code-foreground: #2f2c27;
+  --code-highlight: #eae2d1;
+  --code-line-number: #756e61;
+  --code-border: #ded5c4;
+  --popover: #fffbf1;
 
-  /* Code block colors - Light mode */
-  --code-bg: oklch(0.97 0 0);
-  --code-foreground: oklch(0.25 0 0);
-  --code-highlight: oklch(0.92 0 0);
-  --code-line-number: oklch(0.6 0 0);
-  --code-border: oklch(0.88 0 0);
-  --background: #f2f2f2;
-  --foreground: oklch(0.2 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --serif: "Newsreader Variable", Georgia, serif;
+  --sans: "Geist Variable", system-ui, sans-serif;
+  --reading: var(--serif);
+  --radius: 0.5rem;
+  --background-card: var(--popover);
+  --background-alt: var(--accent);
+  --card: var(--popover);
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
+  --secondary: var(--accent);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--accent);
+  --muted-foreground: var(--foreground-muted);
+  --accent-foreground: var(--foreground);
+  --destructive: #aa3925;
+  --input: var(--border);
+  --ring: var(--gold);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #101827;
+  --sky: #05132b;
+  --foreground: #f8ecd4;
+  --foreground-muted: #b5b6be;
+  --link: #f1bd7a;
+  --link-hover: #ffdaa9;
+  --gold: #deac62;
+  --border: #374053;
+  --accent: #202c42;
+  --accent-light: #35445e;
+  --code-bg: #151f2f;
+  --code-foreground: #ece7df;
+  --code-highlight: #29364c;
+  --code-line-number: #a9afc3;
+  --code-border: #354055;
+  --popover: #192337;
+}
+
+:root[data-font=sans] {
+  --reading: var(--sans);
+}
+
+:root[data-font=dyslexia] {
+  --reading: "OpenDyslexic", sans-serif;
+  --serif: var(--reading);
+  --sans: var(--reading);
 }
 
 @theme inline {
@@ -65,19 +86,6 @@
   --color-code-highlight: var(--code-highlight);
   --color-code-line-number: var(--code-line-number);
   --color-code-border: var(--code-border);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-destructive: var(--destructive);
@@ -98,51 +106,42 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-* {
-  box-sizing: border-box;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--sans);
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
+
+  :root:not(.dark) body {
+    background-image: linear-gradient(#fbf8efaa, #fbf8efaa), url(/art/paper.webp);
+    background-size: 520px;
+  }
+
+  main {
+    flex: 1;
+  }
+
+  button, summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 4px;
+  }
 }
 
-html {
-  scroll-behavior: smooth;
-  scrollbar-gutter: stable;
-}
-
-body {
-  font-family: var(--font-geist), system-ui, sans-serif;
-  font-size: 16px;
-  line-height: 1.7;
-}
-
-/* Font family classes - applied to html element */
-html.font-sans,
-html.font-sans body,
-html.font-sans *:not(code):not(pre):not(pre *):not(.katex):not(.katex *) {
-  font-family: var(--font-geist), system-ui, sans-serif;
-}
-
-html.font-dyslexia,
-html.font-dyslexia body,
-html.font-dyslexia *:not(code):not(pre):not(pre *):not(.katex):not(.katex *) {
-  font-family: "OpenDyslexic", sans-serif;
-}
-
-/* Utility classes for individual elements */
-.font-sans {
-  font-family: var(--font-geist), system-ui, sans-serif !important;
-}
-
-.font-dyslexia {
-  font-family: "OpenDyslexic", sans-serif !important;
-}
-
-/* Ensure code always uses monospace */
-code,
-pre,
-pre *,
-kbd,
-samp {
-  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
-    "Liberation Mono", monospace !important;
+code, pre, pre *, kbd, samp {
+  font-family: monospace;
+  font-variant-ligatures: none;
 }
 
 ::selection {
@@ -150,157 +149,25 @@ samp {
   color: var(--foreground);
 }
 
-/* Smooth fade-in animation for sections */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-fade-blur {
-  opacity: 0;
-  animation: fadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-.animation-delay-100 {
-  animation-delay: 0.2s;
-}
-.animation-delay-200 {
-  animation-delay: 0.4s;
-}
-.animation-delay-300 {
-  animation-delay: 0.6s;
-}
-.animation-delay-400 {
-  animation-delay: 0.8s;
-}
-
-/* Section divider */
-.section-divider {
-  height: 1px;
-  background: linear-gradient(
-    to right,
-    transparent,
-    var(--border),
-    transparent
-  );
-}
-
-/* Hover underline effect */
-.hover-underline {
-  position: relative;
-}
-
-.hover-underline::after {
-  content: "";
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  width: 0;
-  height: 1px;
-  background: var(--foreground);
-  transition: width 0.3s ease;
-}
-
-.hover-underline:hover::after {
-  width: 100%;
-}
-
-/* Shared default link style for MDX/body content */
 .link-default {
   color: var(--link);
-  font-weight: 500;
-  text-decoration: none;
-  transition: color 0.2s ease;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  text-underline-offset: 0.16em;
 }
 
 .link-default:hover {
   color: var(--link-hover);
+  text-decoration-color: currentColor;
 }
 
-.link-default:focus-visible {
-  outline: 1px solid color-mix(in oklab, var(--link) 60%, transparent);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
-
-/* Project card hover */
-.project-card {
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.project-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
-}
-
-/* Image placeholder styling */
-.image-placeholder {
-  background: var(--background-alt);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2rem;
-}
-
-.dark {
-  --background: oklch(0.23 0 0);
-  --foreground: oklch(0.95 0 0);
-  --background-card: oklch(0.27 0 0);
-  --background-alt: oklch(0.3 0 0);
-  --foreground-muted: oklch(0.7 0 0);
-  --link: oklch(0.76 0.14 257);
-  --link-hover: oklch(0.82 0.13 257);
-  --accent: oklch(0.32 0 0);
-  --accent-light: oklch(0.3 0 0);
-  --border: oklch(1 0 0 / 15%);
-
-  /* Code block colors - Dark mode */
-  --code-bg: oklch(0.18 0 0);
-  --code-foreground: oklch(0.85 0 0);
-  --code-highlight: oklch(0.25 0 0);
-  --code-line-number: oklch(0.55 0 0);
-  --code-border: oklch(0.32 0 0);
-  --card: oklch(0.27 0 0);
-  --card-foreground: oklch(0.95 0 0);
-  --popover: oklch(0.27 0 0);
-  --popover-foreground: oklch(0.95 0 0);
-  --primary: oklch(0.95 0 0);
-  --primary-foreground: oklch(0.2 0 0);
-  --secondary: oklch(0.35 0 0);
-  --secondary-foreground: oklch(0.95 0 0);
-  --muted: oklch(0.32 0 0);
-  --muted-foreground: oklch(0.7 0 0);
-  --accent-foreground: oklch(0.95 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --input: oklch(1 0 0 / 18%);
-  --ring: oklch(0.6 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.25 0 0);
-  --sidebar-foreground: oklch(0.95 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.95 0 0);
-  --sidebar-accent: oklch(0.32 0 0);
-  --sidebar-accent-foreground: oklch(0.95 0 0);
-  --sidebar-border: oklch(1 0 0 / 15%);
-  --sidebar-ring: oklch(0.6 0 0);
-}
-
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -407,7 +274,7 @@ table tr:hover {
 }
 
 /* Details/Summary styling */
-details[open] summary {
+.prose details[open] summary {
   margin-bottom: 0.75rem;
 }
 
@@ -433,17 +300,28 @@ summary::marker {
 /* Adjust copy button position when title exists */
 [data-rehype-pretty-code-figure]:has([data-rehype-pretty-code-title])
   [data-slot="copy-button"] {
-  top: 0.375rem !important;
-  background-color: color-mix(in oklab, var(--code-bg) 80%, var(--code-border)) !important;
+  top: 0;
+  right: 2px;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  outline-offset: -3px;
+}
+
+[data-rehype-pretty-code-figure] :is(pre, [data-slot="copy-button"]):focus-visible {
+  outline: solid 2px var(--gold);
+  outline-offset: -2px;
 }
 
 /* Code block title/filename bar */
 [data-rehype-pretty-code-title] {
   border-bottom: 1px solid var(--color-code-border);
   padding-block: 0.625rem;
-  padding-inline: 1rem;
+  padding-inline: 1rem 3rem;
+  min-height: 45px;
   font-size: 0.8125rem;
-  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-family: monospace;
+  font-variant-ligatures: none;
   color: var(--color-code-foreground);
   display: flex;
   align-items: center;
@@ -585,8 +463,7 @@ summary::marker {
 }
 
 /* Pasito steppers - match joshpuckett.me/pasito styling */
-.tweet-gallery-stepper,
-.image-gallery-stepper {
+.tweet-gallery-stepper {
   --pill-dot-size: 8px;
   --pill-active-width: 24px;
   --pill-gap: 6px;
@@ -599,8 +476,7 @@ summary::marker {
 }
 
 /* Dark theme - light pills (Pasito blog style) */
-.dark .tweet-gallery-stepper,
-.dark .image-gallery-stepper {
+.dark .tweet-gallery-stepper {
   --pill-bg: rgba(255, 255, 255, 0.15);
   --pill-active-bg: rgba(255, 255, 255, 0.9);
   --pill-fill-bg: rgba(255, 255, 255, 0.3);
@@ -608,29 +484,70 @@ summary::marker {
   --pill-container-border: rgba(255, 255, 255, 0.12);
 }
 
-/* Glass overlay - light pills/buttons (visible on dark images) */
-.image-gallery-stepper-glass {
-  --pill-bg: rgba(255, 255, 255, 0.5);
-  --pill-active-bg: rgba(255, 255, 255, 0.95);
-  --pill-fill-bg: rgba(0, 0, 0, 0.25);
-  --pill-container-bg: rgba(255, 255, 255, 0.15);
-  --pill-container-border: rgba(255, 255, 255, 0.25);
-  background: rgba(255, 255, 255, 0.15) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+/* Keep controls outside the image so small chart labels stay visible. */
+.gallery-controls, .image-tools {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  font: 450 14px var(--sans);
+  font-variant-numeric: tabular-nums;
 }
 
-/* Gallery fullscreen overlay - always light stepper (ignore app theme) */
-.gallery-fullscreen .image-gallery-stepper,
-.gallery-fullscreen .image-gallery-stepper-fullscreen {
-  --pill-bg: rgba(255, 255, 255, 0.4) !important;
-  --pill-active-bg: rgba(255, 255, 255, 0.95) !important;
-  --pill-fill-bg: rgba(0, 0, 0, 0.2) !important;
-  --pill-container-bg: rgba(255, 255, 255, 0.12) !important;
-  --pill-container-border: rgba(255, 255, 255, 0.2) !important;
-  background: rgba(255, 255, 255, 0.12) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+.gallery-controls button, .image-tools button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.gallery-controls button:hover, .image-tools button {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.image-viewer {
+  flex-direction: column;
+  gap: 12px;
+  padding: max(12px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  color: #fff;
+  background: #090a0c;
+}
+
+.image-tools {
+  align-self: flex-end;
+}
+
+.image-canvas {
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.image-canvas img {
+  margin: auto;
+  flex: none;
+  max-height: 100%;
+  width: auto;
+  object-fit: contain;
+  cursor: zoom-in;
+}
+
+.image-canvas[data-zoom=true] img {
+  max-width: none;
+  max-height: none;
+  cursor: zoom-out;
+}
+
+.image-caption {
+  max-height: 16dvh;
+  overflow: auto;
+  flex: none;
+  text-align: center;
+  font: 400 15px/1.4 var(--sans);
 }
 
 /* Definition lists */

@@ -1,0 +1,674 @@
+/* Shared page furniture */
+.skip-link {
+  position: fixed;
+  z-index: 100;
+  top: 10px;
+  left: 10px;
+  padding: 10px 14px;
+  background: var(--popover);
+  transform: translateY(-160%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.shell {
+  width: min(77%, 1120px);
+  margin-inline: auto;
+}
+
+.site-header[data-home=true] {
+  background: var(--sky);
+}
+
+.main-nav,
+.socials,
+.index-heading,
+.index-heading a,
+.library-invite,
+.owl-note a,
+.site-footer {
+  display: flex;
+  align-items: center;
+}
+
+.main-nav {
+  gap: clamp(24px, 2.7vw, 40px);
+  min-height: clamp(84px, 7vw, 112px);
+  font-size: 16px;
+  font-weight: 470;
+}
+
+.main-nav a,
+.socials a,
+.icon-button,
+.owl-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  transition: color 160ms, transform 180ms;
+}
+
+.main-nav a[aria-current] {
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 7px;
+  text-decoration-thickness: 1.5px;
+}
+
+.main-nav a:hover,
+.index-heading a:hover,
+.library-invite:hover,
+.icon-button:hover,
+.socials a:hover {
+  color: var(--link);
+}
+
+.owl-button {
+  width: 46px;
+  flex: none;
+  margin-left: -3px;
+}
+
+.owl-button:hover, .owl-button[data-state=open] {
+  transform: translateY(-3px) rotate(-9deg);
+}
+
+.owl-note {
+  background: var(--popover);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 30px #2116081a;
+  border-radius: 8px;
+  padding: 20px;
+  width: min(270px, 90vw);
+  font: 19px/1.45 var(--serif);
+  z-index: 60;
+}
+
+.owl-note svg:not(.lucide) {
+  fill: var(--popover);
+  filter: drop-shadow(0 1px var(--border));
+}
+
+.owl-note a {
+  margin-top: 12px;
+  gap: 8px;
+  color: var(--link);
+  font: 500 14px/1.5 var(--sans);
+}
+
+.explore-link {
+  gap: 8px;
+  margin-left: auto;
+}
+
+.icon-button {
+  width: 44px;
+  border-radius: 50%;
+}
+
+.main-nav .theme-toggle {
+  margin-inline: -8px -12px;
+  position: relative;
+}
+
+.main-nav .theme-toggle::before {
+  content: "";
+  position: absolute;
+  height: 18px;
+  left: -8px;
+  border-left: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+
+.theme-toggle:hover span {
+  transform: rotate(-14deg);
+}
+
+.type-trigger {
+  font: 500 22px var(--serif);
+  letter-spacing: -0.05em;
+}
+
+.socials {
+  margin-left: -11px;
+  gap: 2px;
+}
+
+.socials a {
+  width: 44px;
+}
+
+.socials a:hover {
+  transform: translateY(-2px);
+}
+
+/* The text sits in the unpainted portion of the sky. On narrow screens
+   the illustration moves below it, keeping the towers in view. */
+.landscape {
+  --scene: url(/art/castle.webp);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--sky);
+  --position: 50%;
+  --scene-width: 100%;
+  min-height: max(33.33vw, 385px);
+  padding-block: clamp(38px, 4.4vw, 88px) 11vw;
+}
+
+.dark .landscape {
+  --scene: url(/art/night.webp);
+}
+
+.panorama {
+  position: absolute;
+  left: var(--position);
+  bottom: 0;
+  width: var(--scene-width);
+  translate: calc(-1 * var(--position)) 0;
+  aspect-ratio: 3;
+  background: var(--scene) center / 100% 100% no-repeat;
+  pointer-events: none;
+  container-type: size;
+}
+
+.spire {
+  cursor: url(/art/wand.svg) 25 6, pointer;
+  pointer-events: auto;
+  position: absolute;
+  top: 1%;
+  left: 77.7%;
+  translate: -50% 0;
+  width: max(50px, 5%);
+  height: 32%;
+}
+
+.spire::after, .starfall span::before {
+  content: "";
+  display: block;
+  width: var(--size, 16px);
+  height: var(--size, 16px);
+  background: linear-gradient(#fffada, #ffb022 40%, #fffbe1 50%, #ff9f20);
+  clip-path: polygon(50% 0, 61% 37%, 94% 50%, 61% 61%, 50% 100%, 39% 61%, 6% 50%, 39% 37%);
+}
+
+.spire::after {
+  opacity: 0;
+  transition: opacity 200ms;
+}
+
+.spire:is(:hover, :focus-visible)::after { opacity: 1; }
+
+.starfall {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 1px 1px #b26b12) drop-shadow(0 0 6px #ffd259);
+}
+
+.starfall span {
+  position: absolute;
+  left: 77.7%;
+  top: 16%;
+  opacity: 0;
+  animation: starfall 1.9s var(--delay) ease-out;
+}
+
+.starfall span::before {
+  box-shadow: inset 0 0 8px #f6941d;
+}
+
+@keyframes starfall {
+  0% { translate: 0 0; opacity: 0; }
+  14% { opacity: 1; }
+  46% { translate: calc(var(--dx) * 0.85) calc(-14cqh + var(--dy) * 0.32); }
+  68% { opacity: 1; }
+  100% { translate: var(--dx) calc(-3cqh + var(--dy)); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .starfall span {
+    animation: none;
+    translate: var(--dx) calc(-6cqh + var(--dy) * 0.7);
+    opacity: 1;
+  }
+}
+
+.intro {
+  position: relative;
+  width: min(52%, 508px);
+}
+
+.intro h1,
+.page-heading h1,
+.index-heading h2 {
+  font: 500 clamp(52px, 5.1vw, 84px)/1.05 var(--serif);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.intro p {
+  margin-top: 18px;
+  font: 400 clamp(19px, 1.6vw, 23px)/1.5 var(--reading);
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
+}
+
+.intro .socials {
+  margin-top: 14px;
+}
+
+.writing-index, .inner-page, .site-footer {
+  width: min(76%, 910px);
+  margin-inline: auto;
+}
+
+.writing-index {
+  margin-top: clamp(44px, 4.2vw, 76px);
+}
+
+.index-heading {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+}
+
+.index-heading h2 {
+  font-size: 40px;
+  letter-spacing: -0.04em;
+}
+
+.index-heading a, .library-invite {
+  gap: 8px;
+  min-height: 44px;
+  font: 480 15px/1.5 var(--sans);
+}
+
+.index-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto 20px;
+  column-gap: 22px;
+  align-items: center;
+  padding-block: 20px;
+}
+
+.index-row::-webkit-details-marker {
+  display: none;
+}
+
+.item-art {
+  object-fit: contain;
+  width: 48px;
+  height: 48px;
+  transition: transform 200ms;
+}
+
+.item-title {
+  font: 480 25px/1.25 var(--serif);
+  letter-spacing: -0.025em;
+  padding-top: 0.12em;
+  text-wrap: pretty;
+}
+
+.item-meta {
+  font-size: 14px;
+  color: var(--foreground-muted);
+}
+
+.writing-note .item-meta {
+  font: italic 17px var(--serif);
+}
+
+.item-arrow {
+  color: var(--foreground-muted);
+  transition: transform 180ms;
+}
+
+.post-link:hover .item-arrow {
+  transform: translateX(4px);
+}
+
+.writing-note[open] .item-arrow {
+  transform: rotate(180deg);
+}
+
+.index-row:is(:hover, :focus-visible) .item-title {
+  color: var(--link);
+}
+
+.index-row:hover .item-art {
+  transform: translateY(-2px) rotate(-6deg);
+}
+
+.post-link, .writing-note {
+  border-bottom: 1px solid var(--border);
+}
+
+.note-preview,
+.post-summary {
+  font: 18px/1.55 var(--reading);
+  max-width: 60ch;
+  color: var(--foreground-muted);
+}
+
+.note-preview {
+  margin: -6px 28px 22px 70px;
+}
+
+.note-preview p {
+  margin-bottom: 8px;
+}
+
+.post-summary {
+  grid-column: 2 / -2;
+  margin-top: 4px;
+}
+
+.inner-page {
+  padding-top: clamp(42px, 5vw, 88px);
+}
+
+.page-heading {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 26px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.page-heading h1 {
+  padding-top: 0.12em;
+  font-size: clamp(42px, 4.8vw, 60px);
+}
+
+.about {
+  max-width: 700px;
+}
+
+.biography {
+  margin-block: 36px;
+  font: 21px/1.6 var(--reading);
+}
+
+.biography li::marker {
+  color: var(--gold);
+}
+
+.library-invite {
+  display: inline-flex;
+  gap: 14px;
+}
+
+.site-footer {
+  margin-top: clamp(62px, 6vw, 112px);
+  padding-bottom: 40px;
+  justify-content: space-between;
+  gap: 20px;
+  color: var(--foreground-muted);
+}
+
+.site-footer figure {
+  font: italic 17px/1.5 var(--serif);
+}
+
+.site-footer figcaption {
+  font: 400 13px/1.5 var(--sans);
+  margin-top: 4px;
+}
+
+.site-footer .icon-button {
+  flex: none;
+  margin-right: -10px;
+}
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+:root[data-font=sans] .intro p {
+  font-size: clamp(17px, 1.37vw, 20px);
+}
+
+:root[data-font=dyslexia] .intro h1 {
+  font-size: clamp(30px, 4vw, 52px);
+}
+:root[data-font=dyslexia] .intro p {
+  font-size: 17px;
+}
+:root[data-font=dyslexia] .item-title {
+  font-size: 18px;
+}
+:root[data-font=dyslexia] .main-nav {
+  font-size: 13px;
+}
+
+@media (min-width: 1650px) {
+  .intro {
+    width: min(31vw, 570px);
+  }
+}
+
+@media (max-width: 1100px) {
+  .shell {
+    width: 84%;
+  }
+
+  .main-nav {
+    min-height: 76px;
+  }
+
+  .landscape {
+    padding-bottom: 13vw;
+  }
+
+  .intro {
+    width: 54%;
+  }
+
+  .intro p {
+    margin-top: 12px;
+  }
+
+  .writing-index, .inner-page, .site-footer {
+    width: 84%;
+  }
+}
+
+@media (max-width: 850px) {
+  .landscape {
+    padding-block: 32px 18vw;
+    --scene-width: 112%;
+    --position: 46%;
+  }
+
+  .intro h1 {
+    font-size: 46px;
+  }
+
+  .intro p {
+    font-size: 18px;
+  }
+
+  .intro .socials {
+    margin-top: 6px;
+  }
+
+  .index-row {
+    column-gap: 15px;
+  }
+
+  .item-title {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 700px) {
+  .shell,
+  .inner-page, .writing-index, .site-footer {
+    width: calc(100% - 44px);
+  }
+
+  .main-nav {
+    gap: clamp(14px, 4vw, 24px);
+    min-height: 70px;
+    font-size: 14px;
+  }
+
+  .owl-button {
+    width: 38px;
+  }
+
+  .main-nav .theme-toggle::before {
+    display: none;
+  }
+
+  .explore-link {
+    gap: 6px;
+  }
+
+  .landscape {
+    --scene-height: clamp(215px, 58vw, 320px);
+    --scene-width: calc(3 * var(--scene-height));
+    --position: 92%;
+    padding-block: 30px var(--scene-height);
+  }
+
+  .intro {
+    width: min(100%, 460px);
+  }
+
+  .intro h1 {
+    font-size: clamp(40px, 11.6vw, 58px);
+  }
+
+  .intro p {
+    font-size: clamp(18px, 4.7vw, 21px);
+    line-height: 1.45;
+  }
+
+  .socials a {
+    width: 41px;
+  }
+
+  .writing-index {
+    margin-top: 30px;
+  }
+
+  .index-heading {
+    padding-bottom: 6px;
+  }
+
+  .index-heading h2 {
+    font-size: 32px;
+  }
+
+  .index-heading a {
+    font-size: 14px;
+  }
+
+  .index-row {
+    grid-template-columns: 39px minmax(0, 1fr) 18px;
+    column-gap: 13px;
+    row-gap: 4px;
+    padding-block: 18px;
+  }
+
+  .item-art, .item-arrow {
+    grid-row: 1 / 3;
+  }
+
+  .item-art {
+    width: 39px;
+    height: 39px;
+  }
+
+  .item-arrow {
+    grid-column: 3;
+  }
+
+  .item-title {
+    font-size: 20px;
+    line-height: 1.2;
+  }
+
+  .item-meta {
+    grid-column: 2;
+    font-size: 13px;
+  }
+
+  .writing-note .item-meta {
+    font-size: 15px;
+  }
+
+  .note-preview,
+  .post-summary {
+    margin: 0 0 18px 52px;
+    font-size: 17px;
+  }
+
+  .post-summary {
+    grid-column: 2 / -1;
+    margin: 6px 0 0;
+  }
+
+  .page-heading {
+    gap: 14px;
+    padding-bottom: 16px;
+  }
+
+  .page-heading img {
+    width: 42px;
+  }
+
+  .biography {
+    font-size: 19px;
+  }
+
+  .site-footer {
+    flex-wrap: wrap;
+    margin-top: 42px;
+    padding-bottom: 28px;
+  }
+
+  .site-footer figure {
+    max-width: calc(100% - 60px);
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 490px) {
+  .main-nav a[href="/"] {
+    display: none;
+  }
+
+  .site-header[data-home=false] .main-nav a[href="/"] {
+    display: inline-flex;
+  }
+
+  .site-header[data-home=false] .owl-button {
+    display: none;
+  }
+
+  .main-nav {
+    gap: 4vw;
+  }
+
+  .main-nav .theme-toggle {
+    margin-left: -10px;
+  }
+}
+
+@media (max-width: 374px) {
+  .main-nav {
+    gap: 3vw;
+    font-size: 13px;
+  }
+
+  .explore-link svg {
+    display: none;
+  }
+}

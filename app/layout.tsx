@@ -1,45 +1,42 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
-// OpenDyslexic font for dyslexia-friendly reading - all weights and styles
-import "@fontsource/opendyslexic/400.css"; // Regular
-import "@fontsource/opendyslexic/400-italic.css"; // Regular Italic
-import "@fontsource/opendyslexic/700.css"; // Bold
-import "@fontsource/opendyslexic/700-italic.css"; // Bold Italic
+import "@fontsource-variable/newsreader/standard.css";
+import "@fontsource-variable/newsreader/wght-italic.css";
+import "@fontsource-variable/geist";
+import "@fontsource/opendyslexic/400.css";
+import "@fontsource/opendyslexic/400-italic.css";
+import "@fontsource/opendyslexic/700.css";
+import "@fontsource/opendyslexic/700-italic.css";
 import "./globals.css";
+import "./site.css";
 import { ThemeProvider } from "./providers/theme-provider";
 import { Header } from "./components/header";
 import { Footer } from "./components/footer";
 
-const geist = Geist({
-  subsets: ["latin"],
-  variable: "--font-geist",
-});
-
 export const metadata: Metadata = {
   title: {
-    default: "sriraam",
-    template: "%s | sriraam",
+    default: "Sriraam",
+    template: "%s | Sriraam",
   },
   description:
     "Applied Researcher on the post-training team at Chakra Labs. Building RL environments for foundation labs.",
   metadataBase: new URL("https://www.sriraam.me"),
   icons: {
-    icon: "/zoro.png",
-    shortcut: "/zoro.png",
-    apple: "/zoro.png",
+    icon: "/art/owl.png",
+    shortcut: "/art/owl.png",
+    apple: "/art/owl.png",
   },
   openGraph: {
-    title: "sriraam",
+    title: "Sriraam",
     description:
       "Applied Researcher on the post-training team at Chakra Labs. Building RL environments for foundation labs.",
     url: "https://www.sriraam.me",
-    siteName: "sriraam",
+    siteName: "Sriraam",
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "sriraam",
+    title: "Sriraam",
     description:
       "Applied Researcher on the post-training team at Chakra Labs. Building RL environments for foundation labs.",
   },
@@ -55,58 +52,26 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${geist.variable} font-sans`}
-      suppressHydrationWarning
-    >
+    <html lang="en" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
             __html: `
-              (function() {
-                try {
-                  const theme = localStorage.getItem('theme') || 'light';
-                  const fontFamily = localStorage.getItem('fontFamily') || 'sans';
-                  const root = document.documentElement;
-                  
-                  // Apply theme
-                  root.classList.remove('dark', 'warm');
-                  if (theme === 'dark') {
-                    root.classList.add('dark');
-                  }
-                  
-                  // Apply font (remove all font classes first)
-                  root.classList.remove('font-sans', 'font-dyslexia');
-                  if (fontFamily === 'dyslexia') {
-                    root.classList.add('font-dyslexia');
-                  } else {
-                    root.classList.add('font-sans');
-                  }
-                } catch (e) {}
-              })();
+              try {
+                const root = document.documentElement;
+                root.classList.toggle("dark", localStorage.getItem("theme") === "dark");
+                root.dataset.font = localStorage.getItem("fontFamily") || "serif";
+              } catch {}
             `,
           }}
-        />
-        <link
-          rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"
-          integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="stylesheet"
-          type="text/css"
-          href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css"
         />
       </head>
       <body className="antialiased">
         <ThemeProvider>
-          <div className="min-h-screen flex flex-col bg-background">
-            <Header />
-            <main className="flex-1">{children}</main>
-            <Footer />
-          </div>
+          <a className="skip-link" href="#main">Skip to content</a>
+          <Header />
+          <main id="main">{children}</main>
+          <Footer />
         </ThemeProvider>
       </body>
     </html>

@@ -1,38 +1,31 @@
 import Link from "next/link";
 import Image from "next/image";
-import { formatDate, Metadata } from "@/app/blog/utils";
+import { ArrowRight } from "lucide-react";
+import { formatDate, type Metadata } from "@/app/blog/utils";
 
 type BlogPostItemProps = {
   slug: string;
   metadata: Metadata;
+  showSummary?: boolean;
 };
 
-export function BlogPostItem({ slug, metadata }: BlogPostItemProps) {
+export function BlogPostItem({ slug, metadata, showSummary }: BlogPostItemProps) {
   return (
-    <Link href={`/blog/${slug}`} className="block group">
-      <article className="flex items-start justify-between gap-4 py-2">
-        <div className="flex items-start gap-3 min-w-0">
-          {metadata.image && (
-            <Image
-              src={metadata.image}
-              alt=""
-              width={32}
-              height={32}
-              className="w-8 h-8 rounded object-cover flex-shrink-0"
-            />
-          )}
-          <h3 className="font-medium group-hover:text-foreground-muted transition-colors">
-            {metadata.title}
-          </h3>
-        </div>
-        <time
-          dateTime={metadata.publishedAt}
-          className="hidden sm:block text-sm text-foreground-muted whitespace-nowrap"
-        >
-          {formatDate(metadata.publishedAt, false, true)}
-        </time>
-      </article>
+    <Link href={`/blog/${slug}`} className="index-row post-link">
+      <Image
+        src={metadata.image || "/art/journal.webp"}
+        alt=""
+        width={48}
+        height={48}
+        className="item-art"
+        unoptimized={!metadata.image}
+      />
+      <span className="item-title">{metadata.title}</span>
+      <time dateTime={metadata.publishedAt} className="item-meta">
+        {formatDate(metadata.publishedAt, false, true)}
+      </time>
+      <ArrowRight className="item-arrow" size={19} aria-hidden />
+      {showSummary && <span className="post-summary">{metadata.summary}</span>}
     </Link>
   );
 }
-

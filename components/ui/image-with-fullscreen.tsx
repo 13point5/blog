@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import NextImage from "next/image";
-import { Maximize2, X } from "lucide-react";
+import { Maximize2, X, ZoomIn, ZoomOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   Dialog,
   DialogContentFullscreen,
   DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 
 type ImageWithFullscreenProps = {
@@ -20,6 +21,7 @@ type ImageWithFullscreenProps = {
   width?: number;
   height?: number;
   children?: React.ReactNode;
+  controls?: React.ReactNode;
 };
 
 export function ImageWithFullscreen({
@@ -32,96 +34,88 @@ export function ImageWithFullscreen({
   width = 500,
   height = 350,
   children,
+  controls,
 }: ImageWithFullscreenProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [zoom, setZoom] = useState(false);
+  const viewer = useRef<HTMLDivElement>(null);
 
-  const inlineImage = children ?? (
-    <NextImage
-      src={src}
-      alt={alt}
-      width={width}
-      height={height}
-      className={cn(
-        "w-full h-auto rounded-md",
-        showBorder && "border border-border"
-      )}
-      unoptimized={src.startsWith("http")}
-    />
-  );
-
-  const hasMaxWidthOverride =
-    fullWidth || (typeof className === "string" && /max-w-/.test(className));
+  function toggleZoom() {
+    setZoom(!zoom);
+    if (!zoom) {
+      requestAnimationFrame(() => {
+        const box = viewer.current;
+        if (!box) return;
+        box.scrollTo((box.scrollWidth - box.clientWidth) / 2, (box.scrollHeight - box.clientHeight) / 2);
+      });
+    }
+  }
 
   return (
-    <>
-      <figure
-        className={cn(
-          "group flex flex-col gap-2 mb-4 mx-auto cursor-pointer",
-          fullWidth ? "w-full" : !hasMaxWidthOverride && "max-w-lg",
-          className
-        )}
-        onClick={() => setIsOpen(true)}
-      >
-        <div
-          className={cn(
-            "relative max-w-full mx-auto",
-            fullWidth ? "w-full" : "inline-block"
-          )}
-        >
-          {inlineImage}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setIsOpen(true);
-            }}
-            className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-md bg-black/60 hover:bg-black/80 text-white"
-            aria-label="Open fullscreen"
-          >
-            <Maximize2 className="size-3" />
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        setIsOpen(open);
+        if (!open) setZoom(false);
+      }}
+    >
+      <figure className={cn("flex flex-col gap-2 mb-4 mx-auto items-center", fullWidth ? "w-full" : "max-w-lg", className)}>
+        <DialogTrigger asChild>
+          <button type="button" aria-label="Open fullscreen" className={cn("group relative cursor-zoom-in", fullWidth && "w-full")}>
+            {children ?? (
+              <NextImage
+                src={src}
+                alt={alt}
+                width={width}
+                height={height}
+                sizes="(max-width: 730px) calc(100vw - 40px), 690px"
+                className={cn("w-full h-auto rounded-md", showBorder && "border border-border")}
+                unoptimized={src.startsWith("http")}
+              />
+            )}
+            <span className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity p-2 rounded-md bg-black/65 text-white">
+              <Maximize2 size={16} />
+            </span>
           </button>
-        </div>
+        </DialogTrigger>
         {caption && (
           <figcaption className="text-center text-sm text-foreground-muted">
             {caption}
           </figcaption>
         )}
+        {controls}
       </figure>
-
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContentFullscreen
-          className="cursor-default"
-          onClick={(e) => e.target === e.currentTarget && setIsOpen(false)}
-        >
-          <DialogTitle className="sr-only">{alt}</DialogTitle>
-          <button
-            type="button"
-            onClick={() => setIsOpen(false)}
-            className="absolute top-4 right-4 z-10 p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
-            aria-label="Close fullscreen"
-          >
-            <X className="size-4" />
+      <DialogContentFullscreen className="image-viewer">
+        <DialogTitle className="sr-only">{alt || "Image"}</DialogTitle>
+        <div className="image-tools">
+          <button type="button" onClick={toggleZoom} aria-label={zoom ? "Zoom out" : "Zoom in"}>
+            {zoom ? <ZoomOut size={20} /> : <ZoomIn size={20} />}
           </button>
-          <div
-            className="relative max-w-[90vw] max-h-[90vh] flex flex-col items-center cursor-default"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <NextImage
-              src={src}
-              alt={alt}
-              width={1920}
-              height={1080}
-              className="max-w-full max-h-[85vh] w-auto h-auto object-contain rounded-md"
-              unoptimized={src.startsWith("http")}
-            />
-            {caption && (
-              <p className="text-white/80 text-sm mt-4 text-center max-w-full">
-                {caption}
-              </p>
-            )}
-          </div>
-        </DialogContentFullscreen>
-      </Dialog>
-    </>
+          <button type="button" onClick={() => setIsOpen(false)} aria-label="Close fullscreen">
+            <X size={20} />
+          </button>
+        </div>
+        <div
+          ref={viewer}
+          className="image-canvas"
+          data-zoom={zoom}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setIsOpen(false);
+            else toggleZoom();
+          }}
+        >
+          <NextImage
+            src={src}
+            alt={alt}
+            width={width}
+            height={height}
+            loading="eager"
+            unoptimized
+          />
+        </div>
+        {caption && <div className="image-caption">{caption}</div>}
+        {controls}
+      </DialogContentFullscreen>
+    </Dialog>
   );
 }
