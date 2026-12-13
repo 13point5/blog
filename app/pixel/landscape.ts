@@ -275,16 +275,20 @@ export function animateLake(scene: ReturnType<typeof landscape>, g: Grid, t: num
   if (night) g.light(x + 4, y - 4, 10, lit, .5);
   if (spell >= 0 && spell < 3.2) {
     const rand = rng(984);
-    for (let i = 0; i < 64; i++) {
-      const dx = rand(230) - 108, dy = 18 + rand(78);
-      const u = (spell - i * .009) / 2.55;
+    const width = Math.min(230, g.w - 12);
+    for (let i = 0; i < 46; i++) {
+      const dx = rand(width) - width / 2 - pinnacle, dy = 26 + rand(68);
+      const u = (spell - i * .014) / 2.55;
       if (u < 0 || u > 1) continue;
+      // Fan out from the spire, then fall and dim above the lake.
       const x = c + pinnacle + dx * (1 - (1 - u) ** 2);
-      const y = 5 + u * dy - Math.sin(u * Math.PI) * 14;
-      const r = u < .8 && i % 3 === 0 ? 2 : 1;
-      g.light(x, y, 6, 0xffc35a, .8);
-      sparkle(x, y, r, i % 2 ? 0xffa42e : 0xfff4ae);
-      g.dot(x, y, 0xffffec);
+      const y = 6 + u * (.5 + u * .5) * dy - Math.sin(u * Math.PI) * (i % 8);
+      const glow = Math.min(1, (1 - u) * 4);
+      const r = glow < .4 ? 0 : i % 3 ? 1 : 2;
+      const base = g.at(x, y);
+      g.light(x, y, 6, 0xffc35a, .65 * glow);
+      sparkle(x, y, r, mix(base, i % 2 ? 0xffa42e : 0xfff4ae, glow));
+      g.dot(x, y, mix(base, 0xffffec, glow));
     }
   }
 }

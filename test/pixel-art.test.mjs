@@ -39,6 +39,22 @@ test("a stair turn stays reversible after changing rooms", () => {
   assert.deepEqual(render("library", -1), left);
 });
 
+test("Starfall stays inside the footer on narrow screens", () => {
+  const w = 214;
+  const scene = landscape(w, true);
+  const frame = new Grid(w, height);
+  animateLake(scene, frame, 3);
+  const base = frame.pixels.slice();
+  for (let step = 0; step < 32; step++) {
+    animateLake(scene, frame, 3, step / 10);
+    assert.deepEqual(frame.pixels.subarray(0, w), base.subarray(0, w));
+    for (let i = 0; i < base.length; i += w) {
+      assert.equal(frame.pixels[i], base[i]);
+      assert.equal(frame.pixels[i + w - 1], base[i + w - 1]);
+    }
+  }
+});
+
 test("Starfall leaves the scene unchanged after the last spark", () => {
   for (const night of [true, false]) {
     const scene = landscape(250, night);
