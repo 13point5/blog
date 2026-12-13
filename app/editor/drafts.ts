@@ -63,6 +63,22 @@ export function saveDraft(store: Storage, draft: Draft) {
   return saved;
 }
 
+export function restoreDrafts(store: Storage, drafts: unknown[]) {
+  if (!Array.isArray(drafts) || !drafts.every(isDraft)) throw Error("Unrecognized backup format.");
+  const existing = listDrafts(store);
+  let added = 0;
+  for (const draft of drafts) {
+    const same = existing.some(d => d.title === draft.title && d.summary === draft.summary &&
+      d.body === draft.body && d.slug === draft.slug && d.date === draft.date);
+    if (!same) {
+      // A changed version is a new local file. A retry after a full disk is safe.
+      existing.push(saveDraft(store, newDraft(draft)));
+      added++;
+    }
+  }
+  return added;
+}
+
 export function removeDraft(store: Storage, draft: Draft) {
   const key = prefix + draft.id;
   if (read(store, key)?.revision !== draft.revision) return false;

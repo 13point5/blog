@@ -117,6 +117,15 @@
 .desk-dialog dl { display: grid; grid-template-columns: 1fr 2fr; align-items: baseline; font-size: .94rem; gap: 10px; margin-block: 23px; }
 .desk-dialog dd { font-family: ui-monospace, monospace; margin: 0; font-size: .88rem; }
 .file-actions { margin-top: 17px; gap: 12px; flex-wrap: wrap; }
+#backup { margin-top: 16px; font-size: .91rem; }
+#backup summary { color: var(--accent); padding-block: 9px; }
+#backup label { display: block; margin-block: 14px; }
+#backup input {
+  width: 100%; border: 1px solid var(--line); border-radius: 5px;
+  background: var(--paper); color: var(--ink); font: 1rem var(--sans);
+  padding: 11px; margin-top: 5px;
+}
+#backup .file-actions button { padding-inline: 11px; }
 .draft-list { margin-top: 24px; color: var(--muted); font-size: .94rem; }
 .draft-row { border-top: 1px solid var(--line); gap: 12px; }
 .write button.open-draft { flex: 1; text-align: left; padding-block: 14px; min-width: 0; border-radius: 0; }

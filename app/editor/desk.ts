@@ -193,6 +193,10 @@ function showDrafts() {
   }
 }
 
+if (shelf.querySelector("#backup")) {
+  import("./backup").then(({enableBackups}) => enableBackups(shelf, showDrafts));
+}
+
 function confirmRemoval(item: Draft) {
   const confirm = find<HTMLDialogElement>("#confirm-remove");
   confirm.querySelector("strong")!.textContent = item.title || "Untitled";

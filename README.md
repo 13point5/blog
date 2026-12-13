@@ -17,10 +17,20 @@ Open [localhost:4321](http://localhost:4321). Run `pnpm check`, `pnpm test`, and
 
 Open [the writing desk](http://localhost:4321/write/) or go to `/write/` on your deployment. After the first visit, Pip’s menu has a Writing desk shortcut in that browser. Start with an empty page or select one of the public notes. Use the toolbar for Markdown, Preview to read, and Drafts to switch files.
 
-- Drafts autosave locally. Ctrl / ⌘ S saves immediately. The editor is a public tool with **no access to drafts in any other browser**. Anyone using the same browser profile on the same site can read its drafts.
+- Drafts autosave locally. Ctrl / ⌘ S saves immediately. The editor is public. Visitors see their own local drafts. Anyone using the same browser profile on the same site can read its drafts.
 - Browser storage belongs to one origin. Different Vercel preview URLs have separate storage. Choose a stable URL and export backups before changing devices, clearing site data, or closing a private window.
 - **Export** downloads a Markdown file with `draft: true`. **Drafts → Import Markdown** opens a copy. The preview treats HTML and MDX as text and shows image descriptions without contacting external servers. Review the source before publishing.
 - HTML, metadata and article lists are generated at build time. The writing desk is an editor only. Saving a draft never pushes to GitHub or triggers a deployment.
+
+### Optional private backup on Vercel
+
+Local drafts need no account. For one shared, owner-only backup across your computers, use a private [Vercel Blob](https://vercel.com/docs/vercel-blob) store connected to this project.
+
+1. In Vercel Storage, create a **private** Blob store and connect it to the desired environment. The connection supplies `BLOB_READ_WRITE_TOKEN`.
+2. Add `DRAFTS_SECRET` in the same environment. Generate a random value with `openssl rand -hex 32` and keep it in your password manager. Both variables are server-only. Keep them out of Git, use only trusted deployments and never prefix them with `PUBLIC_`.
+3. Redeploy. Open **Drafts → Private Vercel backup** on that deployment. Enter your writing key (`DRAFTS_SECRET`) to back up, restore, or delete the backup. The Blob token belongs only on the server.
+
+Back up replaces one snapshot of all local drafts, up to 3 MB. You’ll be asked before replacing an existing backup. Restoring adds copies and skips identical drafts. Local edits and deletes never sync automatically. The editor clears the key after each action. The [Vercel function](api/drafts.js) is disabled if its credentials are missing. Static mirrors and `pnpm dev` use browser storage only. A local integration test with real storage requires `vercel dev` and an isolated development store.
 
 ## Publish a post
 

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { asMarkdown, fromMarkdown, listDrafts, newDraft, removeDraft, saveDraft, slugify } from "../app/editor/drafts.ts";
+import { asMarkdown, fromMarkdown, listDrafts, newDraft, removeDraft, restoreDrafts, saveDraft, slugify } from "../app/editor/drafts.ts";
 import { format } from "../app/editor/format.ts";
 
 class MemoryStorage {
@@ -41,6 +41,16 @@ test("a stale tab cannot overwrite or delete a newer edit", () => {
   assert.ok(removeDraft(db, latest));
   assert.deepEqual(listDrafts(db), [second]);
   assert.equal(db.getItem("theme"), "light");
+});
+
+test("restore preserves local edits and skips repeated imports", () => {
+  const db = new MemoryStorage();
+  const original = saveDraft(db, newDraft({title: "Original", body: "A"}));
+  const remote = { ...original, body: "Remote changes", revision: crypto.randomUUID() };
+  assert.equal(restoreDrafts(db, [original, remote]), 1);
+  assert.equal(restoreDrafts(db, [original, remote]), 0);
+  assert.throws(() => restoreDrafts(db, [remote, {title: "Broken data"}]));
+  assert.deepEqual(listDrafts(db).map(item => item.body).sort(), ["A", "Remote changes"]);
 });
 
 test("Markdown commands keep the selection and can be toggled", () => {

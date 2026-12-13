@@ -5,6 +5,7 @@ import { notes } from "../../content/notes";
 import { posts } from "../blog/utils";
 import "../styles/desk.css";
 
+const hasBackup = Boolean(process.env.BLOB_READ_WRITE_TOKEN && (process.env.DRAFTS_SECRET?.length || 0) >= 32);
 const ideas = notes.filter(note => !posts.some(post => post.slug === note.slug));
 ---
 <Page mode="write" title="Writing desk" description="A quiet place to write in Markdown." noindex>
@@ -107,6 +108,19 @@ const ideas = notes.filter(note => !posts.some(post => post.slug === note.slug))
       <button id="import" class="secondary">Import Markdown</button>
       <input type="file" id="file" accept=".md,.markdown,.txt,.mdx" hidden />
     </div>
+    {hasBackup && (
+      <details id="backup">
+        <summary>Private Vercel backup</summary>
+        <p>Back up all drafts from this browser, or restore copies from your private store. Restoring keeps existing drafts.</p>
+        <label>Writing key <input type="password" required autocomplete="off" minlength="32" /></label>
+        <div class="file-actions">
+          <button class="secondary" value="save">Back up</button>
+          <button class="secondary" value="restore">Restore</button>
+          <button value="delete">Delete backup</button>
+        </div>
+        <p role="status"></p>
+      </details>
+    )}
     <p class="shelf-alert" role="alert" hidden></p>
     <div class="draft-list"></div>
     <template id="draft-row">
