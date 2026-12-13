@@ -1,0 +1,150 @@
+---
+import Page from "../layouts/Page.astro";
+import Pixel from "../components/Pixel.astro";
+import { notes } from "../../content/notes";
+import { posts } from "../blog/utils";
+import "../styles/desk.css";
+
+const ideas = notes.filter(note => !posts.some(post => post.slug === note.slug));
+---
+<Page mode="write" title="Writing desk" description="A quiet place to write in Markdown." noindex>
+  <section class="desk" aria-label="Writing desk">
+    <div class="desk-actions shell">
+      <button id="drafts" aria-haspopup="dialog" aria-controls="shelf">
+        <Pixel name="quill" /> Drafts
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+          <path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.3"/>
+        </svg>
+      </button>
+      <button id="new" aria-label="New draft" title="New draft">
+        <svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M8 2v12M2 8h12" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        </svg><span>New</span>
+      </button>
+      <span class="flex-spacer"></span>
+      <button id="download" aria-label="Export Markdown" title="Download a Markdown file" disabled>
+        <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true">
+          <path d="M9 1v10m-4-4 4 4 4-4M2 11v5h14v-5" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" fill="none"/>
+        </svg><span>Export</span>
+      </button>
+      <button id="preview" class="primary" aria-controls="paper" disabled>Preview</button>
+    </div>
+    <noscript>JavaScript is required to edit and save drafts in this browser.</noscript>
+    <p class="desk-alert shell" role="alert" hidden></p>
+    <div class="sheets">
+      <div id="editor" class="manuscript shell">
+        <h1 class="sr-only">Writing desk</h1>
+        <textarea rows="1" id="headline" aria-label="Post title" placeholder="Untitled" spellcheck="true"></textarea>
+        <textarea rows="1" id="summary" aria-label="Summary" placeholder="Add a short summary (optional)" spellcheck="true"></textarea>
+        <div class="format" role="group" aria-label="Markdown formatting">
+          <button data-fmt="heading" aria-label="H2 section heading" title="Section heading">H<span>2</span></button>
+          <button data-fmt="bold" aria-label="Bold" title="Bold (Ctrl or ⌘ B)"><b>B</b></button>
+          <button data-fmt="italic" aria-label="Italic" title="Italic (Ctrl or ⌘ I)"><i>I</i></button>
+          <button data-fmt="link" aria-label="Link" title="Link (Ctrl or ⌘ K)">
+            <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" aria-hidden="true">
+              <path d="M10 7 13 4a5 5 0 0 1 7 7l-3 3M14 17l-3 3a5 5 0 0 1-7-7l3-3M8 16l8-8"/>
+            </svg>
+          </button>
+          <button data-fmt="list" aria-label="Bullet list" title="Bullet list">
+            <svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" aria-hidden="true">
+              <path d="M2 5h1m-1 5h1m-1 5h1M7 5h11M7 10h11M7 15h11"/>
+            </svg>
+          </button>
+          <button data-fmt="quote" aria-label="Block quote" title="Block quote">
+            <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M7 3C4 4 2 6 2 9v4h5V8H4q0-2 3-4zm7 0c-3 1-5 3-5 6v4h5V8h-3q0-2 3-4z"/>
+            </svg>
+          </button>
+          <button data-fmt="code" aria-label="Code" title="Code">
+            <svg width="20" height="20" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">
+              <path d="m5.5 6-4 4 4 4m9-8 4 4-4 4M12 3 8 17"/>
+            </svg>
+          </button>
+          <span class="flex-spacer"></span>
+          <button id="help" aria-label="Markdown help" title="Markdown help" aria-haspopup="dialog" aria-controls="guide">
+            <svg width="17" height="17" viewBox="0 0 18 18" stroke="currentColor" fill="none" stroke-width="1.3" stroke-linecap="round" aria-hidden="true">
+              <circle cx="9" cy="9" r="7.5"/><path d="M6.8 6.9a2.2 2.2 0 1 1 3.4 1.8Q9 9.5 9 10.5m0 2v.2"/>
+            </svg>
+          </button>
+        </div>
+        <textarea rows="2" id="body" aria-label="Post body" placeholder="Start writing…" spellcheck="true"></textarea>
+        {ideas.length > 0 && <section class="starters" hidden>
+          <h2>Start from a note</h2>
+          {ideas.map(({ slug, title, icon, preview }) => (
+            <button data-slug={slug} data-summary={preview}>
+              <Pixel name={icon} /><span>{title}</span>
+              <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M2 8h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          ))}
+        </section>}
+      </div>
+      <article class="manuscript shell" id="paper" hidden>
+        <header class="article-title">
+          <h1></h1>
+          <div class="article-byline"><span>Sriraam Raja</span><span aria-hidden="true">·</span><time></time></div>
+        </header>
+        <div class="prose"></div>
+      </article>
+    </div>
+    <div class="desk-status shell">
+      <span id="words">0 words</span>
+      <button id="save" title="Save this draft in your browser (Ctrl or ⌘ S)" disabled>
+        <span aria-live="polite">Autosaves in this browser</span>
+      </button>
+    </div>
+  </section>
+
+  <dialog id="shelf" aria-labelledby="shelf-heading" class="desk-dialog">
+    <div class="dialog-heading">
+      <h2 id="shelf-heading"><Pixel name="book" />Drafts</h2>
+      <button class="exit" aria-label="Close drafts" autofocus>×</button>
+    </div>
+    <p>Drafts stay in this browser on this site. Export a Markdown file to back up your work or move it to another device.</p>
+    <div class="file-actions">
+      <button id="create" class="primary">New draft</button>
+      <button id="import" class="secondary">Import Markdown</button>
+      <input type="file" id="file" accept=".md,.markdown,.txt,.mdx" hidden />
+    </div>
+    <p class="shelf-alert" role="alert" hidden></p>
+    <div class="draft-list"></div>
+    <template id="draft-row">
+      <div class="draft-row">
+        <button class="open-draft"><span class="draft-name"></span><span class="details"></span></button>
+        <button class="remove" title="Delete draft">
+          <svg width="17" height="17" viewBox="0 0 18 18" stroke="currentColor" stroke-width="1.35" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 4h14M6 4V2h6v2M4 4l1 12h8l1-12M7.5 7v6m3-6v6"/>
+          </svg>
+        </button>
+      </div>
+    </template>
+  </dialog>
+  <dialog id="confirm-remove" class="desk-dialog" aria-labelledby="confirm-heading">
+    <h2 id="confirm-heading">Delete this draft?</h2>
+    <p>This removes “<strong></strong>” from this browser.</p>
+    <form method="dialog" class="file-actions">
+      <button class="secondary" value="cancel" autofocus>Cancel</button>
+      <button class="primary" value="delete">Delete draft</button>
+    </form>
+  </dialog>
+  <dialog id="guide" class="desk-dialog" aria-labelledby="guide-heading">
+    <div class="dialog-heading">
+      <h2 id="guide-heading"><Pixel name="scroll" />Markdown</h2>
+      <button class="exit" aria-label="Close help" autofocus>×</button>
+    </div>
+    <p>Use the toolbar or type Markdown directly. A heading adds a link to Contents when the post is published.</p>
+    <dl>
+      <dt>Section</dt><dd>## Heading</dd>
+      <dt>Subsection</dt><dd>### Heading</dd>
+      <dt>Emphasis</dt><dd>**bold** or *italic*</dd>
+      <dt>Link</dt><dd>[text](https://…)</dd>
+      <dt>List</dt><dd>- First item</dd>
+      <dt>Quote</dt><dd>&gt; Quoted words</dd>
+      <dt>Inline code</dt><dd>&#96;code&#96;</dd>
+      <dt>Code block</dt><dd>&#96;&#96;&#96; on its own line before and after</dd>
+    </dl>
+    <p>Use Ctrl or ⌘ with B for bold, I for italics, K for a link, and S to save. Export creates a Markdown file marked as a draft.</p>
+  </dialog>
+</Page>
+<script src="../editor/desk.ts"></script>

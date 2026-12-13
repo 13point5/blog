@@ -6,9 +6,6 @@
   width: var(--measure);
   margin: clamp(40px, 4.7vw, 72px) auto 0;
 }
-.article-title { margin-bottom: 38px; outline: none; scroll-margin-top: 140px; }
-.article-title h1 { font: 500 clamp(2.55rem, 4vw, 3.45rem)/1.06 var(--serif); letter-spacing: -.043em; text-wrap: balance; }
-.article-byline { display: flex; flex-wrap: wrap; gap: 7px 11px; font-size: .93rem; color: var(--muted); margin-top: 14px; }
 .article-end {
   margin-block: 50px 24px;
   padding-top: 14px;
@@ -107,9 +104,6 @@ dialog::backdrop { background: #15122066; }
   .contents-trigger:hover { color: var(--accent); }
 }
 @media (max-width: 740px) {
-  .article-title { margin-bottom: 29px; }
-  .article-title h1 { font-size: 2.4rem; }
-  .article-byline { font-size: .88rem; gap: 7px; margin-top: 10px; }
   .chart figcaption { font-size: .81rem; }
   .reading-layout { margin-top: 35px; }
   .reading-progress { height: 2px; }

@@ -22,7 +22,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content={mode === "write" ?
+      "width=device-width, initial-scale=1, interactive-widget=resizes-content" : "width=device-width, initial-scale=1"} />
     <script is:inline>
       try {
         const root = document.documentElement;

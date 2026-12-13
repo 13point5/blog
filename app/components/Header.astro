@@ -14,6 +14,7 @@ const writing = url === "/blog" || article;
       <div class="owl-note popover" id="owl-note" popover="auto">
         <p>I’m Pip. Three pages flew out of my book. Will you help me find them?</p>
         <a href="/explore/">Visit the library</a>
+        {url !== "/write" && <a class="desk-link" href="/write/" hidden>Writing desk</a>}
       </div>
     </div>
     <a href="/blog/" class="nav-writing" aria-current={writing ? "page" : undefined} data-astro-prefetch>Writing</a>

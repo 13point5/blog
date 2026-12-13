@@ -116,6 +116,8 @@ img { max-width: 100%; height: auto; }
 }
 .owl-note { width: min(265px, 90vw); font: 1.13rem/1.4 var(--serif); }
 .owl-note a { display: inline-flex; margin-top: 4px; min-height: 30px; font: 500 .91rem/2 var(--sans); color: var(--accent); }
+.owl-note .desk-link[hidden] { display: none; }
+.owl-note .desk-link { margin-left: 14px; }
 .type-menu { padding: 5px; }
 .type-menu button { display: block; width: 100%; text-align: left; min-height: 44px; padding-inline: 14px; border-radius: 4px; }
 .type-menu button[aria-pressed=true] { background: var(--wash); }
@@ -260,6 +262,11 @@ img { max-width: 100%; height: auto; }
   .intro p { font-size: 1.24rem; }
   .index-row, .writing-note .index-row { column-gap: 8px; }
   .item-title { font-size: 1.16rem; }
+}
+@media (max-width: 344px) {
+  .name { font-size: 1.25rem; }
+  .main-nav { font-size: .8rem; gap: 6px; }
+  .tools { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

@@ -1,3 +1,6 @@
+.article-title { margin-bottom: 38px; outline: none; scroll-margin-top: 140px; }
+.article-title h1 { font: 500 clamp(2.55rem, 4vw, 3.45rem)/1.06 var(--serif); letter-spacing: -.043em; text-wrap: balance; overflow-wrap: anywhere; }
+.article-byline { display: flex; flex-wrap: wrap; gap: 7px 11px; font-size: .93rem; color: var(--muted); margin-top: 14px; }
 .prose {
   font: 400 1.35rem/1.57 var(--reading);
   overflow-wrap: anywhere;
@@ -59,6 +62,9 @@
 .prose [data-numbers] .line::before { content: counter(line); display: inline-block; width: 2em; margin-right: 1em; text-align: right; color: var(--muted); }
 .prose .katex-display { overflow: auto; padding: 4px; }
 @media (max-width: 740px) {
+  .article-title { margin-bottom: 29px; }
+  .article-title h1 { font-size: 2.4rem; }
+  .article-byline { font-size: .88rem; gap: 7px; margin-top: 10px; }
   .prose { font-size: 1.19rem; line-height: 1.54; }
   .prose :is(ul,ol) { padding-inline-start: 1.12em; }
   .prose :is(h2,h3,h4) { margin-top: 1.6em; }

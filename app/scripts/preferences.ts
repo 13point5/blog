@@ -23,6 +23,8 @@ let message = 0;
 const note = document.getElementById("owl-note")!;
 note.addEventListener("toggle", () => {
   if (!note.matches(":popover-open")) return;
+  const deskLink = note.querySelector<HTMLAnchorElement>(".desk-link");
+  try { if (deskLink) deskLink.hidden = !localStorage.getItem("sriraam.lastDraft"); } catch { /* Optional */ }
   note.querySelector("p")!.textContent = messages[message++ % messages.length];
 });
 

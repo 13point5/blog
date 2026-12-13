@@ -13,9 +13,18 @@ pnpm dev
 
 Open [localhost:4321](http://localhost:4321). Run `pnpm check`, `pnpm test`, and `pnpm build` to check the site. Run `pnpm verify` after the build to check that readers get plain HTML and that compressed charts match the original pixels. Run `pnpm start` to serve the production build.
 
+## Write a draft
+
+Open [the writing desk](http://localhost:4321/write/) or go to `/write/` on your deployment. After the first visit, Pip’s menu has a Writing desk shortcut in that browser. Start with an empty page or select one of the public notes. Use the toolbar for Markdown, Preview to read, and Drafts to switch files.
+
+- Drafts autosave locally. Ctrl / ⌘ S saves immediately. The editor is a public tool with **no access to drafts in any other browser**. Anyone using the same browser profile on the same site can read its drafts.
+- Browser storage belongs to one origin. Different Vercel preview URLs have separate storage. Choose a stable URL and export backups before changing devices, clearing site data, or closing a private window.
+- **Export** downloads a Markdown file with `draft: true`. **Drafts → Import Markdown** opens a copy. The preview treats HTML and MDX as text and shows image descriptions without contacting external servers. Review the source before publishing.
+- HTML, metadata and article lists are generated at build time. The writing desk is an editor only. Saving a draft never pushes to GitHub or triggers a deployment.
+
 ## Publish a post
 
-Add a Markdown (`.md`) or MDX (`.mdx`) file to [app/blog/posts](app/blog/posts). Its filename becomes the URL. Use `draft: true` to exclude a file from all public pages. Anyone with repository access can still read committed files.
+When ready to publish an export, review its date and remove `draft: true`. Add a Markdown (`.md`) or MDX (`.mdx`) file to [app/blog/posts](app/blog/posts). Its filename becomes the URL. Use `draft: true` to exclude a file from all public pages. Anyone with repository access can still read committed files.
 
 ```mdx
 ---
