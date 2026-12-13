@@ -13,6 +13,17 @@ pnpm dev
 
 Open [localhost:4321](http://localhost:4321). Run `pnpm check`, `pnpm test`, and `pnpm build` to check the site. Run `pnpm verify` after the build to check that readers get plain HTML and that compressed charts match the original pixels. Run `pnpm start` to serve the production build.
 
+## Reading performance
+
+Astro generates the reading pages ahead of time. The first essay link can prefetch its HTML, and Vercel lets the browser reuse that response for two minutes. The game and editor load on their own routes. The article waits until you approach the footer to load the castle.
+
+| Cold visit | Largest contentful paint, Next.js → Astro | Transferred, Next.js → Astro |
+| --- | ---: | ---: |
+| Home | 448 → 324 ms | 490 → 114 KiB |
+| My first Vibe RL experience | 2,648 → 448 ms | 1,278 → 98 KiB |
+
+These are medians of five local production runs per page against the previous Next.js build (`6baab35`). Each run used a fresh Chromium profile at 390 × 844, 4× CPU slowdown, 80 ms latency and a 4 Mbps connection. Transfer includes completed requests through 1.6 seconds after load, including prefetches. Actual speeds depend on the device, network and host.
+
 ## Write a draft
 
 Open [the writing desk](http://localhost:4321/write/) or go to `/write/` on your deployment. After the first visit, Pip’s menu has a Writing desk shortcut in that browser. Start with an empty page or select one of the public notes. Use the toolbar for Markdown, Preview to read, and Drafts to switch files.
@@ -80,4 +91,4 @@ Walk with WASD, the arrow keys, the touch pad, or a click on the floor. Tap a gl
 
 The [room artwork](app/explore/art) uses a 384 × 256 pixel grid. The renderer caches the masonry, shelves, and other stationary objects, then draws the animated flames, stairs, spells, and characters. Edit [characters.ts](app/explore/art/characters.ts) to change the student’s walk cycle or [icons.ts](app/pixel/icons.ts) to change Pip on the blog and in the game.
 
-The map and walkable areas live in [map.ts](app/explore/map.ts). [world.ts](app/explore/world.ts) handles movement, spells, and the camera. [game-card.tsx](app/explore/game-card.tsx) holds Pip’s dialogue and the puzzles. The game stores progress in the current browser under `sriraam.library.v1`. Finishing the quest reveals a library card with a Play again option.
+The map and walkable areas live in [map.ts](app/explore/map.ts). [world.ts](app/explore/world.ts) handles movement, spells, and the camera. [game-card.tsx](app/explore/game-card.tsx) holds Pip’s dialogue and the puzzles. The game stores progress in the current browser under `sriraam.library.v1`. Finishing the quest reveals a library card with a Play again option. Visit the desk again to get a writing prompt from the mirror. Following it opens a blank sheet. Your previous drafts stay in Drafts.

@@ -1,11 +1,13 @@
 import { asMarkdown, calendarDate, currentKey, fromMarkdown, hasText, listDrafts, newDraft,
   removeDraft, saveDraft, slugify, wordCount, type Draft } from "./drafts";
 import { format } from "./format";
+import { prompts } from "./prompts";
 
 const find = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 const title = find<HTMLTextAreaElement>("#headline");
 const summary = find<HTMLTextAreaElement>("#summary");
 const body = find<HTMLTextAreaElement>("#body");
+const promptLine = find(".writing-prompt");
 const starters = document.querySelector<HTMLElement>(".starters");
 const shelf = find<HTMLDialogElement>("#shelf");
 const sheet = find(".sheets");
@@ -37,7 +39,7 @@ function sizeFields() {
 
 function updateControls() {
   const empty = !hasText(draft);
-  if (starters) starters.hidden = !empty;
+  if (starters) starters.hidden = !empty || !promptLine.hidden;
   review.disabled = empty;
   save.disabled = empty && !draft.revision;
   download.disabled = empty && !draft.revision;
@@ -84,9 +86,11 @@ function changed() {
   timer = window.setTimeout(flush, 350);
 }
 
-function compose(next: Draft, focus = true) {
+function compose(next: Draft, focus = true, prompt = "") {
   if (!flush()) return;
   draft = next;
+  promptLine.hidden = !prompt;
+  promptLine.textContent = prompt;
   title.value = next.title;
   summary.value = next.summary;
   body.value = next.body;
@@ -99,7 +103,7 @@ function compose(next: Draft, focus = true) {
   if (hasText(next) && !next.revision) {
     dirty = true;
     flush();
-  } else remember();
+  } else if (!prompt) remember();
   sheet.scrollTo(0, 0);
   if (focus) (title.value ? body : title).focus();
 }
@@ -108,6 +112,8 @@ function setPreview(on: boolean) {
   review.textContent = on ? "Edit" : "Preview";
   paper.hidden = !on;
   editor.hidden = on;
+  sheet.tabIndex = on ? 0 : -1;
+  if (on) sheet.focus({preventScroll: true});
   if (!on) paper.querySelector(".prose")!.replaceChildren();
 }
 
@@ -283,11 +289,18 @@ window.addEventListener("beforeunload", event => {
   }
 });
 
-try {
-  const id = localStorage.getItem(currentKey);
-  const drafts = listDrafts(localStorage);
-  compose(drafts.find(item => item.id === id) || (!id && drafts[0]) || newDraft(), false);
-} catch {
-  compose(newDraft(), false);
-  message("Browser storage is unavailable. Export a Markdown file before leaving this page.");
+const inspiration = Object.entries(prompts).find(([role]) => "#" + role.toLowerCase() === location.hash);
+if (inspiration) {
+  // Visiting from the game never edits an existing draft or creates a file.
+  compose(newDraft(), false, inspiration[1]);
+  history.replaceState(null, "", location.pathname);
+} else {
+  try {
+    const id = localStorage.getItem(currentKey);
+    const drafts = listDrafts(localStorage);
+    compose(drafts.find(item => item.id === id) || (!id && drafts[0]) || newDraft(), false);
+  } catch {
+    compose(newDraft(), false);
+    message("Browser storage is unavailable. Export a Markdown file before leaving this page.");
+  }
 }

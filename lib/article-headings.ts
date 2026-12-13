@@ -22,7 +22,7 @@ function slugify(title: string) {
 
 export function articleHeadings(sections: Section[] = []) {
   return (tree: Root) => {
-    const used = new Set(["main", "top"]);
+    const used = new Set(["main", "top", "contents", "outline-title", "owl-note", "type-menu"]);
     const levels: number[] = [];
     visit(tree, "element", (node) => {
       if (!/^h[1-6]$/.test(node.tagName) || node.properties.id === "footnote-label") return;

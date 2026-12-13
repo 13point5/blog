@@ -10,6 +10,7 @@
 .write main, .desk { display: flex; flex-direction: column; min-height: 0; }
 .desk { flex: 1; }
 .sheets { overflow-y: auto; flex: 1; scroll-padding-block: 55px 22px; padding-bottom: 70px; }
+.sheets:focus-visible { outline-offset: -2px; }
 .write :is(button,textarea):disabled { color: var(--muted); cursor: default; }
 .write :is(.desk,.desk-dialog) button { min-height: 40px; border-radius: 6px; font: 500 .91rem var(--sans); }
 :is(.desk,.desk-dialog) button:enabled:hover { color: var(--accent); background: var(--wash); }
@@ -32,6 +33,13 @@
 #drafts { margin-left: -8px; }
 #preview { min-width: 85px; justify-content: center; }
 .manuscript { max-width: 684px; margin: clamp(30px, 4.6vw, 66px) auto 0; }
+.writing-prompt {
+  border-left: 2px solid var(--gold);
+  padding-left: 13px;
+  font: italic 1.22rem/1.45 var(--serif);
+  color: var(--accent);
+  margin-bottom: 24px;
+}
 .manuscript textarea {
   field-sizing: content;
   min-width: 0;

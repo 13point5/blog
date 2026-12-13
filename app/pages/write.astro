@@ -32,9 +32,10 @@ const ideas = notes.filter(note => !posts.some(post => post.slug === note.slug))
     </div>
     <noscript>JavaScript is required to edit and save drafts in this browser.</noscript>
     <p class="desk-alert shell" role="alert" hidden></p>
-    <div class="sheets">
+    <div class="sheets" role="region" aria-label="Manuscript">
       <div id="editor" class="manuscript shell">
         <h1 class="sr-only">Writing desk</h1>
+        <p class="writing-prompt" hidden></p>
         <textarea rows="1" id="headline" aria-label="Post title" placeholder="Untitled" spellcheck="true"></textarea>
         <textarea rows="1" id="summary" aria-label="Summary" placeholder="Add a short summary (optional)" spellcheck="true"></textarea>
         <div class="format" role="group" aria-label="Markdown formatting">

@@ -3,6 +3,7 @@ import type { ComponentChildren } from "preact";
 import { ArrowRight, Moon, Star, Sun, X, Sprite } from "./icons";
 import type { IconName } from "../pixel/icons";
 import { student } from "./art/characters";
+import { prompts } from "../editor/prompts";
 import { InkSpell } from "./ink-spell";
 import { emptyQuest, pageCount, roles, rooms, spots, type Quest, type Room, type Target } from "./map";
 
@@ -20,14 +21,20 @@ type Props = {
   open: (card: Card) => void;
 };
 
-function Note({ icon, title, children }: {
+function Note({ icon, title, badge, children }: {
+  badge?: IconName;
   icon: IconName | "mage";
   title: string;
   children: ComponentChildren;
 }) {
   return (
     <>
-      {icon === "mage" ? <div className="portrait" aria-hidden><Sprite sprite={student(0)} size={80}/></div> : (
+      {icon === "mage" ? (
+        <div className="portrait" aria-hidden>
+          <Sprite sprite={student(0)} size={80}/>
+          {badge && <Sprite className="portrait-badge" name={badge} size={37} />}
+        </div>
+      ) : (
         <Sprite className="card-art" name={icon} size={64} />
       )}
       <h2 aria-live="polite" id="quest-title">{title}</h2>
@@ -108,13 +115,15 @@ function CardBody({ card, quest, books, goTo, room, save, open, close }: Props) 
         </Note>
       );
     case "journal": {
+      const badges = { Writer: "quill", Researcher: "potion", Explorer: "lantern" } as const;
       const destinations: [Target, string][] = {
         library: [["pip", "Pip"], ["desk", "Writing desk"], ["cellar", rooms.cellar], ["archive", rooms.archive]],
         cellar: [["crystal", "Moon crystal"], ["flower", "Starflower"], ["brew", "Cauldron"], ["return", rooms.library]],
         archive: [["telescope", "Telescope"], ["globe", "Star dial"], ["mirror", "Mirror"], ["return", rooms.library]],
       }[room] as [Target, string][];
       return (
-        <Note icon={quest.bound ? "mage" : "scroll"} title={quest.bound ? "Library card" : "Pip’s lost pages"}>
+        <Note icon={quest.bound ? "mage" : "scroll"} title={quest.bound ? "Library card" : "Pip’s lost pages"}
+          badge={quest.role && badges[quest.role]}>
           {quest.bound ? (
             <>
               <div className="role-title">✦ Keeper of the stacks · {quest.role} ✦</div>
@@ -179,6 +188,14 @@ function CardBody({ card, quest, books, goTo, room, save, open, close }: Props) 
         </Note>
       );
     case "desk":
+      if (quest.bound && quest.role) return (
+        <Note icon="quill" title="A page of your own">
+          <p>Pip has left a question in the margin.</p>
+          <blockquote>“{prompts[quest.role]}”</blockquote>
+          <a className="quest-action" href={"/write/#" + quest.role.toLowerCase()}>Take up the quill <ArrowRight size={17}/></a>
+          <a className="quiet-action" href="/blog/vibe-rl/">Read the Vibe RL essay →</a>
+        </Note>
+      );
       if (!quest.desk) return <AlignOwl solve={() => save({ desk: true })} />;
       return (
         <Note icon="book" title="A page in perfect alignment">

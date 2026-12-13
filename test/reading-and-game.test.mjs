@@ -14,13 +14,14 @@ test("the reader derives unique fragments from the rendered outline", () => {
     element("h1", text("Results")),
     element("h2", text("Top")),
     element("h2", text("筆記")),
+    element("h2", text("Contents")),
   ];
   const sections = [];
   articleHeadings(sections)({ type: "root", children: nodes });
   assert.deepEqual(sections.map(({ id }) => id),
-    ["6-reward-hacking", "results", "results-2", "top-2", "筆記"]);
-  assert.deepEqual(sections.map(({ depth }) => depth), [0, 1, 0, 1, 1]);
-  assert.deepEqual(nodes.map(({ tagName }) => tagName), ["h2", "h3", "pre", "h2", "h3", "h3"]);
+    ["6-reward-hacking", "results", "results-2", "top-2", "筆記", "contents-2"]);
+  assert.deepEqual(sections.map(({ depth }) => depth), [0, 1, 0, 1, 1, 1]);
+  assert.deepEqual(nodes.map(({ tagName }) => tagName), ["h2", "h3", "pre", "h2", "h3", "h3", "h3"]);
 });
 
 test("all destinations have a walkable path from every other destination", () => {
