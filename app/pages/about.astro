@@ -1,0 +1,19 @@
+---
+import Page from "../layouts/Page.astro";
+import Bio from "../../content/bio.mdx";
+import Socials from "../components/Socials.astro";
+import Pixel from "../components/Pixel.astro";
+---
+<Page title="About">
+  <div class="inner-page about shell">
+    <h1>About me</h1>
+    <div class="biography"><Bio /></div>
+    <div class="about-links">
+      <Socials />
+      <a href="/explore/" class="library-invite">
+        <Pixel name="lantern" />
+        Visit the library
+      </a>
+    </div>
+  </div>
+</Page>

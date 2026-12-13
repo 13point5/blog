@@ -1,0 +1,78 @@
+---
+import Page from "../../layouts/Page.astro";
+import { posts, type Post, formatDate } from "../../blog/utils";
+import Chart from "../../components/Chart.astro";
+import Gallery from "../../components/Gallery.astro";
+import Contents from "../../components/Contents.astro";
+import "../../styles/reading.css";
+
+export function getStaticPaths() {
+  return posts.map(entry => ({ params: { slug: entry.slug }, props: entry }));
+}
+type Props = Post;
+const { slug, post, metadata } = Astro.props;
+const { title, summary, author, publishedAt, image } = metadata;
+const Content = post.Content;
+const headings = post.getHeadings();
+const data = JSON.stringify({
+  "@context": "https://schema.org", "@type": "BlogPosting",
+  headline: title, description: summary, datePublished: publishedAt,
+  author: { "@type": "Person", name: author || "Sriraam Raja" },
+  image: new URL("/share/post-" + slug + ".png", Astro.site)
+}).replaceAll("<", "\\u003c");
+---
+<Page {title} card={"post-" + slug} description={summary}>
+  <Fragment slot="head">
+    <meta property="article:published_time" content={publishedAt} />
+    <script type="application/ld+json" is:inline set:html={data}></script>
+  </Fragment>
+  <div class="reading-layout">
+    {headings.length > 0 && <>
+      <aside class="reader-sidebar">
+        <h2>Contents</h2>
+        <Contents {headings} />
+      </aside>
+      <dialog class="contents-sheet" id="contents" aria-labelledby="outline-title">
+        <div class="sheet-heading">
+          <h2 id="outline-title">Contents</h2>
+          <button class="icon-button" aria-label="Close contents" autofocus>×</button>
+        </div>
+        <Contents {headings} />
+      </dialog>
+    </>}
+    <div class="reader-body">
+      <article>
+        <header class="article-title" id="top" tabindex="-1">
+          <h1>{title}</h1>
+          <div class="article-byline">
+            {author && <><span>{author}</span><span aria-hidden="true">·</span></>}
+            <time datetime={publishedAt}>{formatDate(publishedAt)}</time>
+          </div>
+        </header>
+        {image && <Chart src={image} alt={title} width={700} height={490}/>}
+        <div class="prose"><Content components={{Image: Chart, ImageGallery: Gallery}} /></div>
+      </article>
+      <div class="article-end">
+        <a href="/blog/" data-astro-prefetch>← All posts</a>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </div>
+    {headings.length > 0 && (
+      <button class="contents-trigger" aria-haspopup="dialog" aria-controls="contents">
+        <span class="section-label" aria-hidden="true">Introduction</span>
+        <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M2 4h.5m0 5H2m0 5h.5M6 4h10M6 9h10M6 14h7"/>
+        </svg>
+        Contents
+      </button>
+    )}
+  </div>
+  <dialog class="image-viewer" aria-label="Enlarged image">
+    <div class="viewer-controls">
+      <button class="viewer-zoom">Actual size</button>
+      <button class="viewer-close" aria-label="Close fullscreen" autofocus>×</button>
+    </div>
+    <div class="viewer-scroll"></div>
+  </dialog>
+</Page>
+<script src="../../scripts/reader.ts"></script>

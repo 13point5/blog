@@ -1,0 +1,11 @@
+---
+import Page from "../../layouts/Page.astro";
+import Post from "../../components/Post.astro";
+import { posts } from "../../blog/utils";
+---
+<Page title="Writing" card="writing" description="Essays and experiments on reinforcement learning by Sriraam Raja.">
+  <div class="inner-page shell">
+    <h1>Writing</h1>
+    {posts.map(entry => <Post {entry} summary />)}
+  </div>
+</Page>

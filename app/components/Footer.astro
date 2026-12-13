@@ -1,0 +1,25 @@
+---
+const url = Astro.url.pathname.replace(/\/$/, "") || "/";
+---
+<footer class="site-footer">
+  <div class="colophon shell">
+    <figure>
+      <blockquote>“What I cannot create, I do not understand.”</blockquote>
+      <figcaption>Richard Feynman</figcaption>
+    </figure>
+    {!url.startsWith("/blog/") && (
+      <button class="icon-button type-trigger" aria-label="Reading font" popovertarget="type-menu">Aa</button>
+    )}
+  </div>
+  <div class="castle">
+    <canvas aria-hidden="true"></canvas>
+    <button class="spire" aria-label="Cast Starfall from the tallest tower"></button>
+    <button class="motion" aria-label="Pause castle animation" aria-pressed="false">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+        <path class="stop" d="M2 1h3v10H2zm5 0h3v10H7z"/>
+        <path class="play" d="M2 1v10l9-5z"/>
+      </svg>
+    </button>
+  </div>
+</footer>
+<script src="../scripts/footer.ts"></script>

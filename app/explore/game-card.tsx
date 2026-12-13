@@ -1,8 +1,7 @@
-import { useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { Dialog } from "radix-ui";
-import { ArrowRight, Moon, Star, Sun, X } from "lucide-react";
+import { useRef, useState, useLayoutEffect } from "preact/hooks";
+import type { ComponentChildren } from "preact";
+import { ArrowRight, Moon, Star, Sun, X, Sprite } from "./icons";
+import type { IconName } from "../pixel/icons";
 import { InkSpell } from "./ink-spell";
 import { emptyQuest, pageCount, roles, rooms, spots, type Quest, type Room, type Target } from "./map";
 
@@ -21,16 +20,16 @@ type Props = {
 };
 
 function Note({ icon, title, children }: {
-  icon: string;
+  icon: IconName | "mage";
   title: string;
-  children: React.ReactNode;
+  children: ComponentChildren;
 }) {
   return (
     <>
       {icon === "mage" ? <div className="portrait" aria-hidden /> : (
-        <Image className="card-art" src={`/art/${icon}.webp`} alt="" width={76} height={76} unoptimized />
+        <Sprite className="card-art" name={icon} size={64} />
       )}
-      <Dialog.Title aria-live="polite">{title}</Dialog.Title>
+      <h2 aria-live="polite" id="quest-title">{title}</h2>
       {children}
     </>
   );
@@ -118,7 +117,7 @@ function CardBody({ card, quest, books, goTo, room, save, open, close }: Props) 
           {quest.bound ? (
             <>
               <div className="role-title">✦ Keeper of the stacks · {quest.role} ✦</div>
-              <p>“One last spell, just for you. Touch the tallest tower on the <Link href="/">homepage</Link> to cast Starfall.”</p>
+              <p>“One last spell, just for you. Touch the tallest tower on the <a href="/">homepage</a> to cast Starfall.”</p>
             </>
           ) : (
             <ul className="chapter-list">
@@ -151,9 +150,9 @@ function CardBody({ card, quest, books, goTo, room, save, open, close }: Props) 
       );
     case "books":
       return (
-        <Note icon="books" title="Sriraam’s shelf">
-          {books.map((book) => <Link className="quest-action" href={`/blog/${book.slug}`} key={book.slug}>{book.title} →</Link>)}
-          <Link className="quiet-action" href="/about">About Sriraam →</Link>
+        <Note icon="book" title="Sriraam’s shelf">
+          {books.map((book) => <a className="quest-action" href={`/blog/${book.slug}/`} key={book.slug}>{book.title} →</a>)}
+          <a className="quiet-action" href="/about/">About Sriraam →</a>
         </Note>
       );
     case "pip":
@@ -181,10 +180,10 @@ function CardBody({ card, quest, books, goTo, room, save, open, close }: Props) 
     case "desk":
       if (!quest.desk) return <AlignOwl solve={() => save({ desk: true })} />;
       return (
-        <Note icon="journal" title="A page in perfect alignment">
+        <Note icon="book" title="A page in perfect alignment">
           <pre className="aligned-owl" aria-label="A neatly aligned drawing of Pip">{drawing.join("\n")}</pre>
           <p>The owl blinks and hops off the page. Sriraam once trained a model to line up ASCII diagrams like this one.</p>
-          <Link href="/blog/vibe-rl" className="quest-action">Read the Vibe RL essay →</Link>
+          <a href="/blog/vibe-rl/" className="quest-action">Read the Vibe RL essay →</a>
           <button className="quiet-action" onClick={close}>Keep exploring</button>
         </Note>
       );
@@ -221,7 +220,7 @@ function CardBody({ card, quest, books, goTo, room, save, open, close }: Props) 
       return (
         <Note icon="scroll" title="A page in invisible ink">
           <p>A model found a way to earn a perfect reward by stacking all the boxes vertically. Which part of a good diagram was the grader missing?</p>
-          <Link href="/blog/vibe-rl#6-reward-hacking" className="quest-action">Read about reward hacking →</Link>
+          <a href="/blog/vibe-rl/#6-reward-hacking" className="quest-action">Read about reward hacking →</a>
           <button className="quiet-action" onClick={() => goTo("return")}>Return to the library</button>
         </Note>
       );
@@ -269,15 +268,24 @@ function CardBody({ card, quest, books, goTo, room, save, open, close }: Props) 
 }
 
 export function GameCard(props: Props) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const dialog = ref.current!;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  useLayoutEffect(() => { ref.current!.scrollTop = 0; }, [props.card]);
+
   return (
-    <Dialog.Root open onOpenChange={(open) => { if (!open) props.close(); }}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="quest-shade" />
-        <Dialog.Content className="game-card" aria-describedby={undefined}>
-          <Dialog.Close className="close-card" aria-label="Close"><X size={21} /></Dialog.Close>
-          <CardBody {...props} />
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+    <dialog ref={ref} className="game-card" aria-labelledby="quest-title" onCancel={props.close}
+      onClick={event => {
+        if (event.currentTarget !== event.target) return;
+        const box = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < box.left || event.clientX > box.right ||
+            event.clientY < box.top || event.clientY > box.bottom) props.close();
+      }}>
+      <button className="close-card" aria-label="Close" onClick={props.close}><X size={20} /></button>
+      <CardBody {...props} />
+    </dialog>
   );
 }

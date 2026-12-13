@@ -1,0 +1,44 @@
+---
+import Pixel from "./Pixel.astro";
+const url = Astro.url.pathname.replace(/\/$/, "") || "/";
+const article = url.startsWith("/blog/");
+const writing = url === "/blog" || article;
+---
+<header class:list={["site-header", { "reader-toolbar": article }]}>
+  <nav class="main-nav shell" aria-label="Main">
+    <div class="identity">
+      <button class="owl-button" aria-label="Talk to Pip the owl" popovertarget="owl-note">
+        <Pixel name="owl" />
+      </button>
+      <a href="/" class="name" aria-current={url === "/" ? "page" : undefined} data-astro-prefetch>Sriraam Raja</a>
+      <div class="owl-note popover" id="owl-note" popover="auto">
+        <p>I’m Pip. Three pages flew out of my book. Will you help me find them?</p>
+        <a href="/explore/">Visit the library</a>
+      </div>
+    </div>
+    <a href="/blog/" class="nav-writing" aria-current={writing ? "page" : undefined} data-astro-prefetch>Writing</a>
+    <a href="/about/" class="nav-about" aria-current={url === "/about" ? "page" : undefined} data-astro-prefetch>About</a>
+    <a href="/explore/" aria-label="Explore the library" class="explore-link">
+      <Pixel name="pad" /><span>Explore</span>
+    </a>
+    <div class="tools">
+      {article && <button class="icon-button type-trigger" popovertarget="type-menu" aria-label="Reading font">Aa</button>}
+      <button class="icon-button theme-toggle" aria-label="Switch to night">
+        <svg class="night" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">
+          <path d="M20.8 14.3A9 9 0 0 1 9.7 3.2 9 9 0 1 0 20.8 14.3Z"/>
+          <path d="M17 3v6M14 6h6"/>
+        </svg>
+        <svg class="day" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5m0-15.6-1.5 1.5M5.7 18.3l-1.5 1.5"/>
+        </svg>
+      </button>
+    </div>
+  </nav>
+  {article && <div aria-hidden="true" class="reading-progress"></div>}
+</header>
+<div class="popover type-menu" popover="auto" id="type-menu" role="group" aria-label="Reading font">
+  <button data-choice="serif">Serif</button>
+  <button data-choice="sans">Sans serif</button>
+  <button data-choice="dyslexia">OpenDyslexic</button>
+</div>
+<script src="../scripts/preferences.ts"></script>

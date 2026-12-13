@@ -1,0 +1,37 @@
+---
+import Page from "../layouts/Page.astro";
+import Post from "../components/Post.astro";
+import Pixel from "../components/Pixel.astro";
+import Socials from "../components/Socials.astro";
+import { posts } from "../blog/utils";
+import { notes } from "../../content/notes";
+const upcoming = notes.filter(note => !posts.some(post => post.slug === note.slug));
+---
+<Page>
+  <div class="home shell">
+    <div class="intro">
+      <p>I’m an applied researcher at <a href="https://www.chakra.dev/">Chakra Labs</a>, building RL environments and data for post-training. I write about how people and machines learn.</p>
+      <Socials />
+    </div>
+    <section class="writing-index" aria-labelledby="writing">
+      <div class="index-heading">
+        <h1 id="writing">Writing</h1>
+        <a href="/blog/" data-astro-prefetch>All posts</a>
+      </div>
+      {posts.slice(0, 5).map(entry => <Post {entry} />)}
+      {upcoming.map(({ title, preview, link, icon }) => (
+        <details class="writing-note">
+          <summary class="index-row">
+            <Pixel class="item-art" name={icon} />
+            <span class="item-title">{title}</span>
+            <span class="item-meta">In the works</span>
+            <svg class="chevron" aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none">
+              <path d="m3 6 5 5 5-5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4"/>
+            </svg>
+          </summary>
+          <div class="note-preview"><p>{preview}</p><a href={link.href}>{link.label}</a></div>
+        </details>
+      ))}
+    </section>
+  </div>
+</Page>

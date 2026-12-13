@@ -8,7 +8,7 @@ export const notes = [
     preview:
       "I worked on GDPx with SemiAnalysis at Chakra Labs. I want to write about what it took to turn real legal work into benchmark tasks.",
     link: {
-      label: "Read the team’s write-up ↗",
+      label: "Read the team’s write-up",
       href: "https://www.chakra.dev/journal/semianalysis-gdpx-legal",
     },
   },
@@ -19,8 +19,8 @@ export const notes = [
     preview:
       "When the reward goes up, how do you know the model is getting better at the task? I ran into this while teaching a model to draw ASCII diagrams.",
     link: {
-      label: "See what went wrong →",
-      href: "/blog/vibe-rl#6-reward-hacking",
+      label: "See what went wrong",
+      href: "/blog/vibe-rl/#6-reward-hacking",
     },
   },
-];
+] as const;

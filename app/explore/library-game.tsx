@@ -1,9 +1,5 @@
-"use client";
-
-import Image from "next/image";
-import Link from "next/link";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CircleHelp, RotateCw, Volume2, VolumeX, WandSparkles } from "lucide-react";
+import { useEffect, useRef, useState } from "preact/hooks";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Help, RotateCw, Volume2, VolumeX, Wand, Sprite } from "./icons";
 import { emptyQuest, landmarks, pageCount, rooms, spots, visited, type Quest, type Target } from "./map";
 import { World, type View } from "./world";
 import { GameCard, type Book, type Card } from "./game-card";
@@ -58,17 +54,18 @@ export function LibraryGame({ books }: { books: Book[] }) {
     }
   }
 
-  const inspect = useEffectEvent((target: Target) => {
+  const inspect = useRef<(target: Target) => void>(() => {});
+  inspect.current = target => {
     if (target === "crystal" || target === "flower") save({ [target]: true });
     if (target === "pip" && pageCount(quest) === 3) save({ bound: true });
     setCard(target);
-  });
+  };
 
   useEffect(() => {
     if (!scene.current || !canvas.current) return;
     const game = new World(scene.current, canvas.current, {
       view: setView,
-      inspect: (target) => inspect(target),
+      inspect: (target) => inspect.current(target),
       sound: (name) => chime(audio.current, name),
     });
     world.current = game;
@@ -135,8 +132,8 @@ export function LibraryGame({ books }: { books: Book[] }) {
           />
           {room === "library" && (
             <div className="library-owl" aria-hidden>
-              <Image src="/art/owl.webp" alt="" width={87} height={84} unoptimized />
-              <Image src="/art/books.webp" alt="" width={100} height={88} unoptimized />
+              <Sprite name="owl" size={87} />
+              <Sprite name="book" size={100} />
             </div>
           )}
           {landmarks[room].map((target) => {
@@ -165,16 +162,16 @@ export function LibraryGame({ books }: { books: Book[] }) {
       </div>
 
       <header className="game-header">
-        <Link href="/" className="game-button exit" aria-label="Exit to home">
-          <ArrowLeft size={18} /> <span>Exit</span>
-        </Link>
+        <a href="/" className="game-button exit" aria-label="Sriraam Raja, home">
+          <ArrowLeft size={18}/> Sriraam Raja
+        </a>
         <h1 aria-live="polite">{rooms[room]}</h1>
         <button type="button" className="game-button" onClick={toggleSound}
           aria-label={sound ? "Mute sound" : "Enable sound"}>
           {sound ? <Volume2 size={19} /> : <VolumeX size={19} />}
         </button>
         <button type="button" className="game-button" onClick={() => setCard("help")} aria-label="How to play">
-          <CircleHelp size={19} />
+          <Help size={19} />
         </button>
       </header>
 
@@ -184,7 +181,7 @@ export function LibraryGame({ books }: { books: Book[] }) {
         onClick={() => setCard("journal")}
         aria-label={quest.bound ? "Library card" : `Pages ${progress}/3, open journal`}
       >
-        <Image src="/art/journal.webp" alt="" width={33} height={33} unoptimized />
+        <Sprite name="book" />
         {quest.bound ? "Library card" : <>Pages {progress}/3</>}
       </button>
 
@@ -218,7 +215,7 @@ export function LibraryGame({ books }: { books: Book[] }) {
             </button>
           )}
           <button className="game-button spell" disabled={busy} onClick={() => world.current?.act(true)}>
-            <WandSparkles size={20} />
+            <Wand size={20} />
             {nearby === "stairs" ? "Turn stairs" : "Cast"}
             <kbd>Space</kbd>
           </button>

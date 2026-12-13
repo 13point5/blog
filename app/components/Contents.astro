@@ -1,0 +1,11 @@
+---
+import type { MarkdownHeading } from "astro";
+interface Props { headings: MarkdownHeading[] }
+const { headings } = Astro.props;
+---
+<nav aria-label="Table of contents" class="toc-links">
+  <a href="#top" aria-current="location">Introduction</a>
+  {headings.map(({slug, text, depth}) => (
+    <a href={"#" + slug} class:list={{subheading: depth > 2}}>{text}</a>
+  ))}
+</nav>

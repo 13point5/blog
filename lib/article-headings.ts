@@ -20,7 +20,7 @@ function slugify(title: string) {
     .replace(/-+/g, "-");
 }
 
-export function articleHeadings(sections: Section[]) {
+export function articleHeadings(sections: Section[] = []) {
   return (tree: Root) => {
     const used = new Set(["main", "top"]);
     const levels: number[] = [];

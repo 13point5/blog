@@ -1,4 +1,5 @@
-import { useState, type PointerEvent } from "react";
+import { useState } from "preact/hooks";
+import type { TargetedPointerEvent } from "preact";
 import type { Point } from "./map";
 
 const stars: Point[] = [
@@ -23,7 +24,7 @@ export function InkSpell({ solve }: { solve: () => void }) {
     else setNext(index + 1);
   }
 
-  function trace(event: PointerEvent<HTMLDivElement>) {
+  function trace(event: TargetedPointerEvent<HTMLDivElement>) {
     const box = event.currentTarget.getBoundingClientRect();
     const x = (event.clientX - box.left) * 256 / box.width;
     const y = (event.clientY - box.top) * 236 / box.height;

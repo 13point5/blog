@@ -1,21 +1,21 @@
 # Sriraam’s blog
 
-A Next.js blog with an MDX reader and a small top-down game at `/explore`. The writing and the game share one collection of posts.
+A static Astro blog with an MDX reader and a small top-down game at `/explore`. The writing and the game share one collection of posts.
 
 ## Run locally
 
-Use pnpm 8 for the existing lockfile. Node 22.18+ can also run the TypeScript regression tests without a separate transpiler.
+Use Node 22.18+ and pnpm 11. The site builds to plain HTML in `dist/`. The library uses Preact. Reading and navigation work without loading the game.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [localhost:3000](http://localhost:3000). Run `pnpm lint`, `pnpm test`, and `pnpm build` to check the site. Run `pnpm start` to serve the production build.
+Open [localhost:4321](http://localhost:4321). Run `pnpm check`, `pnpm test`, and `pnpm build` to check the site. Run `pnpm start` to serve the production build.
 
 ## Publish a post
 
-Add an MDX file to [app/blog/posts](app/blog/posts). Its filename becomes the URL. Every MDX file in that folder is public in the next build.
+Add an MDX file to [app/blog/posts](app/blog/posts). Its filename becomes the URL. Use `draft: true` to exclude a file from all public pages. Anyone with repository access can still read committed files.
 
 ```mdx
 ---
@@ -50,10 +50,10 @@ The five newest posts appear on the homepage. Every post appears in Writing, the
 
 ## Edit the homepage
 
-- The introduction lives in [app/page.tsx](app/page.tsx) and the longer biography in [content/bio.mdx](content/bio.mdx).
+- The introduction lives in [app/pages/index.astro](app/pages/index.astro) and the longer biography in [content/bio.mdx](content/bio.mdx).
 - [content/notes.ts](content/notes.ts) holds short public previews. Publishing `gdpx.mdx` or `rl-data-quality.mdx` automatically replaces its matching note with the new post. Keep private drafts outside the public project.
-- [app/site.css](app/site.css) handles the landscape and index. Article layout and Contents live in [reading.css](app/blog/%5Bslug%5D/reading.css).
-- The share images use a static Newsreader instance at weight 500 and optical size 60 plus a JPEG of the daylight scene. These files are in [app/og](app/og) for Next’s image renderer.
+- [app/styles/base.css](app/styles/base.css) handles the landscape and index. Article layout and Contents live in [reading.css](app/styles/reading.css).
+- [app/pixel](app/pixel) draws the owl, objects, castle, and landscape from pixel grids. Share cards reuse this drawing code and the Newsreader typeface in [app/og](app/og) at build time.
 
 ## The Wandering Library
 

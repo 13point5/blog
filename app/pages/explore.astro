@@ -1,0 +1,12 @@
+---
+import Page from "../layouts/Page.astro";
+import { LibraryGame } from "../explore/library-game";
+import { posts } from "../blog/utils";
+import "../explore/game.css";
+
+const books = posts.map(({slug, metadata}) => ({slug, title: metadata.title}));
+---
+<Page mode="game" title="The Wandering Library" card="explore" description="Help Pip find three missing pages in a castle full of books and moving staircases.">
+  <LibraryGame client:load {books} />
+  <noscript>Enable JavaScript to explore the library, or <a href="/blog/">read the blog</a>.</noscript>
+</Page>

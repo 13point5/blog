@@ -1,0 +1,15 @@
+---
+import Chart, { type Props as ChartProps } from "./Chart.astro";
+interface Props { images: ChartProps[] }
+const { images } = Astro.props;
+---
+<div class="gallery" role="group" aria-label="Image gallery">
+  <div class="slides">
+    {images.map(image => <Chart {...image} />)}
+  </div>
+  <div class="gallery-controls">
+    <button aria-label="Previous image" disabled>←</button>
+    <span aria-live="polite">1 / {images.length}</span>
+    <button aria-label="Next image">→</button>
+  </div>
+</div>

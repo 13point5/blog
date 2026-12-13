@@ -1,0 +1,20 @@
+---
+export interface Props {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  title?: string;
+  caption?: string;
+}
+const { src, alt, width, height, title, caption } = Astro.props;
+---
+<figure class="chart">
+  <a class="zoom" href={src} aria-label={"Enlarge " + alt}>
+    <img {src} {alt} {width} {height} loading="lazy" decoding="async" />
+    <svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+      <path d="M9 14V9h5m4 0h5v5m0 4v5h-5m-4 0H9v-5"/>
+    </svg>
+  </a>
+  {(caption || title) && <figcaption>{caption || title}</figcaption>}
+</figure>
