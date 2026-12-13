@@ -59,4 +59,6 @@ The five newest posts appear on the homepage. Every post appears in Writing, the
 
 Walk with WASD, the arrow keys, the touch pad, or a click on the floor. Tap a glint or press E nearby to interact. Press Space or Cast to use the wand. At the foot of the stairs, the spell turns them toward the opposite doorway. The journal has shortcuts for destinations outside a phone’s view.
 
+The [room artwork](app/explore/art) uses a 384 × 256 pixel grid. The renderer caches the masonry, shelves, and other stationary objects, then draws the animated flames, stairs, spells, and characters. Edit [characters.ts](app/explore/art/characters.ts) to change the student’s walk cycle or [icons.ts](app/pixel/icons.ts) to change Pip on the blog and in the game.
+
 The map and walkable areas live in [map.ts](app/explore/map.ts). [world.ts](app/explore/world.ts) handles movement, spells, and the camera. [game-card.tsx](app/explore/game-card.tsx) holds Pip’s dialogue and the puzzles. The game stores progress in the current browser under `sriraam.library.v1`. Finishing the quest reveals a library card with a Play again option.

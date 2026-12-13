@@ -1,5 +1,8 @@
-import { distance, floorPoint, landmarks, spots, walkingPath, type Point, type Room, type Target, type Wing } from "./map";
-import { Staircase, landing, step } from "./staircase";
+import { distance, flanks, floorPoint, landmarks, spots, walkingPath, type Point, type Room, type Target, type Wing } from "./map";
+import { landing, step } from "./staircase";
+import { canvasWriter } from "../pixel/grid";
+import { drawPlayer } from "./art/characters";
+import { SceneArt } from "./art/room";
 
 export const directions: Record<string, Point> = {
   ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 },
@@ -27,14 +30,13 @@ type Events = {
 
 const start = { x: 768, y: 860 };
 const speed = 425;
-const sprite = "/game/mage.png";
 const clamp = (value: number, max: number) => Math.max(0, Math.min(max, value));
 const ease = (t: number) => t * t * (3 - 2 * t);
 
 export class World {
-  private ctx: CanvasRenderingContext2D;
-  private mage = new Image();
-  private stairs = new Staircase();
+  private art = new SceneArt();
+  private paint: () => void;
+  mirrorAwake = false;
   private room: Room = "library";
   private wing: Wing = "cellar";
   private player = { ...start };
@@ -54,15 +56,14 @@ export class World {
   private viewport = { width: 0, height: 0 };
   private resize: ResizeObserver;
   private cameraX = 0;
+  private position = "";
 
   constructor(
     private scene: HTMLDivElement,
     canvas: HTMLCanvasElement,
     private events: Events
   ) {
-    this.ctx = canvas.getContext("2d")!;
-    this.ctx.imageSmoothingEnabled = false;
-    this.mage.src = sprite;
+    this.paint = canvasWriter(canvas, this.art.frame);
     this.resize = new ResizeObserver(([entry]) => {
       this.viewport = entry.contentRect;
       this.camera(true);
@@ -132,7 +133,14 @@ export class World {
     const left = dx > 0 ? dx / 2 : -clamp(focusX * scale - width / 2, -dx);
     this.cameraX += (left - this.cameraX) * (immediate || this.reduced.matches ? 1 : 0.24);
     const top = (height - 1024 * scale) * 0.76;
-    this.scene.style.transform = `translate(${Math.round(this.cameraX)}px,${Math.round(top)}px) scale(${scale})`;
+    const transform = `translate(${Math.round(this.cameraX)}px,${Math.round(top)}px) scale(${scale})`;
+    if (this.position === this.room + transform) return;
+    this.position = this.room + transform;
+    this.scene.style.transform = transform;
+    const [a,b] = flanks[this.room];
+    const field = this.scene.parentElement!;
+    field.toggleAttribute("data-left", this.cameraX + spots[a[0]].x*scale < 18);
+    field.toggleAttribute("data-right", this.cameraX + spots[b[0]].x*scale > width-18);
   }
 
   private changeRoom(next: Room) {
@@ -260,116 +268,46 @@ export class World {
     }
   }
 
-  private drawPlayer(player: Point, size = 1) {
-    const { ctx, facing } = this;
-    if (!this.mage.naturalWidth) return;
-    const spriteFrame = this.stride ? [0, 1, 2, 1][Math.floor(this.stride * 10) % 4] : 1;
-    const row = facing.y === 1 ? 0 : facing.x === 0 ? 2 : 1;
-    const bob = spriteFrame !== 1 && !this.reduced.matches ? -4 : 0;
-    ctx.save();
-    ctx.translate(Math.round(player.x), Math.round(player.y));
-    ctx.scale(facing.x < 0 ? -size : size, size);
-    ctx.fillStyle = "#100a1e88";
-    ctx.beginPath();
-    ctx.ellipse(0, -2, 39, 11, 0, 0, 2 * Math.PI);
-    ctx.fill();
-    // Walk cycles are arranged front, side, back in the sprite atlas.
-    ctx.drawImage(this.mage, [58, 254, 451][spriteFrame], [27, 224, 421][row],
-      120, 176, -45, -124 + bob, 90, 130);
-    ctx.restore();
-  }
-
-  private magic(from: Point, to: Point, progress: number) {
-    const ctx = this.ctx;
-    const color = { library: "#ffd26e", cellar: "#63ffd0", archive: "#c9acff" }[this.room];
-    const flight = this.reduced.matches ? 1 : Math.min(1, progress * 1.5);
-    const burst = this.reduced.matches ? 0.4 : Math.max(0, progress * 3 - 2);
-    const arc = (t: number) => ({
-      x: Math.round(from.x + (to.x - from.x) * t),
-      y: Math.round(from.y + (to.y - from.y) * t - Math.sin(t * Math.PI) * 64),
-    });
-    const { x, y } = arc(flight);
-    ctx.save();
-    const halo = ctx.createRadialGradient(x, y, 1, x, y, 86);
-    halo.addColorStop(0, color);
-    halo.addColorStop(1, color + "00");
-    ctx.fillStyle = halo;
-    ctx.fillRect(x - 86, y - 86, 172, 172);
-    if (!this.reduced.matches) {
-      for (let i = 0; i < 24; i++) {
-        const head = flight - i * 0.014;
-        if (head < 0) break;
-        const point = arc(head);
-        const spread = i * 0.74;
-        ctx.globalAlpha = (1 - i / 24) * (1 - burst);
-        ctx.fillStyle = i % 3 ? color : "#fffde1";
-        ctx.fillRect(point.x + spread * Math.sin(i * 8), point.y + spread * Math.cos(i * 7), 7, 7);
-      }
-    }
-    ctx.globalAlpha = 1 - burst * 0.9;
-    for (let i = 0; i < 22; i++) {
-      const radius = (1 + i % 5) * (3 + burst * 22);
-      const angle = i * 2.4 + progress * 3;
-      ctx.fillStyle = i % 2 ? "#ffffea" : color;
-      ctx.fillRect(x + radius * Math.sin(angle), y + radius * Math.cos(angle), 5, 5);
-    }
-    ctx.fillStyle = "#fffde6";
-    ctx.fillRect(x - 19, y - 2, 38, 4);
-    ctx.fillRect(x - 2, y - 19, 4, 38);
-    ctx.fillRect(x - 8, y - 8, 16, 16);
-    ctx.restore();
-  }
-
   private tick = (now: number) => {
     this.frame = requestAnimationFrame(this.tick);
-    const dt = Math.min((now - this.last) / 1000, 0.07);
+    const dt = Math.min((now - this.last) / 1000, 0.1);
     const idle = !this.motion && !this.keys.size && !this.path.length;
-    if (dt < (idle ? 0.04 : 0.015)) return;
+    if (dt < (idle ? 0.078 : 0.015)) return;
     this.last = now;
     if (this.paused || document.hidden) return;
     if (!this.motion) this.move(dt);
     this.time += dt;
     this.elapsed += dt;
-    const { ctx, motion } = this;
+    const { art, motion } = this;
     const duration = this.reduced.matches ? 0.15 :
       motion?.type === "turn" ? 1.05 : motion?.type === "climb" ? 1.18 : 0.61;
     const progress = clamp(this.elapsed / duration, 1);
     const t = this.reduced.matches ? 1 : ease(progress);
     let angle = this.wing === "archive" ? 1 : -1;
     let focusX = this.player.x;
-    ctx.clearRect(0, 0, 1536, 1024);
-    if (this.room === "library") {
-      if (motion?.type === "turn") angle *= 1 - t * 2;
-      this.scene.toggleAttribute("data-in-front", this.player.y > 790);
-      this.stairs.draw(ctx, angle);
-    }
-
-    if (motion?.type === "climb" && !this.reduced.matches) {
+    const time = this.reduced.matches ? 0 : this.time;
+    const magic = motion?.type === "turn" || motion?.type === "spell";
+    if (motion?.type === "turn") angle *= 1 - t * 2;
+    let pos = this.player;
+    const climbing = motion?.type === "climb" && !this.reduced.matches;
+    if (climbing) {
       this.facing = { x: 0, y: -1 };
       this.stride += dt;
-      const point = step(angle, Math.max(0, progress * 18 - 2));
-      point.y += Math.max(0, 1 - progress * 9) * (this.player.y - landing.y);
-      focusX = point.x;
-      this.drawPlayer(point, 1 - progress * 0.35);
-    } else {
-      this.drawPlayer(this.player);
+      pos = step(angle, Math.max(0, progress * 18 - 2));
+      pos.y += Math.max(0, 1 - progress * 9) * (this.player.y - landing.y);
+      focusX = pos.x;
     }
-    if (motion?.type === "turn" || motion?.type === "spell") {
-      const from = {
-        x: this.player.x + (this.facing.x || -this.facing.y) * 33,
-        y: this.player.y - 66,
-      };
-      const target = motion.type === "turn" ? step(angle, 16) : motion.target;
-      this.magic(from, target, progress);
+    let tip = pos;
+    const player = () => {
+      tip = drawPlayer(art.frame,pos,this.facing,this.stride,time,magic);
+    };
+    art.paint(this.room, time, angle, this.mirrorAwake, climbing ? player : undefined);
+    art.actors(pos.y, time, () => { if (!climbing) player(); });
+    if (magic) {
+      const target = motion.type === "turn" ? step(angle,16) : motion.target;
+      art.cast(tip, target, progress, this.reduced.matches);
     }
-    if (!this.reduced.matches) {
-      for (let i = 1; i < 56; i++) {
-        const x = (i * 523) % 1536 + 21 * Math.sin(this.time + i * 23);
-        const y = 980 - (this.time * 15 + i * 127) % 900;
-        ctx.fillStyle = (Math.sin(this.time * 2 + i) > 0.5) ? "#ffe28cbb" : "#ffe28c38";
-        ctx.fillRect(x, y, i % 3 + 1, i % 3 + 1);
-      }
-    }
+    this.paint();
     this.camera(false, focusX);
     if (!motion || progress < 1) return;
     this.motion = undefined;

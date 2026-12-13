@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Help, RotateCw, Volume2, VolumeX, Wand, Sprite } from "./icons";
-import { emptyQuest, landmarks, pageCount, rooms, spots, visited, type Quest, type Target } from "./map";
+import { emptyQuest, flanks, landmarks, objective, pageCount, rooms, spots, visited, type Quest, type Target } from "./map";
 import { World, type View } from "./world";
 import { GameCard, type Book, type Card } from "./game-card";
 
@@ -88,6 +88,10 @@ export function LibraryGame({ books }: { books: Book[] }) {
     world.current?.pause(!!card);
   }, [card]);
 
+  useEffect(() => {
+    if (world.current) world.current.mirrorAwake = quest.stars;
+  }, [quest.stars]);
+
   function toggleSound() {
     if (audio.current) {
       audio.current.close();
@@ -118,8 +122,8 @@ export function LibraryGame({ books }: { books: Book[] }) {
           aria-label={rooms[room]}
         >
           <canvas
-            width="1536"
-            height="1024"
+            width="384"
+            height="256"
             ref={canvas}
             aria-hidden
             onClick={(event) => {
@@ -130,12 +134,6 @@ export function LibraryGame({ books }: { books: Book[] }) {
               });
             }}
           />
-          {room === "library" && (
-            <div className="library-owl" aria-hidden>
-              <Sprite name="owl" size={87} />
-              <Sprite name="book" size={100} />
-            </div>
-          )}
           {landmarks[room].map((target) => {
             const spot = spots[target];
             return (
@@ -151,14 +149,20 @@ export function LibraryGame({ books }: { books: Book[] }) {
                 disabled={busy}
               >
                 <span className="marker" aria-hidden>
-                  {target === "stairs" ? <RotateCw /> :
-                   target === "return" ? <ArrowDown /> : "✦"}
+                  {target === "stairs" ? <RotateCw size={32} /> :
+                   target === "return" ? <ArrowDown size={32} /> : <svg className="glint" shape-rendering="crispEdges" viewBox="0 0 11 11" fill="currentColor"><path d="M5 0h1v3h1v1h1v1h3v1H8v1H7v1H6v3H5V8H4V7H3V6H0V5h3V4h1V3h1z"/></svg>}
                 </span>
                 <span className="landmark-name" aria-hidden>{spot.label}</span>
               </button>
             );
           })}
         </div>
+        {flanks[room].map(([id, label], i) =>
+          <button className={"side-link " + (i ? "right" : "left")} key={id}
+            onClick={() => goTo(id)} disabled={busy} aria-label={"Go to " + spots[id].label}>
+            {!i && <ArrowLeft size={15}/>} {label} {!!i && <ArrowRight size={15}/>}
+          </button>
+        )}
       </div>
 
       <header className="game-header">
@@ -182,7 +186,8 @@ export function LibraryGame({ books }: { books: Book[] }) {
         aria-label={quest.bound ? "Library card" : `Pages ${progress}/3, open journal`}
       >
         <Sprite name="book" />
-        {quest.bound ? "Library card" : <>Pages {progress}/3</>}
+        <span>{quest.bound ? "Library card" : <>Pages {progress}/3</>}</span>
+        <span className="objective">{objective(room, quest)} <ArrowRight size={14}/></span>
       </button>
 
       <div className="game-controls">

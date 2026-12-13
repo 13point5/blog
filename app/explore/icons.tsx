@@ -1,12 +1,13 @@
 import { icons, paths, sizeOf, type IconName } from "../pixel/icons";
 import type { Stamp } from "../pixel/grid";
 
-export function Sprite({name, className, size = 32, sprite = icons[name]}: {
-  name: IconName;
+export function Sprite({name, className, size = 32, sprite}: {
+  name?: IconName;
   className?: string;
   size?: number;
   sprite?: Stamp;
 }) {
+  sprite ??= icons[name || "book"];
   const [w, h] = sizeOf(sprite);
   return (
     <svg aria-hidden="true" class={className} width={size} height={size} viewBox={`0 0 ${w} ${h}`} shape-rendering="crispEdges">

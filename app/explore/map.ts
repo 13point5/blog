@@ -35,8 +35,8 @@ export function pageCount(quest: Quest) {
   return Number(quest.desk) + Number(quest.potion) + Number(!!quest.role);
 }
 
-// Locations are in the original 1536 × 1024 artwork. A hotspot has two
-// positions: the object that catches the spell, and room to stand beside it.
+// The world uses four units per art pixel for smooth pathfinding. A hotspot
+// has two positions, the object that catches the spell and space to stand.
 function spot(label: string, x: number, y: number, standX: number, standY: number) {
   return { label, x, y, stand: { x: standX, y: standY } };
 }
@@ -44,16 +44,16 @@ function spot(label: string, x: number, y: number, standX: number, standY: numbe
 export const spots = {
   pip: spot("Talk to Pip", 977, 684, 858, 807),
   desk: spot("Writing desk", 213, 491, 328, 635),
-  fire: spot("Fireplace", 1414, 449, 1234, 664),
+  fire: spot("Fireplace", 1414, 469, 1234, 664),
   stairs: spot("Turn stairs", 768, 651, 768, 753),
   cellar: spot(rooms.cellar, 452, 366, 459, 516),
   archive: spot(rooms.archive, 1084, 366, 1078, 516),
-  crystal: spot("Moon crystal", 88, 443, 264, 658),
-  flower: spot("Starflower", 1448, 458, 1273, 658),
+  crystal: spot("Moon crystal", 115, 480, 264, 658),
+  flower: spot("Starflower", 1416, 408, 1273, 658),
   brew: spot("Brew ink", 768, 355, 768, 535),
   mirror: spot("Mirror of Tomorrows", 768, 367, 768, 604),
   telescope: spot("Telescope", 202, 394, 325, 638),
-  globe: spot("Star dial", 1378, 420, 1216, 642),
+  globe: spot("Star dial", 1378, 402, 1216, 642),
   return: spot("Return to library", 768, 862, 768, 872),
 };
 
@@ -63,6 +63,31 @@ export const landmarks: Record<Room, Target[]> = {
   cellar: ["crystal", "flower", "brew", "return"],
   archive: ["telescope", "globe", "mirror", "return"],
 };
+
+// On narrow screens give each off-camera object a reachable edge label.
+export const flanks = {
+  library: [["desk", "Desk"], ["fire", "Hearth"]],
+  cellar: [["crystal", "Crystal"], ["flower", "Flower"]],
+  archive: [["telescope", "Telescope"], ["globe", "Dial"]],
+} as const;
+
+export function objective(room: Room, quest: Quest) {
+  if (quest.bound) return "Keeper of the stacks";
+  if (pageCount(quest) === 3) return "Bring the pages to Pip";
+  if (room === "cellar") {
+    if (quest.potion) return "Return to the library";
+    if (!quest.crystal) return "Find a moon crystal";
+    if (!quest.flower) return "Find a starflower";
+    return "Stir the ink";
+  }
+  if (room === "archive") {
+    if (quest.role) return "Return to the library";
+    return quest.stars ? "Wake the mirror" : "Look through the telescope";
+  }
+  if (!quest.desk) return "Mend the owl drawing";
+  if (!quest.potion) return "Visit the Alchemy Cellar";
+  return "Visit the Infinite Archive";
+}
 
 export function visited(id: Target, quest: Quest) {
   switch (id) {

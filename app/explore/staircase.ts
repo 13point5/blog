@@ -1,4 +1,6 @@
-import type { Point } from "./map";
+import type { Point } from "./map.ts";
+import { Grid, type Point as Pixel } from "../pixel/grid.ts";
+import { ink, gold, sun } from "./art/stone.ts";
 
 const count = 16;
 export const landing = { x: 768, y: 683 };
@@ -15,155 +17,87 @@ export function step(turn: number, index: number, side = 0): Point {
   };
 }
 
-// Cache the flight at the same two-pixel scale as the character art. Only a
-// rotation changes its geometry. A stationary stair is a single sprite blit.
-export class Staircase {
-  private layer = document.createElement("canvas");
-  private angle?: number;
-
-  constructor() {
-    this.layer.width = 500;
-    this.layer.height = 300;
-    const ctx = this.layer.getContext("2d")!;
-    ctx.scale(0.5, 0.5);
-    ctx.translate(-268, -200);
-  }
-
-  draw(ctx: CanvasRenderingContext2D, turn: number) {
-    if (turn !== this.angle) {
-      const buffer = this.layer.getContext("2d")!;
-      buffer.clearRect(268, 200, 1000, 600);
-      drawStairs(buffer, turn);
-      this.angle = turn;
-    }
-    ctx.drawImage(this.layer, 268, 200, 1000, 600);
-  }
-}
-
-function drawStairs(ctx: CanvasRenderingContext2D, turn: number) {
+// Keep the near banister in front of a climbing character. The far banister
+// and the backs of the treads disappear behind the steps as the flight turns.
+export function stairs(g: Grid, turn: number, climber?: () => void) {
   const far = turn > 0 ? -1 : 1;
-  const tread = (i: number, side: number, height = 0) => {
-    const point = step(turn, i, side);
-    return { x: Math.round(point.x), y: Math.round(point.y - height) };
-  };
-
-  function polygon(fill: string, ...points: Point[]) {
-    ctx.fillStyle = fill;
-    ctx.beginPath();
-    points.forEach(({ x, y }) => ctx.lineTo(x, y));
-    ctx.closePath();
-    ctx.fill();
+  function point(i: number, offset: number, height = 0): Pixel {
+    const p = step(turn, i, offset * 4);
+    return [Math.round(p.x / 4), Math.round(p.y / 4) - height];
   }
-
-  function line(color: string, width: number, a: Point, b: Point) {
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
-    ctx.lineWidth = width;
-    ctx.strokeStyle = color;
-    ctx.stroke();
-  }
+  const line = (start: Pixel, end: Pixel, c: number) => g.line(...start, ...end, c);
 
   function rail(side: number) {
-    for (let i = count; i >= 0; i -= 2) {
-      const { x, y } = tread(i, side);
-      const large = i === 0 || i === count;
-      const width = large ? 12 : 5;
-      ctx.fillStyle = "#251b2d";
-      ctx.fillRect(x-width, y-56, 2*width, 55);
-      ctx.fillStyle = "#685069";
-      ctx.fillRect(x-width+2, y-55, width, 52);
-      ctx.fillStyle = "#e9b78d";
-      ctx.fillRect(x-width+2, y-55, 3, 52);
-      if (large) {
-        ctx.fillStyle = "#ad8390";
-        ctx.fillRect(x-4, y-55, 5, 52);
-        ctx.fillStyle = "#351d35";
-        ctx.fillRect(x-15, y-8, 30, 12);
-        ctx.fillStyle = "#d68d64";
-        ctx.fillRect(x-15, y-8, 22, 4);
+    const span = (height: number, color: number) =>
+      line(point(0, side, height), point(count, side, height), color);
+    span(-2,ink); span(-1,0x4c2836); span(0,0xab6041); span(1,gold);
+    for (let i=count; i>=0; i-=2) {
+      const [x,y] = point(i,side);
+      const big = i===0 || i===count;
+      const w = big ? 3 : 1;
+      g.rect(x-w, y-12, w*2+1, 13, ink);
+      g.rect(x-w+1,y-11,w,11,0x935354);
+      g.rect(x-w+1,y-11,1,10,0xf0ad67);
+      if (big) {
+        g.rect(x+1,y-11,1,11,0x5f3f59);
+        g.rect(x-3,y-1,7,1,0xca7e49);
       }
-      for (const offset of [7, 14, 40, 48]) {
-        ctx.fillStyle = "#452133";
-        ctx.fillRect(x-width-2, y-offset, 2*width+4, 6);
-        ctx.fillStyle = "#d69a43";
-        ctx.fillRect(x-width-2, y-offset, 2*width+2, 2);
-      }
-      if (large) {
-        ctx.fillStyle = "#23172c";
-        ctx.fillRect(x-13, y-82, 26, 26);
-        ctx.fillRect(x-17, y-82, 34, 5);
-        ctx.fillRect(x-9, y-88, 18, 7);
-        ctx.fillRect(x-3, y-94, 6, 7);
-        ctx.fillStyle = "#ce7340";
-        ctx.fillRect(x-8, y-87, 5, 6);
-        ctx.fillRect(x-14, y-81, 26, 2);
-        const glow = ctx.createRadialGradient(x, y-67, 1, x, y-67, 39);
-        glow.addColorStop(0, "#ffcd49cc");
-        glow.addColorStop(1, "#ff9a0000");
-        ctx.fillStyle = glow;
-        ctx.fillRect(x-38, y-102, 76, 76);
-        ctx.fillStyle = "#ff9926";
-        ctx.fillRect(x-10, y-76, 20, 18);
-        ctx.fillStyle = "#fffac4";
-        ctx.fillRect(x-6, y-75, 12, 16);
-        ctx.fillStyle = "#773520";
-        ctx.fillRect(x+4, y-78, 2, 21);
+      for (const d of [3,9]) {
+        g.rect(x-w,y-d,w*2+1,2,ink);
+        g.rect(x-w,y-d,w*2,1,gold);
       }
     }
-    const bar = (color: string, thickness: number, h: number) =>
-      line(color, thickness, tread(0, side, h), tread(count, side, h));
-    bar("#231830", 11, 47);
-    bar("#9b532f", 7, 49);
-    bar("#f5bf58", 3, 52);
-    bar("#864929", 6, 5);
-    bar("#f3bd57", 2, 8);
+    span(11,ink); span(12,0x894532); span(13,0xffc164); span(14,ink);
+    for (const i of [0,count]) {
+      const [x,y] = point(i,side,16);
+      g.rect(x-4,y-4,9,9,ink);
+      g.rect(x-3,y-5,7,2,ink);
+      g.rect(x-1,y-7,3,2,ink);
+      g.rect(x-3,y-4,7,1,gold);
+      g.rect(x-2,y-2,5,5,0xff9725);
+      g.light(x, y, 14,0xff902a,.65);
+      g.rect(x-1,y-2,3,5,0xfffcb0);
+      g.dot(x,y-6,0xffca60);
+      g.rect(x-4,y+3,8,1,0x8c432b);
+    }
   }
 
-  ctx.save();
-  ctx.lineCap = "square";
-  polygon("#0f142d88", tread(0, -98), tread(count, -96, -100),
-    tread(count, 96, -100), tread(0, 98));
-  for (const side of [-106, 106]) {
-    polygon("#241932", tread(0, side, -15), tread(count, side, -26),
-      tread(count, side), tread(0, side, 4));
-    line("#765161", 8, tread(0, side, -9), tread(count, side, -19));
-    line("#d9a365", 2, tread(0, side, -11), tread(count, side, -20));
-    for (let i = 1; i < count; i += 2) {
-      const { x, y } = tread(i, side);
-      ctx.fillStyle = "#33213e";
-      ctx.fillRect(x-6, y + 8, 12, 12);
-      ctx.fillStyle = "#a37961";
-      ctx.fillRect(x-3, y + 10, 6, 6);
-    }
+  // Shadow, frame, and metal rivets below the carpet.
+  g.oval(192,171,34,14,0x211831);
+  g.oval(192,170,32,13,0x9d5863);
+  g.oval(192,169,31,12,0x5a364d);
+  g.oval(192,169,28,10,0x351e34);
+  g.oval(192,169,26,9,0x832947);
+  for (let i=0; i<18; i++) {
+    const t = i*Math.PI/9;
+    g.rect(191+29*Math.cos(t),169+11*Math.sin(t),2,1,gold);
   }
-  rail(96 * far);
-  for (let i = count - 1; i >= 0; i--) {
-    const strip = (edge: number, face: string, top: string) => {
-      polygon(face, tread(i, -edge), tread(i, edge), tread(i, edge, 10), tread(i, -edge, 10));
-      polygon(top, tread(i, -edge, 10), tread(i, edge, 10), tread(i+1, edge), tread(i+1, -edge));
+  for (const side of [-26,26]) {
+    g.poly(ink,point(0,side,1),point(0,side,-3),point(count,side,-9),point(count,side,1));
+    for (let j=2;j<=5;j++) line(point(0,side,-1), point(count,side,-j-2), j===4 ? 0x965059 : 0x512c43);
+    for (let i=6; i<count; i+=2) g.rect(...point(i,side,-4),2,1,gold);
+  }
+  rail(25*far);
+  for (let i=count-1;i>=0;i--) {
+    const strip = (w: number, side: number, top: number) => {
+      g.poly(side,point(i,-w),point(i,w),point(i,w,2),point(i,-w,2));
+      g.poly(top,point(i,-w,2),point(i,w,2),point(i+1,w),point(i+1,-w));
     };
-    strip(106, "#533245", i % 3 ? "#9c8491" : "#ad98a0");
-    strip(75, "#773521", "#e9a449");
-    strip(71, "#42132d", i % 2 ? "#791532" : "#831433");
-    line("#b55b4d", 2, tread(i, -71, 10), tread(i, 71, 10));
-    for (const side of [-1, 1]) {
-      line("#fff1b3", 2, tread(i, 76 * side, 10), tread(i, 106 * side, 10));
-      line("#d27a35", 2, tread(i, 62 * side, 5), tread(i, 55 * side, 5));
-      const a = tread(i + 0.6, 58 * side, 5);
-      ctx.fillStyle = "#edb460";
-      ctx.fillRect(a.x-4, a.y-2, 8, 4);
-      ctx.fillRect(a.x-2, a.y-4, 4, 8);
+    strip(26,0x513c55,i%2 ? 0xad8186 : 0x956f80);
+    strip(19,0x844033,gold);
+    strip(17,0x471432,i%2 ? 0xa63049 : 0x9a304a);
+    line(point(i,-17,2),point(i,17,2),0xc5444d);
+    for (const s of [-1,1]) {
+      line(point(i,s*20,2),point(i,s*24,2),0xf8c783);
+      line(point(i,s*12,2),point(i,s*14,2),0xe88848);
     }
-    if (i % 4 === 1) {
-      const { x, y } = tread(i, 0, 10);
-      ctx.fillStyle = "#c56738";
-      ctx.fillRect(x-12, y-1, 24, 2);
-      ctx.fillRect(x-2, y-7, 4, 14);
-      ctx.fillStyle = "#ffcd75";
-      ctx.fillRect(x-4, y-3, 8, 6);
+    if (i===3 || i===8 || i===13) {
+      const [x,y] = point(i,0,2);
+      g.rect(x-2,y,5,1,gold);
+      g.rect(x,y-2,1,5,gold);
+      g.dot(x,y,sun);
     }
   }
-  rail(-96 * far);
-  ctx.restore();
+  climber?.();
+  rail(-25*far);
 }

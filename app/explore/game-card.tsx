@@ -2,6 +2,7 @@ import { useRef, useState, useLayoutEffect } from "preact/hooks";
 import type { ComponentChildren } from "preact";
 import { ArrowRight, Moon, Star, Sun, X, Sprite } from "./icons";
 import type { IconName } from "../pixel/icons";
+import { student } from "./art/characters";
 import { InkSpell } from "./ink-spell";
 import { emptyQuest, pageCount, roles, rooms, spots, type Quest, type Room, type Target } from "./map";
 
@@ -26,7 +27,7 @@ function Note({ icon, title, children }: {
 }) {
   return (
     <>
-      {icon === "mage" ? <div className="portrait" aria-hidden /> : (
+      {icon === "mage" ? <div className="portrait" aria-hidden><Sprite sprite={student(0)} size={80}/></div> : (
         <Sprite className="card-art" name={icon} size={64} />
       )}
       <h2 aria-live="polite" id="quest-title">{title}</h2>
