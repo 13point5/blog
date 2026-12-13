@@ -11,13 +11,14 @@ export function showCastle(root: HTMLElement) {
   let timer = 0;
   let seconds = 0;
   let spellAt = -10;
-  let draw: () => void;
+  let draw = resize; // A keypress can arrive before the first ResizeObserver callback.
 
   function localStoragePreference() {
     try { return localStorage.getItem("pauseCastle") === "true"; } catch { return false; }
   }
 
   function resize() {
+    if (!root.clientHeight) return;
     const width = Math.max(214, Math.round(root.clientWidth * height / root.clientHeight));
     const scene = landscape(width, document.documentElement.classList.contains("dark"));
     const frame = new Grid(width, height);

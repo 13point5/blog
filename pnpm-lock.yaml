@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@astrojs/markdown-remark':
+        specifier: 7.2.0
+        version: 7.2.0
       '@astrojs/mdx':
         specifier: 5.0.6
         version: 5.0.6(astro@6.4.8(@types/node@24.19.5)(@vercel/blob@2.9.0)(rollup@4.70.2)(yaml@2.9.1))
@@ -53,6 +56,9 @@ importers:
       remark-math:
         specifier: ^6.0.0
         version: 6.0.0
+      sharp:
+        specifier: 0.34.5
+        version: 0.34.5
       unist-util-visit:
         specifier: ^5.0.0
         version: 5.2.0
@@ -3167,8 +3173,7 @@ snapshots:
 
   '@fontsource/pixelify-sans@5.3.1': {}
 
-  '@img/colour@1.1.0':
-    optional: true
+  '@img/colour@1.1.0': {}
 
   '@img/sharp-darwin-arm64@0.34.5':
     optionalDependencies:
@@ -3932,8 +3937,7 @@ snapshots:
 
   destr@2.0.5: {}
 
-  detect-libc@2.1.2:
-    optional: true
+  detect-libc@2.1.2: {}
 
   devalue@5.9.4: {}
 
@@ -5247,7 +5251,6 @@ snapshots:
       '@img/sharp-win32-arm64': 0.34.5
       '@img/sharp-win32-ia32': 0.34.5
       '@img/sharp-win32-x64': 0.34.5
-    optional: true
 
   shebang-command@2.0.0:
     dependencies:

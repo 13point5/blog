@@ -87,6 +87,30 @@ for (const gallery of document.querySelectorAll<HTMLElement>(".gallery")) {
 const viewer = document.querySelector<HTMLDialogElement>(".image-viewer")!;
 const frame = viewer.querySelector<HTMLElement>(".viewer-scroll")!;
 const zoom = viewer.querySelector<HTMLButtonElement>(".viewer-zoom")!;
+const pages = viewer.querySelector<HTMLElement>(".viewer-pages")!;
+const [back, next] = pages.querySelectorAll("button");
+let images: HTMLImageElement[] = [];
+let index = 0;
+
+function displayImage(i: number) {
+  if (!images[i]) return;
+  index = i;
+  const img = images[i].cloneNode() as HTMLImageElement;
+  img.loading = "eager";
+  frame.replaceChildren(img);
+  pages.hidden = images.length < 2;
+  back.disabled = i === 0;
+  next.disabled = i === images.length - 1;
+  pages.querySelector("span")!.textContent = (i + 1) + " / " + images.length;
+  setZoom(false);
+}
+back.onclick = () => displayImage(index - 1);
+next.onclick = () => displayImage(index + 1);
+viewer.onkeydown = event => {
+  if (frame.classList.contains("full-size")) return;
+  if (event.key === "ArrowLeft") displayImage(index - 1);
+  if (event.key === "ArrowRight") displayImage(index + 1);
+};
 function setZoom(enlarged: boolean, x = .5, y = .5) {
   frame.classList.toggle("full-size", enlarged);
   zoom.textContent = enlarged ? "Fit to screen" : "Actual size";
@@ -104,10 +128,10 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>(".chart .zoom"))
   link.onclick = event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
-    const img = link.querySelector("img")!.cloneNode() as HTMLImageElement;
-    img.loading = "eager";
-    frame.replaceChildren(img);
+    const img = link.querySelector("img")!;
+    const gallery = link.closest(".gallery");
+    images = gallery ? Array.from(gallery.querySelectorAll("img")) : [img];
     viewer.showModal();
-    setZoom(false);
+    displayImage(images.indexOf(img));
   };
 }

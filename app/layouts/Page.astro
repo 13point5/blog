@@ -2,6 +2,7 @@
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import "../styles/base.css";
+import medium from "@fontsource/newsreader/files/newsreader-latin-500-normal.woff2?url";
 import newsreader from "@fontsource/newsreader/files/newsreader-latin-400-normal.woff2?url";
 
 interface Props {
@@ -33,6 +34,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     {mode !== "game" && <link rel="preload" href={newsreader} as="font" type="font/woff2" crossorigin="anonymous" />}
+    {mode !== "game" && <link rel="preload" href={medium} as="font" type="font/woff2" crossorigin="anonymous" />}
     {noindex && <meta name="robots" content="noindex,nofollow" />}
     <link rel="canonical" href={canonical} />
     <meta property="og:url" content={canonical} />

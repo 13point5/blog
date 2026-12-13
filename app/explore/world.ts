@@ -72,11 +72,20 @@ export class World {
     window.addEventListener("keydown", this.keyDown);
     window.addEventListener("keyup", this.keyUp);
     window.addEventListener("blur", this.release);
-    this.frame = requestAnimationFrame(this.tick);
+    this.reduced.addEventListener("change", this.wake);
+    this.wake();
   }
+
+  // No idle frames behind dialogs or when motion is turned off.
+  private wake = () => {
+    if (this.paused || this.frame) return;
+    this.last = performance.now() - 16;
+    this.frame = requestAnimationFrame(this.tick);
+  };
 
   destroy() {
     this.resize.disconnect();
+    this.reduced.removeEventListener("change", this.wake);
     cancelAnimationFrame(this.frame);
     window.removeEventListener("keydown", this.keyDown);
     window.removeEventListener("keyup", this.keyUp);
@@ -107,6 +116,7 @@ export class World {
       this.destination = undefined;
       // A quick tap can start and end between frames. Always take one step.
       this.keys.set(arrow, { held: true, remaining: 0.075 });
+      this.wake();
     }
   }
 
@@ -119,6 +129,10 @@ export class World {
   pause(paused: boolean) {
     this.paused = paused;
     this.release();
+    if (paused) {
+      cancelAnimationFrame(this.frame);
+      this.frame = 0;
+    } else this.wake();
   }
 
   private notify() {
@@ -158,6 +172,7 @@ export class World {
     this.release();
     this.path = walkingPath(this.room, this.player, point);
     this.destination = target;
+    this.wake();
   }
 
   visit(target: Target) {
@@ -182,6 +197,7 @@ export class World {
 
   private begin(motion: Motion) {
     this.motion = motion;
+    this.wake();
     this.elapsed = 0;
     this.stride = 0;
     this.release();
@@ -309,6 +325,10 @@ export class World {
     }
     this.paint();
     this.camera(false, focusX);
+    if (idle && this.reduced.matches) {
+      cancelAnimationFrame(this.frame);
+      this.frame = 0;
+    }
     if (!motion || progress < 1) return;
     this.motion = undefined;
     if (motion.type === "turn") {

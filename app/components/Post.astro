@@ -1,10 +1,10 @@
 ---
 import { formatDate, type Post } from "../blog/utils";
 import Pixel from "./Pixel.astro";
-interface Props { entry: Post; summary?: boolean }
-const { entry: { metadata, slug }, summary } = Astro.props;
+interface Props { entry: Post; summary?: boolean; latest?: boolean }
+const { entry: { metadata, slug }, summary, latest } = Astro.props;
 ---
-<a class="index-row post-link" href={`/blog/${slug}/`} data-astro-prefetch>
+<a class="index-row post-link" href={`/blog/${slug}/`} data-astro-prefetch={latest ? "viewport" : "hover"}>
   <Pixel class="item-art" name="book" />
   <span class="item-title">{metadata.title}</span>
   <time class="item-meta" datetime={metadata.publishedAt}>{formatDate(metadata.publishedAt, true)}</time>

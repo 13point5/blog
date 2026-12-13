@@ -11,11 +11,11 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [localhost:4321](http://localhost:4321). Run `pnpm check`, `pnpm test`, and `pnpm build` to check the site. Run `pnpm start` to serve the production build.
+Open [localhost:4321](http://localhost:4321). Run `pnpm check`, `pnpm test`, and `pnpm build` to check the site. Run `pnpm verify` after the build to check that readers get plain HTML and that compressed charts match the original pixels. Run `pnpm start` to serve the production build.
 
 ## Publish a post
 
-Add an MDX file to [app/blog/posts](app/blog/posts). Its filename becomes the URL. Use `draft: true` to exclude a file from all public pages. Anyone with repository access can still read committed files.
+Add a Markdown (`.md`) or MDX (`.mdx`) file to [app/blog/posts](app/blog/posts). Its filename becomes the URL. Use `draft: true` to exclude a file from all public pages. Anyone with repository access can still read committed files.
 
 ```mdx
 ---
@@ -34,7 +34,7 @@ The opening paragraphs go here.
 
 - Use one line per frontmatter field and a date in `YYYY-MM-DD` format.
 - The title is the page heading. Markdown headings populate Contents. Existing posts that start with `#` work too.
-- For a chart, put the file in `public/images/blog/<slug>/`. Include its original width and height so a jump to a section stays in place as images load.
+- For a chart in MDX, put the file in `public/images/blog/<slug>/`. Include its original width and height so a jump to a section stays in place as images load. The build makes lossless WebP copies of PNG charts and keeps their original URLs working.
 
 ```mdx
 <Image

@@ -1,4 +1,4 @@
-import type { MDXInstance } from "astro";
+import type { MarkdownInstance, MDXInstance } from "astro";
 
 type Metadata = {
   title: string;
@@ -6,16 +6,18 @@ type Metadata = {
   summary: string;
   author?: string;
   image?: string;
+  hasMath?: boolean;
   draft?: boolean;
 };
 
 // Only imported by the static build. Unfinished posts never get a page,
 // a listing in the library, a share card, or a sitemap entry.
-const sources = import.meta.glob<MDXInstance<Metadata>>("./posts/*.mdx", { eager: true });
+type Source = MarkdownInstance<Metadata> | MDXInstance<Metadata>;
+const sources = import.meta.glob<Source>("./posts/*.{md,mdx}", { eager: true });
 export const posts = Object.entries(sources)
   .filter(([, post]) => !post.frontmatter.draft)
   .map(([file, post]) => ({
-    slug: file.slice("./posts/".length, -4),
+    slug: file.slice("./posts/".length, file.lastIndexOf(".")),
     metadata: post.frontmatter,
     post,
   }))

@@ -155,7 +155,7 @@ for this task because with some preliminary testing using ChatGPT and Codex, I f
 One thing to note is that for my task, I only need user prompts and not the expected outputs, unlike most synthetic data generation tasks. This is because
 there is no single right diagram for a prompt.
 
-You can read the entire script [here](https://github.com/13point5/ascii-align-env/blob/main/environments/ascii_align/dataset.py) but this is the main function:
+Here’s the main function from the [dataset generation script](https://github.com/13point5/ascii-align-env/blob/main/environments/ascii_align/dataset.py).
 
 ```python title="dataset.py"
 def build_meta_prompt(row: Dict[str, str], examples: str) -> str:

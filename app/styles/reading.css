@@ -72,6 +72,8 @@ dialog::backdrop { background: #15122066; }
   background: #12121a; color: white;
 }
 .viewer-controls { display: flex; align-items: center; justify-content: flex-end; height: 56px; padding-right: 8px; }
+.viewer-pages:not([hidden]) { display: flex; align-items: center; gap: 5px; margin-right: auto; font-size: .82rem; }
+.viewer-pages button:disabled { opacity: .4; }
 .viewer-controls button { height: 44px; padding-inline: 14px; font-size: .94rem; }
 .viewer-controls .viewer-close { font: 1.55rem var(--sans); }
 .viewer-scroll { display: flex; overflow: auto; height: calc(100% - 56px); }

@@ -18,7 +18,7 @@ const upcoming = notes.filter(note => !posts.some(post => post.slug === note.slu
         <h1 id="writing">Writing</h1>
         <a href="/blog/" data-astro-prefetch>All posts</a>
       </div>
-      {posts.slice(0, 5).map(entry => <Post {entry} />)}
+      {posts.slice(0, 5).map((entry, i) => <Post {entry} latest={i === 0} />)}
       {upcoming.map(({ title, preview, link, icon }) => (
         <details class="writing-note">
           <summary class="index-row">

@@ -159,7 +159,7 @@ export function LibraryGame({ books }: { books: Book[] }) {
         </div>
         {flanks[room].map(([id, label], i) =>
           <button className={"side-link " + (i ? "right" : "left")} key={id}
-            onClick={() => goTo(id)} disabled={busy} aria-label={"Go to " + spots[id].label}>
+            onClick={() => goTo(id)} disabled={busy} aria-label={"Go to " + label}>
             {!i && <ArrowLeft size={15}/>} {label} {!!i && <ArrowRight size={15}/>}
           </button>
         )}
@@ -183,15 +183,15 @@ export function LibraryGame({ books }: { books: Book[] }) {
         type="button"
         className={`game-button journal ${progress === 3 && !quest.bound ? "complete" : ""}`}
         onClick={() => setCard("journal")}
-        aria-label={quest.bound ? "Library card" : `Pages ${progress}/3, open journal`}
       >
+        <span className="sr-only">Open journal</span>
         <Sprite name="book" />
         <span>{quest.bound ? "Library card" : <>Pages {progress}/3</>}</span>
         <span className="objective">{objective(room, quest)} <ArrowRight size={14}/></span>
       </button>
 
       <div className="game-controls">
-        <div className="direction-pad" aria-label="Walk">
+        <div className="direction-pad" role="group" aria-label="Walk">
           {Object.entries(pad).map(([key, Icon]) => (
             <button
               key={key}

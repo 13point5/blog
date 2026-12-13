@@ -35,10 +35,10 @@ const writing = url === "/blog" || article;
     </div>
   </nav>
   {article && <div aria-hidden="true" class="reading-progress"></div>}
+  <div class="popover type-menu" popover="auto" id="type-menu" role="group" aria-label="Reading font">
+    <button data-choice="serif">Serif</button>
+    <button data-choice="sans">Sans serif</button>
+    <button data-choice="dyslexia">OpenDyslexic</button>
+  </div>
 </header>
-<div class="popover type-menu" popover="auto" id="type-menu" role="group" aria-label="Reading font">
-  <button data-choice="serif">Serif</button>
-  <button data-choice="sans">Sans serif</button>
-  <button data-choice="dyslexia">OpenDyslexic</button>
-</div>
 <script src="../scripts/preferences.ts"></script>

@@ -29,7 +29,7 @@ export function roomArt(room: Room) {
   return g;
 }
 
-// Keep the architecture and two parked stair angles out of the animation loop.
+// Keep the architecture and the current resting stair angle out of the animation loop.
 // Only the visible room needs a backdrop in memory.
 export class SceneArt {
   readonly frame = surface();

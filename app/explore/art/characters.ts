@@ -2,7 +2,7 @@ import { Grid, mix, type Stamp } from "../../pixel/grid.ts";
 import { icons } from "../../pixel/icons.ts";
 import type { Point } from "../map.ts";
 
-// 19 × 25. Heads and feet are separate so each walk cycle reuses the same hair,
+// Heads and feet are separate so each walk cycle reuses the same hair,
 // scarf, and robe. The black ink around the silhouette is exactly one pixel.
 const colors = {
   "#": 0x130f23, a: 0x262038, b: 0x392940, c: 0x624058, h: 0x936050,
