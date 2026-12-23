@@ -871,8 +871,11 @@ export class Game {
     } else if ((k === " " || k === "Enter" || k === "e") && !e.repeat) {
       const s = this.nearSpot();
       if (s) this.approach(s);
-    } else if (k === "f") this.open("find");
-    else if (k === "m") this.open("map");
+    } else if (k === "f") {
+      // Otherwise the "f" lands in the search box that is about to open.
+      e.preventDefault();
+      this.open("find");
+    } else if (k === "m") this.open("map");
   }
 
   private keyup(e: KeyboardEvent) {
