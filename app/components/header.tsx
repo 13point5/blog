@@ -63,7 +63,15 @@ export function Header() {
             </>
           )}
         </div>
-        <SettingsDropdown />
+        <div className="flex items-center gap-3">
+          <Link
+            href="/play"
+            className="text-base sm:text-lg tracking-tight hover:text-foreground-muted transition-colors"
+          >
+            play
+          </Link>
+          <SettingsDropdown />
+        </div>
       </nav>
     </header>
   );

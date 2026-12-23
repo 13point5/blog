@@ -9,6 +9,7 @@ import "./globals.css";
 import { ThemeProvider } from "./providers/theme-provider";
 import { Header } from "./components/header";
 import { Footer } from "./components/footer";
+import { BackToGame } from "./play/back-to-game";
 
 const geist = Geist({
   subsets: ["latin"],
@@ -106,6 +107,7 @@ export default function RootLayout({
             <Header />
             <main className="flex-1">{children}</main>
             <Footer />
+            <BackToGame />
           </div>
         </ThemeProvider>
       </body>
