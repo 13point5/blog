@@ -1,9 +1,7 @@
 import { notFound } from "next/navigation";
 import { CustomMDX } from "@/app/components/mdx";
 import { formatDate, getBlogPosts, readingMinutes } from "@/app/blog/utils";
-import { Cover } from "@/app/pixel/cover";
-import { ReadingOwl } from "@/app/pixel/reading-owl";
-import { Stairs } from "@/app/pixel/stairs";
+import { Landing } from "@/app/tower/landing";
 
 export async function generateStaticParams() {
   const posts = getBlogPosts();
@@ -61,15 +59,14 @@ export default async function BlogPost({
     notFound();
   }
 
-  const doors = [1, 2, 3]
+  const next = [1, 2]
     .map((n) => posts[(index + n) % posts.length])
-    .filter((p, i, all) => p.slug !== slug && all.indexOf(p) === i)
-    .map((p) => ({ href: `/blog/${p.slug}`, title: p.metadata.title }));
+    .filter((p, i, all) => p.slug !== slug && all.indexOf(p) === i);
 
   return (
-    <main className="px-4 sm:px-6 pt-16 sm:pt-20 pb-16">
-      <ReadingOwl />
-      <article className="post max-w-[720px] mx-auto text-[1.0625rem]">
+    <div className="reading" data-reading>
+      <span className="newel newel-side" data-newel aria-hidden="true" />
+      <article className="post">
         <script
           type="application/ld+json"
           suppressHydrationWarning
@@ -84,49 +81,29 @@ export default async function BlogPost({
             }),
           }}
         />
-        <header className="mb-10">
-          {post.metadata.image && (
-            <div className="px-box mb-7">
-              <Cover
-                src={post.metadata.image}
-                src2={post.metadata.image2}
-                alt={post.metadata.imageAlt ?? ""}
-                live
-                priority
-              />
-            </div>
-          )}
-          <h1 className="text-[2rem] sm:text-[2.75rem] leading-[1.12] text-foreground">
-            {post.metadata.title}
-          </h1>
-          <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-foreground-muted mt-4">
+        <header className="land title-land" data-land data-perch>
+          <h1>{post.metadata.title}</h1>
+          <p>
             {post.metadata.author && <span>{post.metadata.author}</span>}
             <time dateTime={post.metadata.publishedAt}>
               {formatDate(post.metadata.publishedAt)}
             </time>
-            <span>{readingMinutes(post.content)} min read</span>
-            {post.metadata.draft === "true" && (
-              <span className="px-1.5 bg-[var(--cloak-soft)] text-foreground">
-                draft
-              </span>
-            )}
+            <span>{readingMinutes(post.content)} min</span>
+            {post.metadata.draft === "true" && <span>draft</span>}
           </p>
         </header>
 
         <CustomMDX source={post.content} />
       </article>
 
-      {doors.length > 0 && (
-        <section className="max-w-[720px] mx-auto mt-16" aria-labelledby="next">
-          <h2 id="next" className="text-2xl mb-1">
-            Where to next?
-          </h2>
-          <p className="text-foreground-muted mb-4">
-            Point at a door and the stairs will swing over.
-          </p>
-          <Stairs doors={doors} readSlug={slug} />
-        </section>
+      {next.length > 0 && (
+        <nav className="next" aria-label="More posts">
+          <span className="newel newel-next" data-newel aria-hidden="true" />
+          {next.map((p) => (
+            <Landing key={p.slug} {...p} />
+          ))}
+        </nav>
       )}
-    </main>
+    </div>
   );
 }

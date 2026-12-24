@@ -3,9 +3,6 @@ title: "Please be careful when you use Lean"
 publishedAt: "2026-12-24"
 summary: "In Lean, one divided by zero is zero. That's fine, it's on purpose, and it can still let you prove something silly."
 author: "Sriraam Raja"
-image: "/pixel/cover-lean.webp"
-image2: "/pixel/cover-lean2.webp"
-imageAlt: "A wizard sets the last glowing block on an arch, with a dark portal swirling underneath it"
 draft: "true"
 ---
 
@@ -93,22 +90,18 @@ I spend my days on reward functions, where the big worry is a model that finds a
 
 A proof checker looks like the dream grader. You can't flatter it, and it doesn't get tired. But it only checks the proof. It has no opinion on whether you proved something worth proving.
 
-<Callout type="key">
-A proof tells you that the statement is true. You still have to read the statement.
-</Callout>
+> A proof tells you that the statement is true. You still have to read the statement.
 
 So the weak spot moves. If a model writes the proof, that's great, let it. If it also writes the statement, somebody has to read that part slowly.
 
 ## Things I'm still working through
 
-<Secret label="Why can't Type be its own type?">
+Mostly this: why can't `Type` be its own type?
 
 In Lean, `Type` has type `Type 1`, which has type `Type 2`, and so on forever. It looks fussy. Why not say `Type : Type` and be done?
 
 Because then you could prove `False`. It's a cousin of Russell's paradox, the one about the set of all sets that don't contain themselves. For types it's called Girard's paradox. And once you can prove `False`, you can prove everything, so your proofs mean nothing.
 
 I can follow that story. I can't build the paradox myself yet. It's next on my list.
-
-</Secret>
 
 If you're learning Lean too, [come say hi](https://x.com/27upon2). And be careful out there.

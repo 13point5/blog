@@ -3,9 +3,6 @@ title: "The cruellest reward function fits in your hand"
 publishedAt: "2026-12-24"
 summary: "A Rubik's Cube says nothing for 43 quintillion positions, and then it says yes. Turn one yourself and see how that feels to an RL agent."
 author: "Sriraam Raja"
-image: "/pixel/cover-cube.webp"
-image2: "/pixel/cover-cube2.webp"
-imageAlt: "A giant puzzle cube floats over the mountains while a tiny wizard raises a staff at it"
 draft: "true"
 ---
 
@@ -40,9 +37,7 @@ The obvious fix is partial credit. Say, a point for every sticker that's on the 
 
 If you've ever solved one face and then been afraid to touch it, you've felt this. That's a local optimum, and you were guarding it.
 
-<Callout type="trap" title="Hints can lie">
-A reward for progress is only as good as your idea of progress. On a cube, looking closer to solved and being closer to solved are different things.
-</Callout>
+> A reward for progress is only as good as your idea of progress. On a cube, looking closer to solved and being closer to solved are different things.
 
 I hit a version of this in [my first Vibe RL run](/blog/vibe-rl). I rewarded neat boxes, and the model stacked every box in one straight column. Very neat. Useless.
 

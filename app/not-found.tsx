@@ -1,21 +1,19 @@
-import { getPostCards } from "./blog/utils";
-import { Stairs } from "./pixel/stairs";
+import Link from "next/link";
 
 export default function NotFound() {
-  const post = getPostCards()[0];
   return (
-    <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-20 pb-24">
-      <h1 className="text-4xl mb-2">The staircase moved</h1>
-      <p className="text-foreground-muted mb-6">
-        There&apos;s no page here any more, or there never was. These doors still work.
-      </p>
-      <Stairs
-        doors={[
-          { href: "/", title: "The front gate", note: "Home" },
-          { href: "/blog", title: "The library", note: "All posts" },
-          ...(post ? [{ href: `/blog/${post.slug}`, title: post.title, note: "Newest post" }] : []),
-        ]}
-      />
-    </main>
+    <div className="tower-page">
+      <span className="newel" data-newel aria-hidden="true" />
+      <header className="land title-land" data-land data-perch>
+        <h1 data-letters>The staircase moved</h1>
+        <p>There&apos;s no page here any more, or there never was.</p>
+      </header>
+      <Link href="/" className="land post-land" data-land data-perch>
+        <span className="post-land-title font-heading">Back to the start</span>
+      </Link>
+      <Link href="/blog" className="land post-land" data-land data-perch>
+        <span className="post-land-title font-heading">All the posts</span>
+      </Link>
+    </div>
   );
 }

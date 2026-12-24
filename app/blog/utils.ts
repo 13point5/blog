@@ -7,19 +7,8 @@ export type Metadata = {
   summary: string;
   image?: string;
   author?: string;
-  /** Second frame of the cover art, shown when the cover is animated. */
-  image2?: string;
-  imageAlt?: string;
   /** "true" keeps a post out of the live site. It still shows in dev and previews. */
   draft?: string;
-};
-
-/** The parts of a post that client components need. */
-export type PostCard = {
-  slug: string;
-  title: string;
-  summary: string;
-  image?: string;
 };
 
 function parseFrontmatter(fileContent: string) {
@@ -75,15 +64,6 @@ export function getBlogPosts() {
         b.metadata.publishedAt.localeCompare(a.metadata.publishedAt) ||
         a.slug.localeCompare(b.slug),
     );
-}
-
-export function getPostCards(): PostCard[] {
-  return getBlogPosts().map(({ slug, metadata }) => ({
-    slug,
-    title: metadata.title,
-    summary: metadata.summary,
-    image: metadata.image,
-  }));
 }
 
 export function readingMinutes(content: string) {

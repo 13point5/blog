@@ -10,7 +10,6 @@ export function Header() {
   const [isVisible, setIsVisible] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
   const pathname = usePathname();
-  const isHome = pathname === "/";
   const isOnBlogPage = pathname.startsWith("/blog");
 
   useEffect(() => {
@@ -36,11 +35,14 @@ export function Header() {
     <header
       className={cn(
         "fixed top-0 left-0 right-0 z-50 h-12 sm:h-14 transition-transform duration-300",
-        !(isHome && lastScrollY < 60) && "bg-background/90 backdrop-blur-xs",
+        lastScrollY > 60 && "bg-background",
         isVisible ? "translate-y-0" : "-translate-y-full"
       )}
     >
-      <nav className="max-w-5xl mx-auto px-4 sm:px-6 h-full flex items-center justify-between gap-4">
+      <nav
+        data-tower={!/^\/blog\/./.test(pathname)}
+        className="header-in px-5 sm:px-10 h-full flex items-center justify-between gap-4"
+      >
         <div className="flex items-center gap-1.5 min-w-0 text-base sm:text-lg tracking-tight">
           <Link
             href="/"

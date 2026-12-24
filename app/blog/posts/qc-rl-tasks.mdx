@@ -3,9 +3,6 @@ title: "How to spot a mimic: lessons from QCing RL tasks"
 publishedAt: "2026-12-24"
 summary: "A broken task looks exactly like a good one until a model trains on it. Seven checks, a bug to hunt, and a checklist to steal."
 author: "Sriraam Raja"
-image: "/pixel/cover-qc.webp"
-image2: "/pixel/cover-qc2.webp"
-imageAlt: "A wizard holds a magnifying glass to a row of treasure chests, and one of them has teeth"
 draft: "true"
 ---
 
@@ -22,11 +19,6 @@ These are the checks I'd start with. All the examples are made up.
 Every task should come with a reference solution. Run it through the grader. It should get full marks.
 
 If it doesn't, stop there. Either the solution is wrong or the grader is, and nothing else you measure means anything until you know which.
-
-<Terminal title="a good morning" lines={[
-  { cmd: "python grade.py --answer reference.md", out: "score 1.0" },
-  { cmd: "python grade.py --answer empty.md", out: "score 0.0" },
-]} />
 
 ## 2. Then try to cheat
 
@@ -107,21 +99,14 @@ If the grader checks something the prompt never mentioned, the model loses marks
 
 Look for the word "and" in your rubric. It usually means two checks are sharing one mark.
 
-<CodeTabs names={["Before", "After"]}>
-
-```yaml title="rubric.yaml"
+```diff title="rubric.yaml"
 - claim: Finds the revenue error and explains how it affects the forecast
-  points: 4
+-   points: 4
++ claim: Finds the revenue error
++   points: 2
++ claim: Explains how the error affects the forecast
++   points: 2
 ```
-
-```yaml title="rubric.yaml"
-- claim: Finds the revenue error
-  points: 2
-- claim: Explains how the error affects the forecast
-  points: 2
-```
-
-</CodeTabs>
 
 In the first version, a model that finds the error but doesn't explain it might get 4 or 0, depending on the judge's mood. In the second it gets 2 every time.
 
@@ -143,9 +128,7 @@ A zero can mean the model couldn't do it. It can also mean the sandbox timed out
 
 Perfect scores deserve the same look. When every rollout gets full marks, I want to see how.
 
-<Callout type="trap">
-Be most suspicious when the numbers look great. Nobody goes looking for a bug in a graph that's going up.
-</Callout>
+> Be most suspicious when the numbers look great. Nobody goes looking for a bug in a graph that's going up.
 
 ## The checklist
 

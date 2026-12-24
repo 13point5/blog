@@ -13,7 +13,11 @@ import { rehypeCodeMaxHeight } from "@/lib/rehype-code-max-height";
 import { CopyButton } from "@/components/ui/copy-button";
 import { ImageGallery } from "@/components/ui/image-gallery";
 import { ImageWithFullscreen } from "@/components/ui/image-with-fullscreen";
-import * as Pixel from "@/app/pixel/content";
+import { BugHunt, CodeSteps } from "@/app/tower/content/code";
+import { Cube } from "@/app/tower/content/cube";
+import { LeanCalculator, PartialScores, StairLearner } from "@/app/tower/content/figures";
+import { OwlMind } from "@/app/tower/content/owl-mind";
+import { Quiz, QuestLog } from "@/app/tower/content/play";
 import { getIconForLanguageExtension } from "@/components/language-icons";
 
 function CustomLink({
@@ -130,7 +134,7 @@ function slugify(str: string) {
 
 const headingStyles: Record<number, string> = {
   1: "text-[1.75rem] sm:text-3xl leading-tight mb-4 mt-12 text-foreground",
-  2: "text-2xl leading-tight mb-3 mt-10 text-foreground",
+  2: "land section-land",
   3: "text-xl leading-snug mb-2 mt-8 text-foreground",
   4: "text-lg mb-2 mt-6 text-foreground",
   5: "text-base mb-2 mt-5 text-foreground",
@@ -142,7 +146,12 @@ function createHeading(level: number) {
     const slug = slugify(String(children));
     return React.createElement(
       `h${level}`,
-      { id: slug, className: headingStyles[level] },
+      {
+        id: slug,
+        className: headingStyles[level],
+        // a section is a landing on the staircase
+        ...(level === 2 && { "data-land": "", "data-perch": "" }),
+      },
       [
         React.createElement("a", {
           href: `#${slug}`,
@@ -276,23 +285,15 @@ const components = {
     height?: string;
   }) => <TweetGallery ids={ids} width={width} height={height} />,
   ImageGallery,
-  BugHunt: Pixel.BugHunt,
-  Callout: Pixel.Callout,
-  CodeSteps: Pixel.CodeSteps,
-  CodeTabs: Pixel.CodeTabs,
-  Cube: ({ reward }: { reward?: boolean }) => (
-    <div className="fig px-box p-4 sm:p-5">
-      <Pixel.Cube reward={reward} />
-    </div>
-  ),
-  Dialogue: Pixel.Dialogue,
-  LeanCalculator: Pixel.LeanCalculator,
-  PartialScores: Pixel.PartialScores,
-  QuestLog: Pixel.QuestLog,
-  Quiz: Pixel.Quiz,
-  Secret: Pixel.Secret,
-  StairLearner: Pixel.StairLearner,
-  Terminal: Pixel.Terminal,
+  BugHunt,
+  CodeSteps,
+  Cube,
+  LeanCalculator,
+  OwlMind,
+  PartialScores,
+  QuestLog,
+  Quiz,
+  StairLearner,
   img: ({
     src,
     alt,
@@ -321,7 +322,7 @@ const components = {
   figure: Figure,
   figcaption: Figcaption,
   blockquote: ({ children }: { children: React.ReactNode }) => (
-    <blockquote className="border-l-[6px] border-[var(--lantern)] bg-accent/60 pl-4 pr-3 py-2 text-foreground my-6 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+    <blockquote className="border-l-4 border-foreground pl-5 text-foreground my-7 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
       {children}
     </blockquote>
   ),
@@ -344,25 +345,25 @@ const components = {
   strong: ({ children }: { children: React.ReactNode }) => (
     <strong className="text-foreground font-semibold">{children}</strong>
   ),
-  hr: Pixel.Rule,
+  hr: () => <hr className="my-10 border-0 h-1 w-12 bg-foreground" />,
   table: ({ children }: { children: React.ReactNode }) => (
-    <div className="px-box overflow-x-auto !my-7">
+    <div className="overflow-x-auto my-8">
       <table className="min-w-full">{children}</table>
     </div>
   ),
   thead: ({ children }: { children: React.ReactNode }) => (
-    <thead className="bg-accent border-b border-border">{children}</thead>
+    <thead className="border-b-4 border-foreground">{children}</thead>
   ),
   tbody: ({ children }: { children: React.ReactNode }) => (
     <tbody className="divide-y divide-border">{children}</tbody>
   ),
   th: ({ children }: { children: React.ReactNode }) => (
-    <th className="px-4 py-3 text-left text-sm font-semibold text-foreground border-r border-border last:border-r-0">
+    <th className="pr-4 py-2 text-left text-sm font-semibold text-foreground">
       {children}
     </th>
   ),
   td: ({ children }: { children: React.ReactNode }) => (
-    <td className="px-4 py-3 text-sm text-foreground border-r border-border last:border-r-0">
+    <td className="pr-4 py-3 text-sm text-foreground">
       {children}
     </td>
   ),

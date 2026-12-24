@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Young_Serif } from "next/font/google";
+import { Geist, Newsreader } from "next/font/google";
 // OpenDyslexic font for dyslexia-friendly reading - all weights and styles
 import "@fontsource/opendyslexic/400.css"; // Regular
 import "@fontsource/opendyslexic/400-italic.css"; // Regular Italic
@@ -9,17 +9,16 @@ import "./globals.css";
 import { ThemeProvider } from "./providers/theme-provider";
 import { Header } from "./components/header";
 import { Footer } from "./components/footer";
-import { Spells } from "./pixel/spells";
-import { getPostCards } from "./blog/utils";
+import { Owl, Tower } from "./tower/tower";
 
 const geist = Geist({
   subsets: ["latin"],
   variable: "--font-geist",
 });
 
-const heading = Young_Serif({
+const heading = Newsreader({
   subsets: ["latin"],
-  weight: "400",
+  axes: ["opsz"],
   variable: "--font-heading",
 });
 
@@ -110,11 +109,12 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         <ThemeProvider>
-          <div className="min-h-screen flex flex-col bg-background">
+          <div className="relative min-h-screen flex flex-col">
             <Header />
             <main className="flex-1">{children}</main>
             <Footer />
-            <Spells posts={getPostCards()} />
+            <Tower />
+            <Owl />
           </div>
         </ThemeProvider>
       </body>

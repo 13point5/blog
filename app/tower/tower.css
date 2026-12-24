@@ -1,0 +1,557 @@
+/* One staircase, one owl, one ink. */
+:root {
+  --tread: #fff4cf;
+  --tread-under: #dba64f;
+  --tread-dim: #cfa85c;
+  --tread-far: #efd287;
+  --line-a: #7a3f8f;
+  --line-b: #b9571c;
+  --stair: 264px;
+}
+.dark {
+  --tread: #8c5c68;
+  --tread-under: #5e3a56;
+  --tread-dim: #5f4560;
+  --tread-far: #33223a;
+  --line-a: #a98ad6;
+  --line-b: #d98324;
+}
+
+html {
+  overflow-x: clip;
+}
+main {
+  display: grid;
+}
+main > * {
+  min-width: 0;
+}
+
+/* ---- the staircase */
+.tower {
+  position: absolute;
+  z-index: 0;
+  image-rendering: pixelated;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.tower:active {
+  cursor: grabbing;
+}
+.tower-bridge {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  height: 4px;
+  background: var(--foreground);
+  pointer-events: none;
+}
+.newel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--stair);
+  pointer-events: none;
+}
+
+/* ---- landings: words standing on a line */
+.land {
+  position: relative;
+  z-index: 2;
+  border-bottom: 4px solid var(--foreground);
+}
+.post-land {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 11rem;
+  padding-bottom: 0.75rem;
+  color: inherit;
+}
+.post-land-title {
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  line-height: 1.04;
+}
+.post-land-date {
+  margin-top: 0.4rem;
+  font-size: 0.875rem;
+  color: var(--foreground-muted);
+}
+.post-land:focus-visible {
+  outline: 3px solid var(--foreground);
+  outline-offset: 6px;
+}
+.title-land {
+  padding: 8.5rem 4.5rem 0.9rem 0;
+}
+.title-land h1 {
+  font-size: clamp(2.5rem, 5.4vw, 4.25rem);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+}
+.title-land p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.1em;
+  margin-top: 1rem;
+  font-size: 0.9375rem;
+  color: var(--foreground-muted);
+}
+
+/* ---- pages that are all staircase: home, the list, the 404 */
+.tower-page {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-auto-rows: min-content;
+  column-gap: var(--stair);
+  width: 100%;
+  max-width: 84rem;
+  margin-inline: auto;
+  padding: 0 2.5rem 9rem;
+}
+.tower-page > .newel {
+  left: 50%;
+  translate: -50% 0;
+}
+.bio {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  padding: 6.5rem 0 1.5rem;
+}
+.bio h2 {
+  margin: 0 0 1.25rem;
+  font-size: clamp(4.5rem, 9vw, 7.5rem);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+}
+.bio :is(p, ul) {
+  max-width: 31rem;
+}
+.owl-spot {
+  grid-column: 2;
+  grid-row: 1;
+}
+.owl-spot .land {
+  height: 14rem;
+}
+.perch {
+  position: absolute;
+  inset: 0 0 -4px;
+}
+.owl-spot p {
+  min-height: 3.2em;
+  max-width: 21rem;
+  margin-top: 0.75rem;
+  color: var(--foreground-muted);
+}
+.bio ~ .post-land:nth-of-type(1),
+.bio ~ .post-land:nth-of-type(2) {
+  grid-column: 2;
+}
+.bio ~ .post-land:nth-of-type(odd):nth-of-type(n + 3),
+.title-land ~ .post-land:nth-of-type(even) {
+  grid-column: 1;
+}
+.bio ~ .post-land:nth-of-type(even):nth-of-type(n + 4),
+.title-land ~ .post-land:nth-of-type(odd) {
+  grid-column: 2;
+}
+.bio ~ .post-land:nth-of-type(n + 4),
+.title-land ~ .post-land {
+  min-height: 11rem;
+}
+
+/* ---- reading */
+.reading {
+  position: relative;
+  width: 100%;
+  max-width: 71rem;
+  margin-inline: auto;
+  padding: 0 2.5rem 8rem;
+}
+.reading > :is(.post, .next) {
+  margin-right: var(--stair);
+}
+.newel-side {
+  right: 2.5rem;
+}
+.newel-next {
+  display: none;
+}
+.post {
+  font-size: 1.0625rem;
+}
+.post > * {
+  max-width: 42rem;
+  text-wrap: pretty;
+}
+.post > .land {
+  max-width: none;
+}
+.post > .title-land {
+  margin-bottom: 2.75rem;
+}
+.section-land {
+  margin: 4.5rem 0 1.6rem;
+  padding: 0 5.5rem 0.55rem 0;
+  font-size: clamp(1.7rem, 3vw, 2.1rem);
+  line-height: 1.08;
+  scroll-margin-top: 6rem;
+}
+.next {
+  margin-top: 5rem;
+}
+.next .post-land {
+  min-height: 9rem;
+}
+
+/* ---- the floor */
+.floor {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  padding: 2rem 2.5rem 2.5rem;
+  border-top: 4px solid var(--foreground);
+  background: var(--background);
+}
+.floor blockquote {
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+.floor figcaption {
+  font-size: 0.875rem;
+  color: var(--foreground-muted);
+}
+
+/* ---- the owl */
+.owl {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 20;
+  visibility: hidden;
+  pointer-events: none;
+}
+.owl canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+.owl-hit {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 92px;
+  height: 88px;
+  translate: -50% 0;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.owl:focus-visible {
+  outline: none;
+}
+.owl:focus-visible .owl-hit {
+  outline: 3px solid var(--foreground);
+  outline-offset: 2px;
+}
+.owl-loot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 21;
+  pointer-events: none;
+}
+.owl-speck {
+  position: absolute;
+  z-index: 22;
+  image-rendering: pixelated;
+  pointer-events: none;
+  animation: float-off 1.2s steps(12) forwards;
+}
+@keyframes float-off {
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-36px);
+  }
+}
+::highlight(stolen) {
+  color: transparent;
+}
+
+/* ---- things to play with inside posts */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.9rem;
+  border: 2px solid var(--foreground);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.btn[aria-pressed="true"] {
+  background: var(--foreground);
+  color: var(--background);
+}
+@media (hover: hover) {
+  .btn:hover:not(:disabled, [aria-pressed="true"]) {
+    background: var(--accent-light);
+  }
+}
+.btn:focus-visible {
+  outline: 3px solid var(--foreground);
+  outline-offset: 3px;
+}
+.pix {
+  image-rendering: pixelated;
+}
+.fig {
+  margin-block: 2.5rem;
+  padding: 1.5rem;
+  background: var(--card);
+}
+.fig-title {
+  margin-bottom: 1rem;
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+.fig-cell {
+  padding: 0.75rem;
+  border: 2px solid var(--border);
+}
+.fig-cell[data-on="true"] {
+  border-color: var(--foreground);
+}
+.scores th {
+  width: 1%;
+  padding: 0.4rem 1rem 0.4rem 0;
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+.scores td {
+  padding: 0.4rem 0;
+}
+.scores-bar {
+  display: inline-block;
+  height: 1.1rem;
+  margin-right: 0.6rem;
+  vertical-align: middle;
+  background: var(--foreground);
+  transition: width 0.45s steps(9);
+}
+.codeplay [data-line] {
+  transition: opacity 0.2s;
+}
+.codeplay [data-line][data-dim="true"] {
+  opacity: 0.32;
+}
+.codeplay [data-rehype-pretty-code-figure],
+.bughunt [data-rehype-pretty-code-figure] {
+  margin: 0;
+}
+.codeplay {
+  margin-block: 2.5rem;
+}
+.bughunt [data-rehype-pretty-code-figure] {
+  border: 1px solid var(--border);
+}
+.bughunt-foot {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 4.5rem;
+  margin-top: 0.75rem;
+}
+.bughunt-foot p {
+  margin: 0;
+}
+.bughunt:not([data-over="true"]) [data-line][tabindex] {
+  cursor: pointer;
+}
+.bughunt:not([data-over="true"]) [data-line][tabindex]:is(:hover, :focus-visible) {
+  background: var(--accent-light);
+  outline: none;
+}
+.bughunt [data-line][data-state="wrong"] {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+.bughunt [data-line][data-state="bug"] {
+  background: var(--code-highlight);
+  box-shadow: inset 4px 0 0 var(--foreground);
+}
+.quests ul {
+  margin: 0.5rem 0 0;
+}
+.quests input[type="checkbox"] {
+  appearance: none;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.2rem;
+  border: 2px solid var(--foreground);
+  cursor: pointer;
+}
+.quests input[type="checkbox"]:checked {
+  background: var(--foreground);
+  box-shadow: inset 0 0 0 3px var(--card);
+}
+.quests input[type="checkbox"]:focus-visible {
+  outline: 3px solid var(--foreground);
+  outline-offset: 3px;
+}
+.quest-bar {
+  display: flex;
+  gap: 3px;
+}
+.quest-bar i {
+  flex: 1;
+  height: 6px;
+  background: var(--border);
+}
+.quest-bar i[data-on="true"] {
+  background: var(--foreground);
+}
+
+/* ---- light and dark spread out from where you pressed */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: cast 0.65s steps(16, end);
+}
+@keyframes cast {
+  from {
+    clip-path: circle(0 at var(--cast-x, 50%) var(--cast-y, 0));
+  }
+  to {
+    clip-path: circle(150vmax at var(--cast-x, 50%) var(--cast-y, 0));
+  }
+}
+
+/* ---- phones and small windows: the stairs run down the left edge */
+@media (max-width: 900px) {
+  :root {
+    --stair: 126px;
+  }
+  .tower-page {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 1.25rem 6rem 6.25rem;
+  }
+  .tower-page > .newel,
+  .next .newel-next {
+    left: calc(6.25rem - var(--stair));
+    translate: none;
+  }
+  .tower-page > :is(.land, .owl-spot) {
+    grid-column: 1 !important;
+  }
+  /* "hey" and the owl share the first landing, so you meet both at once */
+  .bio,
+  .owl-spot {
+    grid-row: 1;
+  }
+  .bio {
+    padding-top: 6rem;
+  }
+  .bio h2 {
+    font-size: min(4.75rem, 20vw);
+    margin-bottom: 7.75rem;
+  }
+  .owl-spot {
+    align-self: start;
+  }
+  .owl-spot .land {
+    height: 11.25rem;
+  }
+  .owl-spot p {
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+  .perch {
+    left: 55%;
+    right: -0.5rem;
+  }
+  .font-dyslexia .bio h2 {
+    font-size: min(3.25rem, 13vw);
+    margin-bottom: 9.5rem;
+  }
+  .header-in[data-tower="true"] {
+    padding-left: 6.25rem;
+  }
+  .post-land,
+  .bio ~ .post-land:nth-of-type(n + 4),
+  .title-land ~ .post-land {
+    min-height: 11.5rem;
+  }
+  .title-land {
+    padding: 6.5rem 0 4.75rem;
+  }
+  .floor {
+    padding: 1.75rem 1.25rem 2rem;
+  }
+  .reading {
+    padding: 0 1.25rem;
+  }
+  .reading > .post {
+    margin-right: 0;
+  }
+  .newel-side {
+    display: none;
+  }
+  .reading > .next {
+    position: relative;
+    margin: 4rem 0 0;
+    padding: 3rem 0 5rem 5rem;
+  }
+  .next .newel-next {
+    display: block;
+    left: calc(5rem - var(--stair));
+  }
+  .section-land {
+    margin-top: 3.5rem;
+  }
+  .fig {
+    padding: 1.25rem 1rem;
+    margin-inline: -0.25rem;
+  }
+  .scores th {
+    white-space: normal;
+    width: 45%;
+  }
+  .bughunt-foot {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 360px) {
+  .bio h2 {
+    margin-bottom: 9.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .owl-speck,
+  .scores-bar {
+    animation-timing-function: linear;
+    transition: none;
+  }
+}

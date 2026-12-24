@@ -8,7 +8,7 @@ const nextConfig = {
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
   // The share images read their art from disk
   outputFileTracingIncludes: {
-    "/blog/[slug]/opengraph-image": ["./public/pixel/og-*.png", "./app/fonts/*.ttf"],
+    "/blog/[slug]/opengraph-image": ["./public/og-tower.png", "./app/fonts/*.ttf"],
   },
   images: {
     remotePatterns: [

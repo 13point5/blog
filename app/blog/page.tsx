@@ -1,4 +1,5 @@
-import { BlogPosts } from "@/app/components/posts";
+import { getBlogPosts } from "@/app/blog/utils";
+import { Landing } from "@/app/tower/landing";
 
 export const metadata = {
   title: "Blog",
@@ -7,13 +8,14 @@ export const metadata = {
 
 export default function BlogPage() {
   return (
-    <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-20 pb-24">
-      <section className="animate-fade-blur">
-        <h1 className="text-4xl mb-6 text-foreground">
-          blog
-        </h1>
-        <BlogPosts />
-      </section>
-    </main>
+    <div className="tower-page">
+      <span className="newel" data-newel aria-hidden="true" />
+      <header className="land title-land" data-land data-perch>
+        <h1 data-letters>blog</h1>
+      </header>
+      {getBlogPosts().map((post) => (
+        <Landing key={post.slug} {...post} />
+      ))}
+    </div>
   );
 }

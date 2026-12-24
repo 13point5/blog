@@ -3,9 +3,6 @@ title: "Hogwarts is a non-stationary environment"
 publishedAt: "2026-12-24"
 summary: "What the moving staircases can teach you about learning in a world that won't hold still. There's a simulation to play with."
 author: "Sriraam Raja"
-image: "/pixel/stairs-a.webp"
-image2: "/pixel/stairs-b.webp"
-imageAlt: "A tall castle stairwell full of paintings, where the staircase swings between doors"
 draft: "true"
 ---
 
@@ -29,20 +26,14 @@ Let it run for a hundred trips or so, then press **Move the stairs** and watch t
 
 Both students start the same way. The difference is one number.
 
-<CodeTabs names={["Averages everything", "Trusts recent trips"]}>
-
 ```python title="student.py"
+# the first student averages every trip
 visits[door] += 1
-step = 1 / visits[door]          # shrinks with every visit
-value[door] += step * (reward - value[door])
-```
+value[door] += (reward - value[door]) / visits[door]
 
-```python title="student.py"
-step = 0.15                      # never shrinks
-value[door] += step * (reward - value[door])
+# the second student trusts recent trips more
+value[door] += 0.15 * (reward - value[door])
 ```
-
-</CodeTabs>
 
 The first student's step size keeps shrinking. After 200 trips to the left door, one bad trip barely moves the average. It has so much evidence that it can't believe the stairs moved.
 
@@ -50,9 +41,7 @@ The second student never gets that sure. A trip from 30 visits ago counts for le
 
 You pay for this. While the stairs hold still, the second student is jumpier, and one unlucky trip can send it to the wrong door. You're choosing between being steady and being quick to change your mind.
 
-<Callout type="note" title="Where to read more">
-This is chapter 2 of Sutton and Barto's [Reinforcement Learning](http://incompleteideas.net/book/the-book-2nd.html), which is free online. Look for "Tracking a Nonstationary Problem".
-</Callout>
+> This is chapter 2 of Sutton and Barto's [Reinforcement Learning](http://incompleteideas.net/book/the-book-2nd.html), which is free online. Look for "Tracking a Nonstationary Problem".
 
 ## You have to keep checking the other doors
 
@@ -81,4 +70,4 @@ Real work moves like this. Prices change, websites get redesigned, someone repli
 
 When we test agents in worlds that never change, we don't find out which kind of student we've got.
 
-The stairs at the end of this post move too, by the way.
+The stairs on this page move too, by the way.
