@@ -1,0 +1,63 @@
+---
+title: "The cruellest reward function fits in your hand"
+publishedAt: "2026-12-24"
+summary: "A Rubik's Cube says nothing for 43 quintillion positions, and then it says yes. Turn one yourself and see how that feels to an RL agent."
+author: "Sriraam Raja"
+image: "/pixel/cover-cube.webp"
+image2: "/pixel/cover-cube2.webp"
+imageAlt: "A giant puzzle cube floats over the mountains while a tiny wizard raises a staff at it"
+draft: "true"
+---
+
+Here's a Rubik's Cube. It works. Scramble it, then try to get the reward.
+
+<Cube reward />
+
+Every turn scores 0. You get 1 when it's solved, and the cube never tells you if you're close.
+
+In RL this is called a *sparse reward*, and the cube might be the purest one there is.
+
+## You can't get there by luck
+
+An agent that starts out knowing nothing makes random moves until something good happens. Then it does more of whatever that was.
+
+On a cube, nothing good happens. There are 43,252,003,274,489,856,000 positions and one of them pays. If you could check a billion positions every second, seeing them all would take about 1,370 years.
+
+And the solution is always close! From any position, 20 moves are enough. That was [proved in 2010](https://www.cube20.org/). The agent is never more than 20 moves from the prize, and it has no way to know it.
+
+## So give it some hints?
+
+The obvious fix is partial credit. Say, a point for every sticker that's on the right face.
+
+<Quiz
+  question="You reward the agent for every sticker on the right face. What will it do?"
+  options={[
+    { text: "Solve the cube, a bit faster.", because: "I'd hope so too. But look at what it has to do to finish." },
+    { text: "Get most of the stickers right, then refuse to move.", right: true, because: "To finish a cube you have to break the parts you've already solved. Every way forward costs points, so it stays where it is." },
+    { text: "Learn nothing.", because: "It'll learn plenty! It will get quite good at making cubes that are almost solved." },
+  ]}
+/>
+
+If you've ever solved one face and then been afraid to touch it, you've felt this. That's a local optimum, and you were guarding it.
+
+<Callout type="trap" title="Hints can lie">
+A reward for progress is only as good as your idea of progress. On a cube, looking closer to solved and being closer to solved are different things.
+</Callout>
+
+I hit a version of this in [my first Vibe RL run](/blog/vibe-rl). I rewarded neat boxes, and the model stacked every box in one straight column. Very neat. Useless.
+
+## Start at the end
+
+There's a nicer way, and it needs no hints at all. Start from the solved cube and work backwards.
+
+Make one turn. Now the agent is one move from the reward, and even random moves will find it soon. Once it can do that, make two turns. Then three. Each new position is one step away from something it already understands.
+
+[DeepCube](https://arxiv.org/abs/1805.07470) learned this way in 2018, from positions made by scrambling a solved cube, with no human solutions to copy. A year later the same group's DeepCubeA could solve any scramble they gave it.
+
+You can try it on the cube above. Press **Rewind to solved**, turn one face, and solve it. Then turn two.
+
+## What I like about it
+
+The reward never changed. It's still 0, 0, 0, 1. What changed is where the agent gets to start.
+
+When a model can't learn a task, my first instinct is to fiddle with the reward. The cube is a good reminder to look at the starting line too.

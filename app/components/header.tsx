@@ -10,6 +10,7 @@ export function Header() {
   const [isVisible, setIsVisible] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
   const pathname = usePathname();
+  const isHome = pathname === "/";
   const isOnBlogPage = pathname.startsWith("/blog");
 
   useEffect(() => {
@@ -34,7 +35,8 @@ export function Header() {
   return (
     <header
       className={cn(
-        "fixed top-0 left-0 right-0 z-50 h-12 sm:h-14 bg-background/80 backdrop-blur-xs transition-transform duration-300",
+        "fixed top-0 left-0 right-0 z-50 h-12 sm:h-14 transition-transform duration-300",
+        !(isHome && lastScrollY < 60) && "bg-background/90 backdrop-blur-xs",
         isVisible ? "translate-y-0" : "-translate-y-full"
       )}
     >
@@ -43,7 +45,7 @@ export function Header() {
           <Link
             href="/"
             className={cn(
-              "font-bold hover:text-foreground-muted transition-colors shrink-0",
+              "font-heading hover:text-foreground-muted transition-colors shrink-0",
               isOnBlogPage && "text-foreground-muted"
             )}
           >

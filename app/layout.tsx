@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { Geist, Young_Serif } from "next/font/google";
 // OpenDyslexic font for dyslexia-friendly reading - all weights and styles
 import "@fontsource/opendyslexic/400.css"; // Regular
 import "@fontsource/opendyslexic/400-italic.css"; // Regular Italic
@@ -9,10 +9,18 @@ import "./globals.css";
 import { ThemeProvider } from "./providers/theme-provider";
 import { Header } from "./components/header";
 import { Footer } from "./components/footer";
+import { Spells } from "./pixel/spells";
+import { getPostCards } from "./blog/utils";
 
 const geist = Geist({
   subsets: ["latin"],
   variable: "--font-geist",
+});
+
+const heading = Young_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-heading",
 });
 
 export const metadata: Metadata = {
@@ -57,7 +65,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geist.variable} font-sans`}
+      className={`${geist.variable} ${heading.variable} font-sans`}
       suppressHydrationWarning
     >
       <head>
@@ -106,6 +114,7 @@ export default function RootLayout({
             <Header />
             <main className="flex-1">{children}</main>
             <Footer />
+            <Spells posts={getPostCards()} />
           </div>
         </ThemeProvider>
       </body>

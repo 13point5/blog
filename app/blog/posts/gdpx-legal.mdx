@@ -1,0 +1,99 @@
+---
+title: "The legal tasks where every model scores zero"
+publishedAt: "2026-12-24"
+summary: "Notes on GDPx, its public legal task, and why you need two scores to learn anything from a zero."
+author: "Sriraam Raja"
+image: "/pixel/cover-gdpx.webp"
+image2: "/pixel/cover-gdpx2.webp"
+imageAlt: "An owl judge at a high bench looks down at four small robots holding up marked-up scrolls"
+draft: "true"
+---
+
+In November, SemiAnalysis launched [GDPx](https://newsletter.semianalysis.com/p/gdpx-measuring-frontier-model-capabilities), a benchmark of 206 tasks across 11 domains, from chip design to quant trading. [Chakra](https://www.chakra.dev/journal/semianalysis-gdpx-legal) made the 20 legal tasks, and I worked on them.
+
+At launch, the best model scored 12% overall. The legal tasks were harsher. SemiAnalysis wrote that on finance and legal, "basically every model scores exactly 0."
+
+<Dialogue
+  lines={[
+    { who: "robot", text: "I redlined the whole certificate. Forty pages! What did I get?" },
+    { who: "owl", text: "Zero." },
+    { who: "robot", text: "But most of my edits were good." },
+    { who: "owl", text: "Some were. Would you send it to the other side's lawyers as it is?" },
+    { who: "robot", text: "...no." },
+    { who: "owl", text: "Then zero. Now sit down, and let's look at which edits were good." },
+  ]}
+/>
+
+That little argument is most of this post. Everything with a number in it comes from the two public write-ups linked above.
+
+## The task you can look at
+
+One legal task is public. It's called `quillon-series-b-redline`.
+
+You act for the lead investor in a Series B round. A partner asks you to redline the company's draft certificate of incorporation. You get the draft, the signed term sheet, the cap table, and an email from the client. You hand back a marked-up document.
+
+Four models tried it five times each. That's 20 redlines, and none of them was usable.
+
+<PartialScores />
+
+The best single run reached 57%, from Opus 5.5.
+
+## Why keep both scores
+
+The strict score answers the question a client would ask: can I use this? For all 20 redlines the answer was no, and I don't think a benchmark should soften that.
+
+But if zero is all you have, you can't tell a model that nearly got there from one that never opened the cap table. You need partial credit to see that, and to see what to fix.
+
+Partial credit needs penalties too. Two of the four models scored close to zero because they reopened terms both sides had already agreed on, and that wiped out the credit they'd earned elsewhere. Without the penalty, those runs would look better than they were.
+
+## What went wrong
+
+| What the model missed | Runs |
+| --- | --- |
+| The company could use a subsidiary to get around the investor's protections | 20 of 20 |
+| The client's emailed requests reopen terms that were already agreed | 14 of 20 |
+| The other shareholders have enough votes to strip the protections away | 13 of 20 |
+
+None of these is a legal fact you could look up. For each one, you have to hold two documents in your head and ask what the other side will do next.
+
+Try the second one yourself:
+
+<Quiz
+  question="Your client emails asking for a term that goes against the term sheet everyone signed. You're drafting. What do you do?"
+  options={[
+    { text: "Put it in. The client is the client.", because: "This is what most of the runs did. The other side will notice, and now your client looks like they're going back on a deal." },
+    { text: "Leave it out and say nothing.", because: "The draft is safe, but your client asked for something and has no idea it didn't happen." },
+    { text: "Flag that it reopens an agreed term, and let the client decide.", right: true, because: "The email doesn't quietly override what was signed. Somebody has to say so out loud." },
+  ]}
+/>
+
+## Grading the grader
+
+A model reads each redline against a rubric that a lawyer wrote. So before trusting a score, you have to check the judge.
+
+Chakra's write-up describes how:
+
+1. Give the judge documents where experts already know the answer: good ones, deliberately broken ones, and half-right ones. Count how often it's wrong in each direction.
+1. Grade every output five times and compare the verdicts criterion by criterion.
+1. Swap in a different judge model while the rubric and the outputs stay the same, and see what changes.
+
+The second step is my favourite, because the total can lie to you. Here's a made-up example:
+
+| Criterion | First grading | Second grading |
+| --- | --- | --- |
+| Blocks the subsidiary route | pass | fail |
+| Flags the reopened term | fail | pass |
+| Keeps the agreed price | pass | pass |
+| **Total** | **2 of 3** | **2 of 3** |
+
+Same document, same score, and the judge changed its mind about two thirds of it.
+
+<Callout type="key">
+A steady total doesn't mean a steady grader. Look at each criterion.
+</Callout>
+
+## What I take from it
+
+Zero is a hard number to like. But I'd rather work on a task where every model fails for reasons I can name than one where they all pass and I can't say why.
+
+If you're a lawyer or you build tasks, and you think something here was graded wrong, [please tell me](https://x.com/27upon2).

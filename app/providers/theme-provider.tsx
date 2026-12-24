@@ -7,13 +7,15 @@ import React, {
   useState,
   useSyncExternalStore,
 } from "react";
+import { flushSync } from "react-dom";
 
 type Theme = "light" | "dark";
 type FontFamily = "sans" | "dyslexia";
 
 interface ThemeContextType {
   theme: Theme;
-  setTheme: (theme: Theme) => void;
+  /** Pass where the spell was cast from and the change spreads out from there. */
+  setTheme: (theme: Theme, origin?: { x: number; y: number }) => void;
   fontFamily: FontFamily;
   setFontFamily: (font: FontFamily) => void;
 }
@@ -72,8 +74,19 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem("fontFamily", fontFamily);
   }, [fontFamily, hasMounted]);
 
-  const setTheme = (newTheme: Theme) => {
-    setThemeState(newTheme);
+  const setTheme = (newTheme: Theme, origin?: { x: number; y: number }) => {
+    const root = document.documentElement;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (newTheme === theme || calm || !document.startViewTransition) {
+      setThemeState(newTheme);
+      return;
+    }
+    root.style.setProperty("--cast-x", `${origin?.x ?? window.innerWidth / 2}px`);
+    root.style.setProperty("--cast-y", `${origin?.y ?? 0}px`);
+    document.startViewTransition(() => {
+      flushSync(() => setThemeState(newTheme));
+      root.classList.toggle("dark", newTheme === "dark");
+    });
   };
 
   const setFontFamily = (newFont: FontFamily) => {

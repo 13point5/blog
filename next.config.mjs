@@ -6,6 +6,10 @@ import { transformers } from "./lib/highlight-code.mjs";
 const nextConfig = {
   // Configure `pageExtensions` to include markdown and MDX files
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
+  // The share images read their art from disk
+  outputFileTracingIncludes: {
+    "/blog/[slug]/opengraph-image": ["./public/pixel/og-*.png", "./app/fonts/*.ttf"],
+  },
   images: {
     remotePatterns: [
       {

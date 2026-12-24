@@ -13,6 +13,7 @@ import { rehypeCodeMaxHeight } from "@/lib/rehype-code-max-height";
 import { CopyButton } from "@/components/ui/copy-button";
 import { ImageGallery } from "@/components/ui/image-gallery";
 import { ImageWithFullscreen } from "@/components/ui/image-with-fullscreen";
+import * as Pixel from "@/app/pixel/content";
 import { getIconForLanguageExtension } from "@/components/language-icons";
 
 function CustomLink({
@@ -128,12 +129,12 @@ function slugify(str: string) {
 }
 
 const headingStyles: Record<number, string> = {
-  1: "text-3xl font-semibold mb-6 mt-8 text-foreground",
-  2: "text-2xl font-semibold mb-4 mt-6 text-foreground",
-  3: "text-xl font-semibold mb-3 mt-5 text-foreground",
-  4: "text-lg font-semibold mb-2 mt-4 text-foreground",
-  5: "text-base font-semibold mb-2 mt-3 text-foreground",
-  6: "text-sm font-semibold mb-2 mt-3 text-foreground",
+  1: "text-[1.75rem] sm:text-3xl leading-tight mb-4 mt-12 text-foreground",
+  2: "text-2xl leading-tight mb-3 mt-10 text-foreground",
+  3: "text-xl leading-snug mb-2 mt-8 text-foreground",
+  4: "text-lg mb-2 mt-6 text-foreground",
+  5: "text-base mb-2 mt-5 text-foreground",
+  6: "text-sm mb-2 mt-5 text-foreground",
 };
 
 function createHeading(level: number) {
@@ -183,7 +184,7 @@ function Code({
   // Inline code - no rehype-pretty-code attributes
   if (!isCodeBlock) {
     return (
-      <code className="bg-accent px-1.5 py-0.5 rounded text-sm font-mono text-foreground border border-border">
+      <code className="bg-accent px-1.5 py-0.5 text-[0.9em] font-mono text-foreground">
         {children}
       </code>
     );
@@ -275,6 +276,23 @@ const components = {
     height?: string;
   }) => <TweetGallery ids={ids} width={width} height={height} />,
   ImageGallery,
+  BugHunt: Pixel.BugHunt,
+  Callout: Pixel.Callout,
+  CodeSteps: Pixel.CodeSteps,
+  CodeTabs: Pixel.CodeTabs,
+  Cube: ({ reward }: { reward?: boolean }) => (
+    <div className="fig px-box p-4 sm:p-5">
+      <Pixel.Cube reward={reward} />
+    </div>
+  ),
+  Dialogue: Pixel.Dialogue,
+  LeanCalculator: Pixel.LeanCalculator,
+  PartialScores: Pixel.PartialScores,
+  QuestLog: Pixel.QuestLog,
+  Quiz: Pixel.Quiz,
+  Secret: Pixel.Secret,
+  StairLearner: Pixel.StairLearner,
+  Terminal: Pixel.Terminal,
   img: ({
     src,
     alt,
@@ -303,7 +321,7 @@ const components = {
   figure: Figure,
   figcaption: Figcaption,
   blockquote: ({ children }: { children: React.ReactNode }) => (
-    <blockquote className="border-l-4 border-accent-light bg-accent/50 pl-4 py-0.5 text-foreground mb-4 rounded-r [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+    <blockquote className="border-l-[6px] border-[var(--lantern)] bg-accent/60 pl-4 pr-3 py-2 text-foreground my-6 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
       {children}
     </blockquote>
   ),
@@ -326,9 +344,9 @@ const components = {
   strong: ({ children }: { children: React.ReactNode }) => (
     <strong className="text-foreground font-semibold">{children}</strong>
   ),
-  hr: () => <hr className="section-divider my-8" />,
+  hr: Pixel.Rule,
   table: ({ children }: { children: React.ReactNode }) => (
-    <div className="overflow-x-auto mb-6 rounded-lg border border-border overflow-hidden">
+    <div className="px-box overflow-x-auto !my-7">
       <table className="min-w-full">{children}</table>
     </div>
   ),

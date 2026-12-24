@@ -1,6 +1,6 @@
 import Link from "next/link";
-import Image from "next/image";
 import { formatDate, Metadata } from "@/app/blog/utils";
+import { Cover } from "@/app/pixel/cover";
 
 type BlogPostItemProps = {
   slug: string;
@@ -9,30 +9,28 @@ type BlogPostItemProps = {
 
 export function BlogPostItem({ slug, metadata }: BlogPostItemProps) {
   return (
-    <Link href={`/blog/${slug}`} className="block group">
-      <article className="flex items-start justify-between gap-4 py-2">
-        <div className="flex items-start gap-3 min-w-0">
-          {metadata.image && (
-            <Image
-              src={metadata.image}
-              alt=""
-              width={32}
-              height={32}
-              className="w-8 h-8 rounded object-cover flex-shrink-0"
-            />
-          )}
-          <h3 className="font-medium group-hover:text-foreground-muted transition-colors">
-            {metadata.title}
-          </h3>
+    <Link href={`/blog/${slug}`} className="px-card h-full">
+      <article className="px-box flex flex-col h-[calc(100%-6px)]">
+        {metadata.image && (
+          <Cover src={metadata.image} src2={metadata.image2} />
+        )}
+        <div className="p-4 flex flex-col gap-1.5 grow">
+          <h3 className="text-xl leading-snug">{metadata.title}</h3>
+          <p className="text-[0.9375rem] leading-relaxed text-foreground-muted">
+            {metadata.summary}
+          </p>
+          <p className="text-sm text-foreground-muted mt-auto pt-1.5">
+            <time dateTime={metadata.publishedAt}>
+              {formatDate(metadata.publishedAt, false, true)}
+            </time>
+            {metadata.draft === "true" && (
+              <span className="ml-3 px-1.5 py-0.5 bg-[var(--cloak-soft)] text-foreground">
+                draft
+              </span>
+            )}
+          </p>
         </div>
-        <time
-          dateTime={metadata.publishedAt}
-          className="hidden sm:block text-sm text-foreground-muted whitespace-nowrap"
-        >
-          {formatDate(metadata.publishedAt, false, true)}
-        </time>
       </article>
     </Link>
   );
 }
-

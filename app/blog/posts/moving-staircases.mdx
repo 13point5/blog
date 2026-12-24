@@ -1,0 +1,84 @@
+---
+title: "Hogwarts is a non-stationary environment"
+publishedAt: "2026-12-24"
+summary: "What the moving staircases can teach you about learning in a world that won't hold still. There's a simulation to play with."
+author: "Sriraam Raja"
+image: "/pixel/stairs-a.webp"
+image2: "/pixel/stairs-b.webp"
+imageAlt: "A tall castle stairwell full of paintings, where the staircase swings between doors"
+draft: "true"
+---
+
+Hogwarts has 142 staircases. Some lead somewhere different on a Friday. Some have a step halfway up that vanishes, and you have to remember to jump.
+
+I love those staircases. They're also a lovely example of something that makes reinforcement learning hard.
+
+## A world that holds still
+
+Most of the time, when we train an agent, we assume the rules don't change. If the left door led to class yesterday, it leads there today. The word for this is *stationary*.
+
+In a stationary world, learning is mostly counting. Try each door a few times, keep an average for each one, and go with the best. Every trip makes the average a bit more accurate.
+
+Now let the staircase move.
+
+<StairLearner />
+
+Let it run for a hundred trips or so, then press **Move the stairs** and watch the two lines. The longer you wait before moving them, the worse it gets for the first student.
+
+## Too much experience
+
+Both students start the same way. The difference is one number.
+
+<CodeTabs names={["Averages everything", "Trusts recent trips"]}>
+
+```python title="student.py"
+visits[door] += 1
+step = 1 / visits[door]          # shrinks with every visit
+value[door] += step * (reward - value[door])
+```
+
+```python title="student.py"
+step = 0.15                      # never shrinks
+value[door] += step * (reward - value[door])
+```
+
+</CodeTabs>
+
+The first student's step size keeps shrinking. After 200 trips to the left door, one bad trip barely moves the average. It has so much evidence that it can't believe the stairs moved.
+
+The second student never gets that sure. A trip from 30 visits ago counts for less than 1% as much as the latest one. So when the stairs move, it notices within a few trips.
+
+You pay for this. While the stairs hold still, the second student is jumpier, and one unlucky trip can send it to the wrong door. You're choosing between being steady and being quick to change your mind.
+
+<Callout type="note" title="Where to read more">
+This is chapter 2 of Sutton and Barto's [Reinforcement Learning](http://incompleteideas.net/book/the-book-2nd.html), which is free online. Look for "Tracking a Nonstationary Problem".
+</Callout>
+
+## You have to keep checking the other doors
+
+There's a second trick in the simulation. One trip in ten, both students pick a door at random.
+
+In a still world that starts to feel like a waste. In a moving one it's how you find out that anything changed. If you only ever take the left stairs, you'll never see that the right ones now lead somewhere better.
+
+## The Friday staircase
+
+Some staircases only *look* random. The one that leads somewhere else on Fridays follows a rule. You just have to know what day it is.
+
+<Quiz
+  question="A student keeps getting lost on the Friday staircase. What would help most?"
+  options={[
+    { text: "Forget old trips faster.", because: "They'd relearn it every Friday, then again every Monday, and be late both times." },
+    { text: "Explore more.", because: "They'd find the right door more often, but they still wouldn't know when to use it." },
+    { text: "Look at a calendar.", right: true, because: "The world has a pattern, and the student couldn't see the part that explains it." },
+  ]}
+/>
+
+So when an agent struggles with a changing world, there are two different questions to ask. Did the rules really change? Or is there something it can't see?
+
+## Why it matters outside the castle
+
+Real work moves like this. Prices change, websites get redesigned, someone replies to an email halfway through your task. An agent that learned in a frozen world will keep walking to the old door.
+
+When we test agents in worlds that never change, we don't find out which kind of student we've got.
+
+The stairs at the end of this post move too, by the way.

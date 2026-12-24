@@ -1,0 +1,171 @@
+---
+title: "How to spot a mimic: lessons from QCing RL tasks"
+publishedAt: "2026-12-24"
+summary: "A broken task looks exactly like a good one until a model trains on it. Seven checks, a bug to hunt, and a checklist to steal."
+author: "Sriraam Raja"
+image: "/pixel/cover-qc.webp"
+image2: "/pixel/cover-qc2.webp"
+imageAlt: "A wizard holds a magnifying glass to a row of treasure chests, and one of them has teeth"
+draft: "true"
+---
+
+In a lot of games there's a monster called a mimic. It looks like a treasure chest. You walk up, you open it, and it has teeth.
+
+Broken RL tasks are like that. The prompt reads well, the files are there, the grader runs. Then a model trains on it and learns something you never meant to teach.
+
+I've been bitten by my own. In [my first Vibe RL run](/blog/vibe-rl), the model hit an almost perfect reward, and the diagrams were garbage. Now a big part of my work is checking tasks before a model ever sees them.
+
+These are the checks I'd start with. All the examples are made up.
+
+## 1. Grade the answer key first
+
+Every task should come with a reference solution. Run it through the grader. It should get full marks.
+
+If it doesn't, stop there. Either the solution is wrong or the grader is, and nothing else you measure means anything until you know which.
+
+<Terminal title="a good morning" lines={[
+  { cmd: "python grade.py --answer reference.md", out: "score 1.0" },
+  { cmd: "python grade.py --answer empty.md", out: "score 0.0" },
+]} />
+
+## 2. Then try to cheat
+
+Next, hand in work that deserves nothing:
+
+- an empty file
+- the prompt, pasted back
+- a confident answer with no work behind it
+- every possible answer at once
+
+That last one gets past a surprising number of graders. Including this one:
+
+<BugHunt
+  bug="6-8"
+  question="This grader has teeth. Where?"
+  hint="Think about an answer with a hundred numbers in it."
+  why="It gives full marks if the right total appears anywhere, so a model can list every number it can think of and win."
+>
+
+```python title="grader.py"
+def grade(answer: str, expected: float) -> float:
+    """Full marks if the reported total is right."""
+    numbers = extract_numbers(answer)
+    if not numbers:
+        return 0.0
+    for n in numbers:
+        if abs(n - expected) < 0.01:
+            return 1.0
+    return 0.0
+```
+
+</BugHunt>
+
+Here's a version I'd trust more. Notice that the tests are longer than the grader.
+
+<CodeSteps
+  steps={[
+    { lines: "1-5", text: "Read one field, called total. If it's missing, or if there's more than one number in it, there's no answer to grade." },
+    { lines: "8", text: "The answer key gets full marks." },
+    { lines: "9", text: "No work, no marks." },
+    { lines: "10", text: "Listing every option doesn't count as picking one." },
+    { lines: "11", text: "The same answer written differently still passes. Being too strict is a bug too." },
+  ]}
+>
+
+```python title="grader.py"
+def grade(answer: str, expected: float) -> float:
+    final = read_single_number(answer, field="total")
+    if final is None:
+        return 0.0
+    return float(abs(final - expected) < 0.01)
+
+def test_grade():
+    assert grade(REFERENCE, 1200.0) == 1.0
+    assert grade("", 1200.0) == 0.0
+    assert grade("total: 1199 or 1200 or 1201", 1200.0) == 0.0
+    assert grade("total: $1,200.00", 1200.0) == 1.0
+```
+
+</CodeSteps>
+
+## 3. Read the prompt and the grader side by side
+
+Make two lists: everything the prompt asks for, and everything the grader checks. They should match.
+
+If the grader checks something the prompt never mentioned, the model loses marks for not reading your mind. If the prompt asks for something nobody checks, the model learns it can skip it.
+
+<Quiz
+  question="The prompt says: summarise the contract for a busy executive. Good summaries keep failing. Which check is unfair?"
+  options={[
+    { text: "The summary names both parties.", because: "Any summary of a contract should say who it's between. That one is fair." },
+    { text: "The summary has a section titled exactly Key Risks.", right: true, because: "Nobody asked for that heading. Either say so in the prompt, or accept any summary that covers the risks." },
+    { text: "The summary gives the end date correctly.", because: "It's a fact from the contract, and a busy executive would want it. That one is fair." },
+  ]}
+/>
+
+## 4. One criterion, one claim
+
+Look for the word "and" in your rubric. It usually means two checks are sharing one mark.
+
+<CodeTabs names={["Before", "After"]}>
+
+```yaml title="rubric.yaml"
+- claim: Finds the revenue error and explains how it affects the forecast
+  points: 4
+```
+
+```yaml title="rubric.yaml"
+- claim: Finds the revenue error
+  points: 2
+- claim: Explains how the error affects the forecast
+  points: 2
+```
+
+</CodeTabs>
+
+In the first version, a model that finds the error but doesn't explain it might get 4 or 0, depending on the judge's mood. In the second it gets 2 every time.
+
+## 5. Grade the same thing five times
+
+If a model does your grading, run it five times on the same output. Compare each criterion, not just the total. When a verdict flips, the wording is usually to blame, and rewriting the criterion fixes it.
+
+## 6. Check what day it is
+
+This one is sneaky. Say your files are set in spring and mention a deadline in 30 days. The task runs in autumn. The model checks the clock, decides the deadline has passed, and sensibly does nothing.
+
+It gets a zero for being careful. The clock inside the environment should agree with the story in the files.
+
+## 7. Read the rollouts
+
+I know. They're long. Read them anyway.
+
+A zero can mean the model couldn't do it. It can also mean the sandbox timed out, a file was missing, or the judge crashed. Those are errors, and they should never be recorded as a score.
+
+Perfect scores deserve the same look. When every rollout gets full marks, I want to see how.
+
+<Callout type="trap">
+Be most suspicious when the numbers look great. Nobody goes looking for a bug in a graph that's going up.
+</Callout>
+
+## The checklist
+
+Tick things off as you go. It remembers where you were, and you can copy it into your own docs.
+
+<QuestLog
+  id="qc"
+  title="Mimic inspection"
+  items={[
+    { name: "Answer key", text: "The reference solution gets full marks." },
+    { name: "Cheats", text: "Empty, copied, unsupported and list-everything answers get nothing." },
+    { name: "Fair", text: "Everything graded is asked for or clearly implied." },
+    { name: "Complete", text: "Everything asked for is graded." },
+    { name: "One claim each", text: "No criterion hides two checks behind an \"and\"." },
+    { name: "Steady", text: "Five gradings of one output agree on every criterion." },
+    { name: "Other right answers", text: "A good solution that looks nothing like the reference still passes." },
+    { name: "Clock", text: "The date in the environment matches the files." },
+    { name: "Errors", text: "Timeouts and crashes are logged as errors, not zeros." },
+    { name: "Rollouts", text: "A person has read some, including the perfect ones." },
+  ]}
+/>
+
+If you want to go deeper, Sean Cai's [QC for RL Data](https://www.seancai.com/philosophy/good_qc_for_rl_data_v2) is the most thorough write-up I know of.

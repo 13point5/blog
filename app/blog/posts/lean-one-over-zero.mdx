@@ -1,0 +1,114 @@
+---
+title: "Please be careful when you use Lean"
+publishedAt: "2026-12-24"
+summary: "In Lean, one divided by zero is zero. That's fine, it's on purpose, and it can still let you prove something silly."
+author: "Sriraam Raja"
+image: "/pixel/cover-lean.webp"
+image2: "/pixel/cover-lean2.webp"
+imageAlt: "A wizard sets the last glowing block on an arch, with a dark portal swirling underneath it"
+draft: "true"
+---
+
+I've been learning [Lean](https://lean-lang.org/), a language where you write a proof and the computer checks every step. If it compiles, the proof is right.
+
+Then I found out that this compiles:
+
+```lean
+example : (1 : ℝ) / 0 = 0 := div_zero 1
+```
+
+One divided by zero is zero. And Lean is fine with it!
+
+## Every input gets an answer
+
+In school, division has a rule attached: you may not divide by zero. The function has a hole in it, and we all agree not to step there.
+
+Functions in Lean can't have holes. They're *total*, which means that every input of the right type gets an output. You can't turn an input away at the door.
+
+It's like Gojo's domain expansion. Once you're inside, everything hits.
+
+So the people who built Lean's maths library had to pick some value for `1 / 0`, and they picked zero. The same goes for a few other holes:
+
+<LeanCalculator />
+
+Subtracting past zero in the natural numbers gives you zero. So does the square root of a negative number.
+
+## Why this doesn't break maths
+
+My first thought was that you could now prove anything. You can't.
+
+The usual proof that 1 = 2 has a step where you cancel a zero. In Lean, the rule for cancelling asks you to show that the number isn't zero first:
+
+```lean
+#check @div_mul_cancel₀
+-- needs a proof that b ≠ 0 before it says a / b * b = a
+```
+
+So the hole is still guarded. The guard moved from the function to the theorems about it. Zero is a filler value, and every useful fact about division reminds you to check.
+
+## Where it bites
+
+The trouble starts when you write your own statement and forget the check.
+
+<CodeSteps
+  steps={[
+    { lines: "1", text: "Cost per task. Looks innocent." },
+    { lines: "3", text: "We spent 1000 and finished zero tasks. This claims each task cost at most 1." },
+    { lines: "4", text: "Lean agrees. 1000 / 0 is 0, and 0 is at most 1. The proof is perfect, and the claim is nonsense." },
+    { lines: "6-7", text: "The fix is to ask for a proof that there was at least one task. Now you can't even write down the silly version." },
+  ]}
+>
+
+```lean title="Cost.lean"
+def perTask (cost tasks : ℝ) : ℝ := cost / tasks
+
+theorem cheap : perTask 1000 0 ≤ 1 := by
+  simp [perTask]
+
+def perTask' (cost tasks : ℝ) (_ : tasks ≠ 0) : ℝ :=
+  cost / tasks
+```
+
+</CodeSteps>
+
+Here's another. Both numbers are natural numbers:
+
+```lean
+theorem within_budget (budget spent : ℕ) : budget - spent ≥ 0 :=
+  Nat.zero_le _
+```
+
+<Quiz
+  question="Lean accepts within_budget. What does it tell you about the spending?"
+  options={[
+    { text: "We never went over budget.", because: "It reads that way! But try a budget of 3 and a spend of 5. In Lean, 3 - 5 is 0, and 0 is at least 0." },
+    { text: "Nothing at all.", right: true, because: "Every natural number is at least zero, whatever you spent. The statement you wanted is spent ≤ budget." },
+    { text: "Lean has a bug.", because: "Lean checked exactly what was written. It just wasn't what we meant." },
+  ]}
+/>
+
+## Why I care about this
+
+I spend my days on reward functions, where the big worry is a model that finds a way to score well without doing the work.
+
+A proof checker looks like the dream grader. You can't flatter it, and it doesn't get tired. But it only checks the proof. It has no opinion on whether you proved something worth proving.
+
+<Callout type="key">
+A proof tells you that the statement is true. You still have to read the statement.
+</Callout>
+
+So the weak spot moves. If a model writes the proof, that's great, let it. If it also writes the statement, somebody has to read that part slowly.
+
+## Things I'm still working through
+
+<Secret label="Why can't Type be its own type?">
+
+In Lean, `Type` has type `Type 1`, which has type `Type 2`, and so on forever. It looks fussy. Why not say `Type : Type` and be done?
+
+Because then you could prove `False`. It's a cousin of Russell's paradox, the one about the set of all sets that don't contain themselves. For types it's called Girard's paradox. And once you can prove `False`, you can prove everything, so your proofs mean nothing.
+
+I can follow that story. I can't build the paradox myself yet. It's next on my list.
+
+</Secret>
+
+If you're learning Lean too, [come say hi](https://x.com/27upon2). And be careful out there.

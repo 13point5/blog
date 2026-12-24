@@ -1,31 +1,32 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./pixel/pixel.css";
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background-card: oklch(1 0 0);
-  --background-alt: oklch(0.92 0 0);
-  --foreground-muted: oklch(0.55 0 0);
-  --link: oklch(0.53 0.18 257);
-  --link-hover: oklch(0.48 0.2 257);
-  --accent: oklch(0.97 0 0);
-  --accent-light: oklch(0.9 0 0);
-  --border: oklch(0.82 0 0);
+  --background-card: #fafdfc;
+  --background-alt: #dce7e8;
+  --foreground-muted: #50646c;
+  --link: #0a6480;
+  --link-hover: #0a4d63;
+  --accent: #e0eaea;
+  --accent-light: #cfdede;
+  --border: #b3c5c9;
   --radius: 0.625rem;
 
   /* Code block colors - Light mode */
-  --code-bg: oklch(0.97 0 0);
-  --code-foreground: oklch(0.25 0 0);
-  --code-highlight: oklch(0.92 0 0);
-  --code-line-number: oklch(0.6 0 0);
-  --code-border: oklch(0.88 0 0);
-  --background: #f2f2f2;
-  --foreground: oklch(0.2 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
+  --code-bg: #fafdfc;
+  --code-foreground: #1d2f38;
+  --code-highlight: #fbe6bf;
+  --code-line-number: #7b8f96;
+  --code-border: #8fa8ae;
+  --background: #edf3f3;
+  --foreground: #15242c;
+  --card: #fafdfc;
+  --card-foreground: #15242c;
+  --popover: #fafdfc;
+  --popover-foreground: #15242c;
   --primary: oklch(0.205 0 0);
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
@@ -104,6 +105,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
   scrollbar-gutter: stable;
 }
 
@@ -115,9 +117,17 @@ body {
 
 /* Font family classes - applied to html element */
 html.font-sans,
-html.font-sans body,
-html.font-sans *:not(code):not(pre):not(pre *):not(.katex):not(.katex *) {
+html.font-sans body {
   font-family: var(--font-geist), system-ui, sans-serif;
+}
+
+/* Headings are serif. Young Serif has a single weight, so never fake a bold. */
+html.font-sans :is(h1, h2, h3, h4, h5, h6, .font-heading) {
+  font-family: var(--font-heading), Georgia, serif;
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
 html.font-dyslexia,
@@ -249,27 +259,27 @@ samp {
 }
 
 .dark {
-  --background: oklch(0.23 0 0);
-  --foreground: oklch(0.95 0 0);
-  --background-card: oklch(0.27 0 0);
-  --background-alt: oklch(0.3 0 0);
-  --foreground-muted: oklch(0.7 0 0);
-  --link: oklch(0.76 0.14 257);
-  --link-hover: oklch(0.82 0.13 257);
-  --accent: oklch(0.32 0 0);
-  --accent-light: oklch(0.3 0 0);
-  --border: oklch(1 0 0 / 15%);
+  --background: #0e1a24;
+  --foreground: #e4eef0;
+  --background-card: #152733;
+  --background-alt: #1c3341;
+  --foreground-muted: #97adb5;
+  --link: #f4b860;
+  --link-hover: #ffd08a;
+  --accent: #1c3341;
+  --accent-light: #25414f;
+  --border: #2c4656;
 
   /* Code block colors - Dark mode */
-  --code-bg: oklch(0.18 0 0);
-  --code-foreground: oklch(0.85 0 0);
-  --code-highlight: oklch(0.25 0 0);
-  --code-line-number: oklch(0.55 0 0);
-  --code-border: oklch(0.32 0 0);
-  --card: oklch(0.27 0 0);
-  --card-foreground: oklch(0.95 0 0);
-  --popover: oklch(0.27 0 0);
-  --popover-foreground: oklch(0.95 0 0);
+  --code-bg: #0a141c;
+  --code-foreground: #d9e6e8;
+  --code-highlight: #3a3020;
+  --code-line-number: #6f8790;
+  --code-border: #355366;
+  --card: #152733;
+  --card-foreground: #e4eef0;
+  --popover: #152733;
+  --popover-foreground: #e4eef0;
   --primary: oklch(0.95 0 0);
   --primary-foreground: oklch(0.2 0 0);
   --secondary: oklch(0.35 0 0);
@@ -421,12 +431,10 @@ summary::marker {
 [data-rehype-pretty-code-figure] {
   background-color: var(--color-code-bg);
   color: var(--color-code-foreground);
-  border-radius: 0.375rem;
-  border: 1px solid var(--color-code-border);
-  margin-top: 1.5rem;
-  margin-bottom: 1.5rem;
-  overflow: hidden;
-  font-size: 0.75rem;
+  box-shadow: 0 -3px 0 0 var(--code-border), 0 3px 0 0 var(--code-border),
+    -3px 0 0 0 var(--code-border), 3px 0 0 0 var(--code-border);
+  margin: 1.75rem 3px;
+  font-size: 0.8125rem;
   position: relative;
 }
 
@@ -439,7 +447,7 @@ summary::marker {
 
 /* Code block title/filename bar */
 [data-rehype-pretty-code-title] {
-  border-bottom: 1px solid var(--color-code-border);
+  border-bottom: 3px solid var(--color-code-border);
   padding-block: 0.625rem;
   padding-inline: 1rem;
   font-size: 0.8125rem;
@@ -524,8 +532,7 @@ summary::marker {
   width: 3px;
   height: 100%;
   content: "";
-  background-color: var(--color-foreground-muted);
-  border-radius: 0 2px 2px 0;
+  background-color: var(--lantern);
 }
 
 /* Highlighted inline chars */

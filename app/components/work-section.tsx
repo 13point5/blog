@@ -1,42 +1,24 @@
-import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { getBlogPosts } from "@/app/blog/utils";
 import { BlogPostItem } from "./blog-post-item";
 
 export default function WorkSection() {
-  const posts = getBlogPosts()
-    .sort((a, b) => {
-      if (new Date(a.metadata.publishedAt) > new Date(b.metadata.publishedAt)) {
-        return -1;
-      }
-      return 1;
-    })
-    .slice(0, 5);
+  const all = getBlogPosts();
+  const posts = all.slice(0, 6);
 
   return (
-    <section id="blog" className="animate-fade-blur animation-delay-100">
-      <div className="flex items-center justify-between mb-4 mt-6">
-        <h2 className="text-2xl font-semibold text-foreground">blog</h2>
-
-        <Link href="/blog">
-          <Button variant="ghost" className="gap-2 group">
-            view all
-            <ArrowRight
-              size={16}
-              className="transition-transform group-hover:translate-x-1"
-            />
-          </Button>
-        </Link>
+    <section id="blog">
+      <div className="flex items-end justify-between gap-4 mb-5">
+        <h2 className="text-3xl text-foreground">blog</h2>
+        {all.length > posts.length && (
+          <Link href="/blog" className="link-default py-2">
+            all {all.length} posts
+          </Link>
+        )}
       </div>
-
-      <div className="space-y-1">
+      <div className="grid sm:grid-cols-2 gap-x-6 gap-y-8">
         {posts.map((post) => (
-          <BlogPostItem
-            key={post.slug}
-            slug={post.slug}
-            metadata={post.metadata}
-          />
+          <BlogPostItem key={post.slug} slug={post.slug} metadata={post.metadata} />
         ))}
       </div>
     </section>

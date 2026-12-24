@@ -7,9 +7,9 @@ export const metadata = {
 
 export default function BlogPage() {
   return (
-    <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-14 pb-16">
+    <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-20 pb-24">
       <section className="animate-fade-blur">
-        <h1 className="text-2xl font-semibold mb-4 mt-6 text-foreground">
+        <h1 className="text-4xl mb-6 text-foreground">
           blog
         </h1>
         <BlogPosts />

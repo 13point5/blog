@@ -28,7 +28,7 @@ export function SettingsDropdown() {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="text-base sm:text-lg font-normal tracking-tight hover:text-foreground-muted transition-colors outline-none focus-visible:text-foreground-muted cursor-pointer"
+          className="text-base sm:text-lg font-normal tracking-tight hover:text-foreground-muted transition-colors focus-visible:underline underline-offset-4 decoration-2 cursor-pointer"
           aria-label="Menu"
         >
           menu
@@ -48,7 +48,9 @@ export function SettingsDropdown() {
                 size="icon-sm"
                 aria-label={label}
                 aria-pressed={theme === value}
-                onClick={() => setTheme(value)}
+                onClick={(e) =>
+                  setTheme(value, { x: e.clientX, y: e.clientY })
+                }
                 className={cn(
                   "rounded-md sm:size-9",
                   theme === value &&
