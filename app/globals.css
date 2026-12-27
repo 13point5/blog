@@ -7,11 +7,11 @@
 :root {
   --background-card: oklch(1 0 0);
   --background-alt: oklch(0.92 0 0);
-  --foreground-muted: #6c6155;
-  --link: #993a24;
-  --link-hover: #742712;
+  --foreground-muted: #555b69;
+  --link: #214ead;
+  --link-hover: #11316f;
   --accent: oklch(0.97 0 0);
-  --accent-light: #e9cbb4;
+  --accent-light: #c5dafc;
   --border: oklch(0.82 0 0);
   --radius: 0.625rem;
 
@@ -22,7 +22,7 @@
   --code-line-number: oklch(0.6 0 0);
   --code-border: oklch(0.88 0 0);
   --background: #f9f5eb;
-  --foreground: #29241f;
+  --foreground: #202535;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
@@ -114,11 +114,11 @@ body {
   background-image: url("/paper.svg");
 }
 
-html.font-serif body {
+html.font-standard :is(h1,h2,h3,h4,h5,h6,.signature) {
   font-family: "Newsreader Variable", Georgia, serif;
 }
 
-html.font-sans body {
+html.font-standard body {
   font-family: "Geist Variable", system-ui, sans-serif;
   font-size: 1.0625rem;
 }
@@ -129,14 +129,15 @@ html.font-dyslexia body {
   line-height: 1.85;
 }
 
-/* Ensure code always uses monospace */
-code,
-pre,
-pre *,
-kbd,
-samp {
+/* Keep code aligned in standard reading mode. */
+html.font-standard :is(code, pre, pre *, kbd, samp) {
   font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
     "Liberation Mono", monospace !important;
+}
+
+html.font-dyslexia body :where(*):not(.katex, .katex *, i[class*="devicon-"]) {
+  font-family: "OpenDyslexic", sans-serif !important;
+  letter-spacing: normal;
 }
 
 ::selection {
@@ -250,8 +251,8 @@ samp {
   --background-card: oklch(0.27 0 0);
   --background-alt: oklch(0.3 0 0);
   --foreground-muted: #c4b9a9;
-  --link: #ffac88;
-  --link-hover: #ffcfb9;
+  --link: #95bdff;
+  --link-hover: #c2daff;
   --accent: oklch(0.32 0 0);
   --accent-light: oklch(0.3 0 0);
   --border: oklch(1 0 0 / 15%);

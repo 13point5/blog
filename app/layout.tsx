@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import "@fontsource-variable/geist/index.css";
 import "@fontsource-variable/newsreader/wght.css";
-import "@fontsource-variable/newsreader/wght-italic.css";
-import "@fontsource/caveat/latin-600.css";
 // OpenDyslexic font for dyslexia-friendly reading - all weights and styles
 import "@fontsource/opendyslexic/400.css"; // Regular
 import "@fontsource/opendyslexic/400-italic.css"; // Regular Italic
@@ -55,7 +53,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className="font-serif"
+      className="font-standard"
       suppressHydrationWarning
     >
       <head>
@@ -67,8 +65,8 @@ export default function RootLayout({
                   const root = document.documentElement;
                   root.classList.toggle('dark', localStorage.getItem('theme') === 'dark');
                   const font = localStorage.getItem('fontFamily');
-                  if (font === 'sans' || font === 'dyslexia') {
-                    root.classList.replace('font-serif', 'font-' + font);
+                  if (font === 'dyslexia') {
+                    root.classList.replace('font-standard', 'font-' + font);
                   }
                 } catch (e) {}
               })();

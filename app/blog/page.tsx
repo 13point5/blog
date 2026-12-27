@@ -11,7 +11,7 @@ export default function BlogPage() {
     <div className="paper-width archive">
       <div className="archive-title">
         <h1 className="underlined">Blog</h1>
-        <Image src="/images/books.webp" className="sketch books" width={600} height={400} alt="" unoptimized />
+        <Image src="/images/hogwarts.webp" className="sketch castle" width={1254} height={1254} alt="" unoptimized />
       </div>
       <section className="ruled" aria-label="All posts">
         <BlogPosts />
