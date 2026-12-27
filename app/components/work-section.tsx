@@ -4,11 +4,11 @@ import { BlogPosts } from "./posts";
 export default function WorkSection() {
   return (
     <section id="blog" className="ruled writing">
-      <div>
+      <div className="writing-heading">
         <h2>Recent writing</h2>
-        <BlogPosts limit={5} />
         <Link href="/blog" className="link-default">All posts</Link>
       </div>
+      <BlogPosts limit={5} />
     </section>
   );
 }

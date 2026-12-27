@@ -1,6 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 16">
-  <path d="M5 8h33m68 0h33M65.5 8 72 1.5 78.5 8 72 14.5Z" fill="none" stroke="black" stroke-width="1.25"/>
-  <path d="M41 8q5 0 5-5 0 5 5 5-5 0-5 5 0-5-5-5M93 8q5 0 5-5 0 5 5 5-5 0-5 5 0-5-5-5M70 8l2-2 2 2-2 2Z"/>
-  <circle cx="1.5" cy="8" r="1"/><circle cx="142.5" cy="8" r="1"/>
-  <circle cx="58" cy="8" r="1.2"/><circle cx="86" cy="8" r="1.2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 186 32">
+  <g fill="none" stroke="black" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.45">
+    <!-- A cut diamond flanked by two deliberately uneven sprigs. -->
+    <path d="M92.8 3Q94 12 104 16q-9 3-11.5 13Q91 20 82 16 90 13 92.8 3Z"/>
+    <path d="m93 12 2.7 4-3 4-2.5-4z" fill="black"/>
+    <path d="M77 16Q60 13 44 16T4 17M49 15Q42 5 31 6q7 10 18 9ZM64 14Q59 6 53 5q2 7 11 9ZM58 15Q48 26 38 25q5-7 20-10ZM34 17q-5 5-13 5 4-4 13-5"/>
+    <path d="M109 16Q126 13 144 16T182 16M137 15q7-10 18-8-8 9-18 8ZM122 14q4-8 11-10-3 8-11 10ZM129 15q10 10 19 9-6-7-19-9ZM153 17q6 5 13 4-4-4-13-4"/>
+    <path d="m74 20 .4 .2m37-.4 .5-.2M22 12l1 .1m140 0 .6-.1" stroke-width="2.5"/>
+  </g>
 </svg>

@@ -1,3 +1,4 @@
+import { LibraryArt } from "@/app/components/post-art";
 import { BlogPosts } from "@/app/components/posts";
 
 export const metadata = {
@@ -9,6 +10,7 @@ export default function BlogPage() {
   return (
     <div className="paper-width archive">
       <h1>Blog</h1>
+      <LibraryArt />
       <section aria-label="All posts">
         <BlogPosts />
       </section>

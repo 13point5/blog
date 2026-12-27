@@ -1,8 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220">
-  <filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency=".78" numOctaves="3" stitchTiles="stitch"/>
-    <feColorMatrix values="0 0 0 0 .32  0 0 0 0 .23  0 0 0 0 .12  0 0 0 .21 -.068"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 384 384">
+  <!-- Layer mottled pulp, grain and a few exposed fibres. Each noise field tiles. -->
+  <filter id="paper" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".032 .048" numOctaves="4" seed="9" stitchTiles="stitch" result="pulp"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".53" numOctaves="3" seed="7" stitchTiles="stitch" result="grain"/>
+    <feComposite in="pulp" in2="grain" operator="arithmetic" k2=".29" k3=".71"/>
+    <feColorMatrix values="0 0 0 0 .27  0 0 0 0 .19  0 0 0 0 .10  0 0 0 .39 -.14"/>
   </filter>
-  <rect width="100%" height="100%" filter="url(#grain)"/>
-  <path stroke="#76462a" opacity=".12" stroke-width=".65" d="M17 75l2 1m53 35-1 1m44 10 3 -1M35 197l1 -2M196 58l1 2M130 22l-1 1M204 170l-3 1M82 6l-3 1"/>
+  <rect width="384" height="384" filter="url(#paper)"/>
+  <g fill="none" stroke-linecap="round">
+    <path id="fibres" stroke="#795439" opacity=".20" stroke-width=".62" d="M14 31q3 2 6 1M87 40l1 2M22 122l-2 4M63 163l3 -2M110 81q4 -1 5 -4M131 115l1 -1M157 63l3 2M167 156l-3 1M58 72l6 -1M101 138l2 4M38 149l-1 1M177 18l2 -3M72 17l1 1M42 101l4 2"/>
+    <use href="#fibres" transform="translate(384 0) rotate(90)"/>
+    <use href="#fibres" transform="translate(0 384) rotate(-90)"/>
+    <use href="#fibres" transform="translate(384 384) rotate(180)"/>
+    <path stroke="#fff" stroke-width="1" opacity=".18" d="M10 81l5 1M33 310q5 -2 8 -7M146 50l-3 -1M109 281l3 -6M298 198l7 -4M235 146l5 1M270 20l-2 4M140 177l2 3M250 310l-6 -2M370 269l-7 2M313 121l-5 2"/>
+  </g>
 </svg>

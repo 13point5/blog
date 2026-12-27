@@ -22,8 +22,8 @@ html { scroll-padding-top: 6rem; }
 .masthead nav { min-height: 5.75rem; gap: 1.9rem; }
 .signature {
   font-size: 1.8rem;
-  font-weight: 600;
-  letter-spacing: -.045em;
+  font-weight: 500;
+  letter-spacing: -.02em;
   margin-right: auto;
 }
 .masthead :is(button,a):hover, .post-entry:hover h3 {
@@ -59,8 +59,8 @@ html { scroll-padding-top: 6rem; }
 .archive h1, .reading .article-title {
   font-size: clamp(2.25rem, 4.9vw, 3.75rem);
   line-height: 1.1;
-  font-weight: 500;
-  letter-spacing: -.045em;
+  font-weight: 450;
+  letter-spacing: -.02em;
   margin-bottom: 1.8rem;
   text-wrap: balance;
 }
@@ -69,26 +69,25 @@ html { scroll-padding-top: 6rem; }
 .castle {
   width: min(100%, 48rem);
   height: auto;
-  color: #111;
+  color: var(--ink);
   display: block;
   margin: 1rem auto 0;
 }
-.dark .castle { color: #f6efdf; }
 .ruled::before {
   content: "";
   display: block;
   margin: 0 auto 2.25rem;
-  width: 8rem;
-  height: 1rem;
-  background: var(--foreground-muted);
+  width: 10rem;
+  height: 1.75rem;
+  background: var(--ink);
   mask: url("/ornament.svg") center / contain no-repeat;
 }
 .home h2 {
   font-size: 2rem;
   line-height: 1.2;
-  font-weight: 530;
+  font-weight: 450;
   margin: 0;
-  letter-spacing: -.025em;
+  letter-spacing: -.015em;
 }
 .interests, .writing { padding-bottom: 2.75rem; }
 .interests ul {
@@ -114,18 +113,31 @@ html { scroll-padding-top: 6rem; }
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M8 1q1 10 4 18M2 6l16 8M2 16Q12 9 17 3' stroke='black' fill='none' stroke-width='2.3' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .interests li:nth-child(even)::before { transform: rotate(23deg); }
-.post-entry { display: flex; gap: 1rem; align-items: center; padding-block: 1.25rem; }
+.writing-heading, .post-entry {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.writing-heading { justify-content: space-between; }
+.writing-heading a { font-size: .93rem; }
+.post-entry { padding-block: 1.4rem; }
+.post-entry:last-child { padding-bottom: 0; }
 .post-entry + .post-entry { border-top: 1px dashed var(--border); }
-.post-entry h3 { font-size: 1.5rem; font-weight: 550; line-height: 1.25; margin: .4rem 0; }
-.post-entry time, .byline { color: var(--foreground-muted); font-size: .9em; }
-.post-entry p { max-width: 60ch; }
-.archive { padding-block: 2rem 3rem; }
-.archive h1 { margin-bottom: 0; }
-.archive .post-entry { padding-block: 2rem; }
-.archive h3 { font-size: 1.8rem; }
+.post-entry h3 { font-size: 1.45rem; line-height: 1.3; margin: 0 0 .2rem; }
+.post-entry time, .byline, .colophon figcaption {
+  font-size: .925rem;
+  color: var(--foreground-muted);
+}
+.post-icon, .post-cover { display: block; color: var(--ink); height: auto; }
+.post-icon { flex: none; width: 3rem; }
+.post-cover { width: min(100%, 38rem); margin: 1.5rem auto 2.25rem; }
+.archive { padding-block: 2rem 4rem; }
+.archive h1 { margin-bottom: .5rem; text-align: center; }
+.archive .post-cover { margin-block: 1.25rem 1rem; }
+html.dark body, .dark .masthead { background-blend-mode: screen; }
 .reading { max-width: 45rem; padding-block: 2rem 4rem; overflow-wrap: anywhere; }
-.reading .article-title { margin: 2rem 0 .8rem; }
-.byline { flex-wrap: wrap; margin-bottom: 2rem; display: flex; gap: .55rem; }
+.reading .article-title { margin: 2rem 0 .8rem; text-align: center; }
+.byline { flex-wrap: wrap; justify-content: center; margin-bottom: 2rem; display: flex; gap: .55rem; }
 .reading .prose :is(h2,h3,h4) { letter-spacing: -.02em; line-height: 1.25; margin-top: 1.6em; }
 .reading .prose h2 { font-size: 1.65em; }
 .reading .prose h3 { font-size: 1.3em; }
@@ -136,17 +148,25 @@ html { scroll-padding-top: 6rem; }
   text-align: center;
   font-size: 1rem;
 }
-.colophon::before { margin-bottom: 1.75rem; }
-.colophon blockquote { font-size: 1.15rem; line-height: 1.5; }
+.colophon::before { margin-bottom: 1.5rem; }
+.colophon blockquote { line-height: 1.45; text-wrap: balance; }
 .font-standard .colophon blockquote {
-  font-family: "Newsreader Variable", Georgia, serif;
-  font-style: italic;
-  font-size: 1.3rem;
+  font: italic 400 1.35rem/1.45 var(--book);
+  letter-spacing: -.01em;
 }
-.colophon figcaption { color: var(--foreground-muted); margin-top: .5rem; }
-.profiles { display: flex; justify-content: center; gap: .6rem; margin-top: 1rem; }
-.profiles a { display: grid; place-items: center; width: 44px; height: 44px; }
-.profiles a:hover { color: var(--link); }
+.colophon figcaption { margin-top: .5rem; }
+.profiles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 clamp(.875rem, 4vw, 1.75rem);
+  margin-top: 1rem;
+  font-size: .925rem;
+}
+.profiles a { display: flex; align-items: center; gap: .35rem; min-height: 44px; text-decoration: none; }
+.profiles a:hover { text-decoration: underline; }
+.profiles svg { color: var(--ink); }
 .font-dyslexia .signature { font-size: 1em; }
 .font-dyslexia .interests ul { columns: 1; }
 @media (max-width: 52rem) {
@@ -164,7 +184,15 @@ html { scroll-padding-top: 6rem; }
   .reading-tools::before { display: none; }
   .reading-tools button { width: 2.4rem; }
   .font-dyslexia .masthead nav { gap: .6rem; font-size: .875rem; }
-  .home h2 { font-size: 1.75rem; }
+  .home h2 { font-size: 1.65rem; }
+  .post-entry { gap: .75rem; }
+  .post-entry h3 { font-size: 1.22rem; }
+  .post-icon { width: 2.3rem; }
+  .post-cover { width: 110%; max-width: none; margin-inline: -5%; }
+  .font-standard .colophon blockquote { font-size: 1.18rem; }
+  .font-dyslexia .writing-heading { flex-wrap: wrap; }
+  .font-dyslexia .profiles { font-size: .875rem; }
+  .font-dyslexia .post-entry h3 { font-size: 1.08rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

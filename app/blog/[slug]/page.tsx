@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CustomMDX } from "@/app/components/mdx";
+import { PostArt } from "@/app/components/post-art";
 import { formatDate, getBlogPosts } from "@/app/blog/utils";
 import Image from "next/image";
 
@@ -89,7 +90,7 @@ export default async function BlogPost({
           )}
         </div>
 
-        {post.metadata.image && (
+        {post.metadata.image ? (
           <div className="max-w-lg mx-auto mb-8">
             <Image
               src={post.metadata.image}
@@ -99,6 +100,8 @@ export default async function BlogPost({
               className="h-auto rounded-lg"
             />
           </div>
+        ) : (
+          <PostArt slug={slug} />
         )}
 
         <CustomMDX source={post.content} />
