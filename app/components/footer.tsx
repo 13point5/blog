@@ -1,13 +1,15 @@
+import { Castle } from "./castle";
 import { Socials } from "./socials";
 
 export function Footer() {
   return (
-    <footer className="paper-width ruled colophon">
-      <figure>
+    <footer className="ruled colophon">
+      <figure className="paper-width">
         <blockquote>What I cannot create, I do not understand.</blockquote>
-        <figcaption>— Richard Feynman</figcaption>
+        <figcaption>Richard Feynman</figcaption>
       </figure>
       <Socials />
+      <Castle />
     </footer>
   );
 }
