@@ -21,9 +21,9 @@ html { scroll-padding-top: 6rem; }
 }
 .masthead nav { min-height: 5.75rem; gap: 1.9rem; }
 .signature {
-  font: 600 2.6rem/1 "Caveat", cursive;
+  font-size: 1.8rem;
+  font-weight: 600;
   letter-spacing: -.045em;
-  transform: rotate(-5deg);
   margin-right: auto;
 }
 .signature span, .masthead :is(button,a):hover, .post-entry:hover h3 {
@@ -61,11 +61,11 @@ html { scroll-padding-top: 6rem; }
   width: 2.6rem;
   height: 2.75rem;
 }
-.type-trigger { font: 500 1.325rem/1 "Newsreader Variable", Georgia, serif; }
+.type-trigger { font-size: 1.125rem; }
 
-.intro, .writing {
+.intro {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
   align-items: center;
   column-gap: 6%;
 }
@@ -79,7 +79,6 @@ html { scroll-padding-top: 6rem; }
   text-wrap: balance;
 }
 .underlined { position: relative; display: inline-block; }
-.intro .underlined { font-style: italic; }
 .underlined::after {
   bottom: .02em;
   left: -2%;
@@ -92,8 +91,8 @@ html { scroll-padding-top: 6rem; }
 .intro p, .interests p { margin: 0; line-height: 1.56; }
 .intro p + p { margin-top: 1rem; }
 .sketch { mix-blend-mode: multiply; }
-.dark .sketch { filter: invert(1) grayscale(1); mix-blend-mode: screen; opacity: .91; }
-.desk { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 49% center; }
+.dark .sketch { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; opacity: .91; }
+.castle { width: 100%; height: auto; }
 .ruled { position: relative; }
 .ruled::before {
   content: "";
@@ -137,9 +136,6 @@ html { scroll-padding-top: 6rem; }
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M8 1q1 10 4 18M2 6l16 8M2 16Q12 9 17 3' stroke='black' fill='none' stroke-width='2.3' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .interests li:nth-child(even)::before { transform: rotate(23deg); }
-.interests p { font-style: italic; }
-.writing { grid-template-columns: minmax(0, 1fr) 28%; }
-.books { width: 100%; max-width: 15rem; justify-self: center; }
 .post-entry { display: flex; gap: 1rem; align-items: center; padding-block: 1.25rem; }
 .post-entry + .post-entry { border-top: 1px dashed var(--border); }
 .post-entry h3 { font-size: 1.5rem; font-weight: 550; line-height: 1.25; margin: .4rem 0; }
@@ -148,12 +144,12 @@ html { scroll-padding-top: 6rem; }
 .archive { max-width: 48rem; padding-block: 2rem 5rem; }
 .archive-title { justify-content: space-between; padding-bottom: 2rem; }
 .archive-title h1 { margin-bottom: 0; }
-.archive-title .books { width: 34%; }
+.archive-title .castle { width: min(34%, 10rem); }
 .archive .post-entry { padding-block: 2rem; }
 .archive h3 { font-size: 1.8rem; }
 .reading { max-width: 45rem; padding-block: 2rem 4rem; overflow-wrap: anywhere; }
 .reading .article-title { margin: 2rem 0 .8rem; }
-.byline { margin-bottom: 2rem; display: flex; gap: .55rem; }
+.byline { flex-wrap: wrap; margin-bottom: 2rem; display: flex; gap: .55rem; }
 .reading .prose :is(h2,h3,h4) { letter-spacing: -.02em; line-height: 1.25; margin-top: 1.6em; }
 .reading .prose h2 { font-size: 1.65em; }
 .reading .prose h3 { font-size: 1.3em; }
@@ -165,34 +161,30 @@ html { scroll-padding-top: 6rem; }
   padding-block: 2.5rem;
   font-size: 1rem;
 }
-.colophon blockquote { font: 600 1.45rem/1.2 "Caveat", cursive; }
 .colophon figcaption { color: var(--foreground-muted); margin-top: .4rem; }
-.font-dyslexia :is(.colophon blockquote, .signature) { font: inherit; }
+.font-dyslexia .signature { font-size: 1em; }
 .font-dyslexia .intro h1 { font-size: 2em; }
 .font-dyslexia .interests ul { columns: 1; }
-.font-dyslexia .intro .underlined { font-style: normal; }
 .font-dyslexia .underlined::after { display: none; }
 @media (max-width: 52rem) {
   .paper-width { width: min(36rem, 89%); }
   .masthead nav { min-height: 4.6rem; gap: 1.25rem; }
   .intro { grid-template-columns: 1fr; padding-block: 2rem; }
   .intro h1, .archive-title h1 { font-size: clamp(2rem, 10.5vw, 3.25rem); }
-  .desk { width: min(72%, 17rem); margin: 2rem auto 0; }
+  .castle { width: min(72%, 17rem); margin: 2rem auto 0; }
   .interests ul { columns: 1; }
   .colophon { flex-direction: column; text-align: center; }
   .interests, .writing, .colophon { padding-block: 2rem; }
 }
 @media (max-width: 36rem) {
   .masthead nav { gap: 1rem; font-size: 1rem; }
-  .signature { font-size: 2rem; }
+  .signature { font-size: 1.5rem; }
   .reading-tools { gap: 0; margin-inline: -.5rem; }
   .reading-tools::before { display: none; }
   .reading-tools button { width: 2.4rem; }
   .font-dyslexia .masthead nav { gap: .6rem; font-size: .875rem; }
-  .writing { grid-template-columns: 1fr; }
-  .writing .books { width: 9rem; margin-top: 1rem; }
   .home h2 { font-size: 1.75rem; }
-  .archive-title .books { width: 44%; }
+  .archive-title .castle { width: 44%; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

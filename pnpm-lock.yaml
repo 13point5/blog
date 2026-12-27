@@ -11,9 +11,6 @@ dependencies:
   '@fontsource-variable/newsreader':
     specifier: ^6.0.0
     version: 6.0.0
-  '@fontsource/caveat':
-    specifier: ^6.0.0
-    version: 6.0.0
   '@fontsource/opendyslexic':
     specifier: ^5.2.5
     version: 5.2.5
@@ -582,10 +579,6 @@ packages:
 
   /@fontsource-variable/newsreader@6.0.0:
     resolution: {integrity: sha512-53a46pzbL3PY1V5Rnt/XktWfhitOuTCPwz/4nK8LOdGt5F+D1ttG3a9mA77YkqdTWnjiG6sYWvDFhYzJQTkVYw==}
-    dev: false
-
-  /@fontsource/caveat@6.0.0:
-    resolution: {integrity: sha512-F2+7r93mjaowUUAqIDzuvBhBnp58Tfu1HXWZVerpLK+f5qehEAUOVgeZuIqDxPvfQw2gVgDRUFsu016P8G/0zQ==}
     dev: false
 
   /@fontsource/opendyslexic@5.2.5:

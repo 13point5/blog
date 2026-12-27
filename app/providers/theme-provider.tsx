@@ -9,7 +9,7 @@ import React, {
 } from "react";
 
 type Theme = "light" | "dark";
-type FontFamily = "serif" | "sans" | "dyslexia";
+type FontFamily = "standard" | "dyslexia";
 
 interface ThemeContextType {
   theme: Theme;
@@ -28,10 +28,10 @@ function getStoredTheme(): Theme {
 }
 
 function getStoredFont(): FontFamily {
-  if (typeof window === "undefined") return "serif";
+  if (typeof window === "undefined") return "standard";
   const stored = localStorage.getItem("fontFamily");
-  if (stored === "dyslexia" || stored === "sans") return stored;
-  return "serif";
+  if (stored === "dyslexia") return stored;
+  return "standard";
 }
 
 function useHasMounted() {
@@ -66,7 +66,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     if (!hasMounted) return;
 
     const root = document.documentElement;
-    root.classList.remove("font-serif", "font-sans", "font-dyslexia");
+    root.classList.remove("font-standard", "font-dyslexia");
     root.classList.add(`font-${fontFamily}`);
 
     localStorage.setItem("fontFamily", fontFamily);

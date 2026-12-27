@@ -23,13 +23,12 @@ export function SettingsDropdown() {
           <DropdownMenuRadioGroup
             value={fontFamily}
             onValueChange={(value) => {
-              if (value === "serif" || value === "sans" || value === "dyslexia") {
+              if (value === "standard" || value === "dyslexia") {
                 setFontFamily(value);
               }
             }}
           >
-            <DropdownMenuRadioItem value="serif">Serif</DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="sans">Sans serif</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="standard">Standard</DropdownMenuRadioItem>
             <DropdownMenuRadioItem value="dyslexia">OpenDyslexic</DropdownMenuRadioItem>
           </DropdownMenuRadioGroup>
         </DropdownMenuContent>
