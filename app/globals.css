@@ -21,7 +21,7 @@
   --code-highlight: oklch(0.92 0 0);
   --code-line-number: oklch(0.6 0 0);
   --code-border: oklch(0.88 0 0);
-  --background: #fcf9f1;
+  --background: #f9f5eb;
   --book: "Iowan Old Style", "Iowan Old Style BT", "Source Serif 4 Variable", Georgia, serif;
   --ink: #211f1c;
   --foreground: #202535;
@@ -113,7 +113,6 @@ html {
 body {
   font-size: 1.1875rem;
   line-height: 1.55;
-  background-image: url("/paper.svg");
 }
 
 html.font-standard :is(h1,h2,h3,h4,h5,h6,.signature) {
