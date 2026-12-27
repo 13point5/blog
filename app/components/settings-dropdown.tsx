@@ -1,114 +1,48 @@
 "use client";
 
-import { Sun, Moon, Type } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { useTheme } from "../providers/theme-provider";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
 
 export function SettingsDropdown() {
   const { theme, setTheme, fontFamily, setFontFamily } = useTheme();
 
-  const themes = [
-    { value: "light", label: "Light", icon: Sun },
-    { value: "dark", label: "Dark", icon: Moon },
-  ] as const;
-
   return (
-    <DropdownMenu modal={false}>
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          className="text-base sm:text-lg font-normal tracking-tight hover:text-foreground-muted transition-colors outline-none focus-visible:text-foreground-muted cursor-pointer"
-          aria-label="Menu"
-        >
-          menu
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        className="flex items-center gap-1 sm:gap-1.5 p-1.5 sm:p-2 min-w-0 w-auto bg-background text-foreground"
-        align="end"
-        sideOffset={8}
+    <div className="reading-tools">
+      <DropdownMenu modal={false}>
+        <DropdownMenuTrigger className="type-trigger" aria-label="Reading font">
+          Aa
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" sideOffset={6} className="bg-background">
+          <DropdownMenuRadioGroup
+            value={fontFamily}
+            onValueChange={(value) => {
+              if (value === "serif" || value === "sans" || value === "dyslexia") {
+                setFontFamily(value);
+              }
+            }}
+          >
+            <DropdownMenuRadioItem value="serif">Serif</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="sans">Sans serif</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="dyslexia">OpenDyslexic</DropdownMenuRadioItem>
+          </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <button
+        type="button"
+        aria-label="Dark mode"
+        aria-pressed={theme === "dark"}
+        onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
       >
-        {themes.map(({ value, label, icon: Icon }) => (
-          <Tooltip key={value}>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-label={label}
-                aria-pressed={theme === value}
-                onClick={() => setTheme(value)}
-                className={cn(
-                  "rounded-md sm:size-9",
-                  theme === value &&
-                    "bg-foreground text-background hover:bg-foreground hover:text-background"
-                )}
-              >
-                <Icon className="size-4 sm:size-[18px]" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">{label}</TooltipContent>
-          </Tooltip>
-        ))}
-
-        <div
-          className="mx-0.5 h-5 sm:h-6 w-px bg-border/60"
-          aria-hidden="true"
-        />
-
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Sans"
-              aria-pressed={fontFamily === "sans"}
-              onClick={() => setFontFamily("sans")}
-              className={cn(
-                "rounded-md sm:size-9",
-                fontFamily === "sans" &&
-                  "bg-foreground text-background hover:bg-foreground hover:text-background"
-              )}
-            >
-              <Type className="size-4 sm:size-[18px]" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="bottom">Sans</TooltipContent>
-        </Tooltip>
-
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Open Dyslexia"
-              aria-pressed={fontFamily === "dyslexia"}
-              onClick={() => setFontFamily("dyslexia")}
-              className={cn(
-                "rounded-md font-dyslexia text-xs sm:text-sm font-bold tracking-tight sm:size-9",
-                fontFamily === "dyslexia" &&
-                  "bg-foreground text-background hover:bg-foreground hover:text-background"
-              )}
-            >
-              OD
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="bottom">Open Dyslexia</TooltipContent>
-        </Tooltip>
-      </DropdownMenuContent>
-    </DropdownMenu>
+        <Moon className="dark:hidden" size={20} strokeWidth={1.7} />
+        <Sun className="hidden dark:block" size={21} strokeWidth={1.7} />
+      </button>
+    </div>
   );
 }
