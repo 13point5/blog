@@ -1,0 +1,388 @@
+"""Run with: python -m recipes.ink_rl.run --help"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import html
+import json
+import math
+import os
+import random
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+import httpx
+import tinker
+from tinker.auth import raise_if_tinker_not_accessible
+from tinker_cookbook.renderers import get_renderer, get_text_content
+from tinker_cookbook.tokenizer_utils import get_tokenizer
+
+from . import art, prompts
+from .verifier import FREE_MODEL, Verifier
+
+PRICING_URL = "https://tinker-docs.thinkingmachines.ai/tinker/models.json"
+
+
+def write_json(path: Path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(value, indent=2) + "\n")
+    temporary.replace(path)
+
+
+def enforce_free_price(models):
+    row = next((m for m in models if m["tinker_id"] == FREE_MODEL), None)
+    if row is None or any(float(row[k].replace("$", "")) != 0
+                          for k in ("prefill", "cached_prefill", "sample", "train")):
+        raise RuntimeError("Free model pricing changed or is unavailable; refusing paid fallback")
+    return row
+
+
+def enforce_free_storage(storage):
+    if storage.effective_rate_usd_per_gigabyte_month != 0:
+        raise RuntimeError("Free checkpoint storage is not confirmed. Check the console storage plan")
+    count = sum(item.checkpoint_count for item in storage.data)
+    size = sum(item.size_gigabytes for item in storage.data)
+    if count >= 85 or size >= 80:
+        raise RuntimeError("Insufficient free checkpoint headroom; inspect your existing storage")
+    return dict(checkpoints=count, gigabytes=size, rate=0)
+
+
+def preflight():
+    # This SDK helper makes one billing-gated request and raises on 402 rather
+    # than entering the SDK's otherwise hour-long billing pause/retry loop.
+    raise_if_tinker_not_accessible()
+    response = httpx.get(PRICING_URL, timeout=30, follow_redirects=True)
+    response.raise_for_status()
+    pricing = enforce_free_price(response.json())
+    rest = tinker.RestClient()
+    caps = rest.get_server_capabilities().result()
+    if FREE_MODEL not in {m.model_name for m in caps.supported_models}:
+        raise RuntimeError("Free model not available to this account; refusing paid fallback")
+    storage = enforce_free_storage(rest.get_current_checkpoint_storage_usage().result())
+    return dict(model=FREE_MODEL, pricing=pricing, storage=storage,
+                checked_at=datetime.now(timezone.utc).isoformat())
+
+
+def make_datum(prompt_tokens, sequence, advantage):
+    """Shift targets once; prompt positions have zero advantage and no gradient."""
+    generated, logprobs = sequence.tokens, sequence.logprobs
+    if not prompt_tokens or not generated or logprobs is None or len(generated) != len(logprobs):
+        raise ValueError("missing tokens or rollout log probabilities")
+    if not math.isfinite(advantage) or not all(math.isfinite(x) for x in logprobs):
+        raise ValueError("non-finite RL inputs")
+    combined = list(prompt_tokens) + list(generated)
+    padding = len(prompt_tokens) - 1
+    return tinker.Datum(
+        model_input=tinker.ModelInput.from_ints(combined[:-1]),
+        loss_fn_inputs={
+            "target_tokens": tinker.TensorData(data=combined[1:], dtype="int64"),
+            "logprobs": tinker.TensorData(data=[0.0] * padding + list(logprobs), dtype="float32"),
+            "advantages": tinker.TensorData(data=[0.0] * padding + [advantage] * len(generated),
+                                            dtype="float32"),
+        },
+    )
+
+
+def centered_advantages(rewards):
+    mean = sum(rewards) / len(rewards)
+    # Same group-centering used by the upstream Cookbook; no reward scale tuning
+    # based on held-out results. Constant groups produce no learning signal.
+    return [reward - mean for reward in rewards]
+
+
+def gallery(root: Path):
+    rows = []
+    for record_path in sorted(root.glob("**/record.json")):
+        record = json.loads(record_path.read_text())
+        stem = record_path.parent
+        title = html.escape(record.get("prompt", "Existing repository reference"))
+        details = html.escape(json.dumps({k: record[k] for k in
+            ("source", "valid", "reward", "error") if k in record}, ensure_ascii=False))
+        image_path = stem / "art.svg"
+        if image_path.exists():
+            image = f'<img src="{html.escape(str(image_path.relative_to(root)))}" alt="{title}">'
+        else:
+            image = '<p class="failed">Invalid drawing</p>'
+        rows.append(f'<article>{image}<h2>{title}</h2><p>{details}</p></article>')
+    (root / "gallery.html").write_text('''<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Ink art experiments</title>
+<style>body{background:#f9f5eb;color:#211f1c;max-width:1100px;margin:3rem auto;padding:0 1rem;
+font:17px/1.5 Georgia,serif}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2rem}
+article{border-top:1px solid #c9c2b5;padding-top:1rem}img{width:100%;height:220px;object-fit:contain}
+h2{font-size:18px}p{overflow-wrap:anywhere;font:13px/1.5 system-ui}.failed{height:220px}</style>
+<h1>Paper &amp; ink · experiments</h1><p>Inspect the source label on each drawing.
+Repository references are existing artwork, not outputs of a trained model. Scores use a frozen
+model from the same family and are not independent human judgments.</p><main>'''
+        + "".join(rows) + "</main></html>")
+
+
+async def sample(sampler, renderer, item, count, max_tokens, seed, root, source):
+    prompt = renderer.build_generation_prompt([
+        {"role": "system", "content": prompts.system_prompt(item["kind"])},
+        {"role": "user", "content": item["prompt"]}], effort=0.7)
+    result = await sampler.sample(prompt=prompt, num_samples=count,
+        sampling_params=tinker.SamplingParams(max_tokens=max_tokens, seed=seed,
+                                              temperature=1, stop=renderer.get_stop_sequences()))
+    drawings, records = [], []
+    for i, sequence in enumerate(result.sequences):
+        folder = root / item["id"] / f"{source}-{i:02d}"
+        record = dict(prompt=item["prompt"], source=source, valid=False)
+        drawing = None
+        try:
+            if sequence.stop_reason == "length":
+                raise ValueError("truncated response")
+            message, termination = renderer.parse_response(sequence.tokens)
+            if not termination.is_stop_sequence:
+                raise ValueError("incomplete response")
+            # Keep only final drawing data, never model reasoning traces.
+            drawing = art.render(get_text_content(message), item["kind"])
+            art.save(drawing, folder / "art")
+            record.update(valid=True, ink_fraction=drawing.ink_fraction)
+        except (ValueError, TypeError, KeyError, IndexError) as exc:
+            record["error"] = str(exc)
+        write_json(folder / "record.json", record)
+        drawings.append(drawing)
+        records.append((folder, record))
+    return prompt, result.sequences, drawings, records
+
+
+async def rewards_for(verifier, request, drawings):
+    valid = [i for i, drawing in enumerate(drawings) if drawing is not None]
+    rewards, verdicts = [0.0] * len(drawings), []
+    if len(valid) >= 2:
+        scores, verdicts = await verifier.score(request, [drawings[i].png for i in valid])
+        for index, score in zip(valid, scores):
+            rewards[index] = 0.1 + 0.9 * score
+    elif valid:
+        # One valid output earns only the schema/render gate, no invented visual score.
+        rewards[valid[0]] = 0.1
+    return rewards, dict(valid_indices=valid, comparisons=verdicts)
+
+
+async def checkpoint(client, root, step, config, updates):
+    name = f"ink-{step:06d}"
+    # Seven-day TTL on pilot checkpoints; download/promote a selected adapter later.
+    state = await client.save_state(name, ttl_seconds=604800)
+    sampler = await client.save_weights_for_sampler(name, ttl_seconds=604800)
+    manifest = dict(step=step, optimizer_steps=updates, model=FREE_MODEL, state_path=state.path,
+                    sampler_path=sampler.path, ttl_seconds=604800, config=config,
+                    saved_at=datetime.now(timezone.utc).isoformat())
+    write_json(root / "checkpoint.json", manifest)
+    with (root / "checkpoints.jsonl").open("a") as stream:
+        stream.write(json.dumps(manifest) + "\n")
+    print(f"Saved step {step}: {sampler.path}", flush=True)
+
+
+async def train(args, access):
+    root = Path(args.out)
+    root.mkdir(parents=True, exist_ok=True)
+    if (root / "config.json").exists():
+        raise ValueError("choose a new output directory; --resume reads a previous checkpoint manifest")
+    config = dict(model=FREE_MODEL, steps=args.steps, group_size=args.group_size,
+                  learning_rate=4e-5, rank=32, seed=args.seed, max_tokens=args.max_tokens,
+                  effort=0.7, loss="importance_sampling", verifier_repeats=2, criteria=3)
+    write_json(root / "config.json", config)
+    write_json(root / "preflight.json", access)
+    write_json(root / "prompts.json", {split: prompts.dataset(split) for split in ("train", "heldout")})
+    service = tinker.ServiceClient(display_name="paper-and-ink-rl")
+    start = 0
+    updates = 0
+    if args.resume:
+        previous = json.loads(Path(args.resume).read_text())
+        await verify_checkpoint(previous["state_path"])
+        for key in ("model", "group_size", "learning_rate", "rank", "seed", "max_tokens", "effort"):
+            if config[key] != previous["config"][key]:
+                raise ValueError(f"resume configuration differs: {key}")
+        start = previous["step"]
+        updates = previous["optimizer_steps"]
+        if args.steps <= start:
+            raise ValueError("--steps is the total target and must exceed the saved step")
+        client = await service.create_training_client_from_state_with_optimizer(
+            previous["state_path"], base_model=FREE_MODEL)
+    else:
+        client = await service.create_lora_training_client(FREE_MODEL, rank=32, seed=args.seed)
+    renderer = get_renderer("tml_v0", get_tokenizer(FREE_MODEL))
+    verifier = Verifier(concurrency=args.concurrency)
+    pool = prompts.dataset("train")
+    step = start
+    try:
+        for step in range(start + 1, args.steps + 1):
+            order = list(pool)
+            random.Random(args.seed + (step - 1) // len(pool)).shuffle(order)
+            item = order[(step - 1) % len(pool)]
+            sampler = await client.save_weights_and_get_sampling_client()
+            prompt, sequences, drawings, records = await sample(
+                sampler, renderer, item, args.group_size, args.max_tokens, args.seed + step,
+                root / f"step-{step:04d}", "policy")
+            rewards, verdicts = await rewards_for(verifier, item["prompt"], drawings)
+            advantages = centered_advantages(rewards)
+            updated = any(abs(a) > 1e-8 for a in advantages)
+            if updated:
+                data = [make_datum(prompt.to_ints(), sequence, advantage)
+                        for sequence, advantage in zip(sequences, advantages)]
+                forward = client.forward_backward(data, loss_fn="importance_sampling")
+                optimizer = client.optim_step(tinker.AdamParams(learning_rate=4e-5))
+                await forward
+                await optimizer
+                updates += 1
+            for (folder, record), reward in zip(records, rewards):
+                record["reward"] = reward
+                write_json(folder / "record.json", record)
+            write_json(root / f"step-{step:04d}" / "verdicts.json", verdicts)
+            metric = dict(step=step, prompt_id=item["id"], rewards=rewards, updated=updated,
+                          valid=sum(d is not None for d in drawings), total=len(drawings))
+            with (root / "metrics.jsonl").open("a") as stream:
+                stream.write(json.dumps(metric) + "\n")
+            gallery(root)
+            print(json.dumps(metric), flush=True)
+            if step % 4 == 0 or step == args.steps:
+                await checkpoint(client, root, step, config, updates)
+        write_json(root / "status.json", dict(status="complete" if updates else "no_learning_signal",
+                                              step=step, optimizer_steps=updates))
+    except BaseException:
+        # Previously saved state remains resumable. Do not label a failed run complete.
+        write_json(root / "status.json", dict(status="interrupted", attempted_step=step,
+                                              checkpoint_manifest="checkpoint.json"))
+        raise
+    finally:
+        verifier.close()
+        gallery(root)
+
+
+async def verify_checkpoint(path):
+    info = await tinker.RestClient().get_weights_info_by_tinker_path(path)
+    if info.base_model != FREE_MODEL:
+        raise ValueError("Checkpoint does not explicitly belong to the free model ID; refusing to sample")
+
+
+async def evaluate(args):
+    if not args.checkpoint:
+        raise ValueError("--checkpoint must be a saved checkpoint.json manifest")
+    manifest = json.loads(Path(args.checkpoint).read_text())
+    await verify_checkpoint(manifest["sampler_path"])
+    root = Path(args.out)
+    root.mkdir(parents=True, exist_ok=True)
+    if (root / "evaluation.json").exists():
+        raise ValueError("choose a fresh evaluation output directory")
+    service = tinker.ServiceClient(display_name="ink-heldout-comparison")
+    samplers = {
+        "base": await service.create_sampling_client(base_model=FREE_MODEL),
+        "trained": await service.create_sampling_client(model_path=manifest["sampler_path"]),
+    }
+    renderer = get_renderer("tml_v0", get_tokenizer(FREE_MODEL))
+    verifier = Verifier(args.concurrency)
+    summary = []
+    try:
+        for index, item in enumerate(prompts.dataset("heldout")):
+            drawings, records = [], []
+            for label, sampler in samplers.items():
+                _, _, ds, rs = await sample(sampler, renderer, item, 2, args.max_tokens,
+                                           args.seed + index, root, label)
+                drawings.extend(ds)
+                records.extend(rs)
+            rewards, verdicts = await rewards_for(verifier, item["prompt"], drawings)
+            for (folder, record), reward in zip(records, rewards):
+                record["reward"] = reward
+                write_json(folder / "record.json", record)
+            write_json(root / item["id"] / "verdicts.json", verdicts)
+            summary.append(dict(id=item["id"], base_rewards=rewards[:2], trained_rewards=rewards[2:],
+                                base_valid=sum(d is not None for d in drawings[:2]),
+                                trained_valid=sum(d is not None for d in drawings[2:])))
+            write_json(root / "evaluation.json", dict(checkpoint=manifest, samples_per_model=2,
+                note="Frozen same-family verifier; not an independent quality benchmark.", results=summary))
+            gallery(root)
+    finally:
+        verifier.close()
+
+
+async def generate(args):
+    if not args.checkpoint or not args.subject:
+        raise ValueError("generate needs --checkpoint checkpoint.json and --subject")
+    manifest = json.loads(Path(args.checkpoint).read_text())
+    await verify_checkpoint(manifest["sampler_path"])
+    root = Path(args.out)
+    if root.exists() and any(root.iterdir()):
+        raise ValueError("choose a new output directory")
+    root.mkdir(parents=True, exist_ok=True)
+    service = tinker.ServiceClient(display_name="ink-art-generation")
+    sampler = await service.create_sampling_client(model_path=manifest["sampler_path"])
+    renderer = get_renderer("tml_v0", get_tokenizer(FREE_MODEL))
+    item = dict(id="requested", kind=args.kind,
+                prompt=f"Draw {args.subject}. Format: {args.kind}.")
+    _, _, drawings, records = await sample(sampler, renderer, item, args.group_size,
+        args.max_tokens, args.seed, root, "trained")
+    verifier = Verifier(args.concurrency)
+    try:
+        rewards, verdicts = await rewards_for(verifier, item["prompt"], drawings)
+        valid = [i for i, drawing in enumerate(drawings) if drawing is not None]
+        if not valid:
+            raise ValueError("No valid drawings; no selected artwork was exported")
+        selected = max(valid, key=lambda index: rewards[index])
+        art.save(drawings[selected], root / "selected")
+        for (folder, record), reward in zip(records, rewards):
+            record["reward"] = reward
+            write_json(folder / "record.json", record)
+        write_json(root / "selection.json", dict(checkpoint=manifest, selected=selected,
+                   rewards=rewards, verdicts=verdicts, review="Review the drawing before publishing"))
+    finally:
+        verifier.close()
+        gallery(root)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=("plan", "preflight", "train", "evaluate", "generate", "gallery"))
+    parser.add_argument("--out", default="art-runs/ink-pilot")
+    parser.add_argument("--key-file", default=os.environ.get("TINKER_API_KEY_FILE"))
+    parser.add_argument("--steps", type=int, default=12)
+    parser.add_argument("--group-size", type=int, default=4)
+    parser.add_argument("--max-tokens", type=int, default=8192)
+    parser.add_argument("--concurrency", type=int, default=4)
+    parser.add_argument("--seed", type=int, default=17)
+    parser.add_argument("--resume", help="checkpoint.json from an interrupted or shorter run")
+    parser.add_argument("--checkpoint", help="checkpoint.json for the held-out comparison")
+    parser.add_argument("--subject", help="subject for generate")
+    parser.add_argument("--kind", choices=tuple(art.VIEWBOXES), default="cover")
+    args = parser.parse_args()
+    if not (1 <= args.steps <= 24 and 2 <= args.group_size <= 5
+            and 1 <= args.concurrency <= 8 and 512 <= args.max_tokens <= 16384):
+        parser.error("pilot limits: steps 1–24, group size 2–5, concurrency 1–8, tokens 512–16384")
+    if args.command == "plan":
+        calls = args.group_size * (args.group_size - 1) // 2 * 3 * 2
+        print(json.dumps(dict(model=FREE_MODEL, steps=args.steps,
+            policy_samples=args.steps * args.group_size, max_verifier_calls=args.steps * calls,
+            train_prompts=len(prompts.dataset("train")), heldout_prompts=len(prompts.dataset("heldout")),
+            checkpoint_ttl_days=7, calls_made=0), indent=2))
+        return
+    if args.command == "gallery":
+        gallery(Path(args.out))
+        return
+    if args.key_file:
+        os.environ["TINKER_API_KEY"] = Path(args.key_file).read_text().strip()
+    try:
+        access = preflight()
+        if args.command == "preflight":
+            print(json.dumps(access, indent=2))
+        elif args.command == "train":
+            asyncio.run(train(args, access))
+        elif args.command == "evaluate":
+            asyncio.run(evaluate(args))
+        else:
+            asyncio.run(generate(args))
+    except KeyboardInterrupt:
+        print("Interrupted. Resume from the most recent checkpoint.json.", file=sys.stderr)
+        raise SystemExit(130)
+    except Exception as exc:
+        message = str(exc)
+        key = os.environ.get("TINKER_API_KEY")
+        if key:
+            message = message.replace(key, "[redacted]")
+        print(f"Stopped: {type(exc).__name__}: {message}", file=sys.stderr)
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

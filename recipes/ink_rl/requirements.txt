@@ -1,0 +1,12 @@
+# Tested with Python 3.12. Hosted training; no local GPU is needed.
+tinker==0.42.0
+tinker-cookbook==0.7.2
+tml-renderers==0.5.0
+llm-verifier==0.3.0
+openai==2.54.0
+httpx==0.28.1
+numpy==2.5.4
+pillow==12.3.0
+cairosvg==2.8.2
+svgpathtools==1.7.2
+pytest==9.1.1
