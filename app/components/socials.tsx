@@ -19,12 +19,11 @@ export function Socials() {
   return (
     <nav aria-label="Social profiles" className="profiles">
       {profiles.map(({ name, href, path }) => (
-        <Link key={name} href={href}>
+        <Link key={name} href={href} aria-label={name}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"
             stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
             <path d={path} />
           </svg>
-          {name}
         </Link>
       ))}
     </nav>
