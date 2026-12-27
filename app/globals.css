@@ -21,7 +21,9 @@
   --code-highlight: oklch(0.92 0 0);
   --code-line-number: oklch(0.6 0 0);
   --code-border: oklch(0.88 0 0);
-  --background: #f9f5eb;
+  --background: #fcf9f1;
+  --book: "Iowan Old Style", "Iowan Old Style BT", "Source Serif 4 Variable", Georgia, serif;
+  --ink: #211f1c;
   --foreground: #202535;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -115,7 +117,10 @@ body {
 }
 
 html.font-standard :is(h1,h2,h3,h4,h5,h6,.signature) {
-  font-family: "Newsreader Variable", Georgia, serif;
+  font-family: var(--book);
+  font-weight: 450;
+  letter-spacing: -.015em;
+  font-optical-sizing: auto;
 }
 
 html.font-standard body {
@@ -247,6 +252,7 @@ html.font-dyslexia body :where(*):not(.katex, .katex *, i[class*="devicon-"]) {
 
 .dark {
   --background: #221f1c;
+  --ink: #f6efdf;
   --foreground: #f6efdf;
   --background-card: oklch(0.27 0 0);
   --background-alt: oklch(0.3 0 0);

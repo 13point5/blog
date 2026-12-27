@@ -1,6 +1,6 @@
 import Link from "next/link";
-import Image from "next/image";
 import { formatDate, Metadata } from "@/app/blog/utils";
+import { PostArt } from "./post-art";
 
 type BlogPostItemProps = {
   slug: string;
@@ -10,15 +10,12 @@ type BlogPostItemProps = {
 export function BlogPostItem({ slug, metadata }: BlogPostItemProps) {
   return (
     <Link href={`/blog/${slug}`} className="post-entry">
-      {metadata.image && (
-        <Image src={metadata.image} alt="" width={64} height={64} />
-      )}
+      <PostArt slug={slug} icon />
       <article>
-        <time dateTime={metadata.publishedAt}>
-          {formatDate(metadata.publishedAt)}
-        </time>
         <h3>{metadata.title}</h3>
-        <p>{metadata.summary}</p>
+        <time dateTime={metadata.publishedAt}>
+          {formatDate(metadata.publishedAt, false, true)}
+        </time>
       </article>
     </Link>
   );

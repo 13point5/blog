@@ -8,9 +8,9 @@ dependencies:
   '@fontsource-variable/geist':
     specifier: ^6.0.0
     version: 6.0.0
-  '@fontsource-variable/newsreader':
-    specifier: ^6.0.0
-    version: 6.0.0
+  '@fontsource-variable/source-serif-4':
+    specifier: ^6.0.1
+    version: 6.0.1
   '@fontsource/opendyslexic':
     specifier: ^5.2.5
     version: 5.2.5
@@ -577,8 +577,8 @@ packages:
     resolution: {integrity: sha512-c4kbxQHB3wrKnYqGk1TiaSLDe6UifVRBAEGjAYRHBBqNdTQDjC2CMbC7YWqkvpXh04NjxXfNAV1/8SoQZ0gQQg==}
     dev: false
 
-  /@fontsource-variable/newsreader@6.0.0:
-    resolution: {integrity: sha512-53a46pzbL3PY1V5Rnt/XktWfhitOuTCPwz/4nK8LOdGt5F+D1ttG3a9mA77YkqdTWnjiG6sYWvDFhYzJQTkVYw==}
+  /@fontsource-variable/source-serif-4@6.0.1:
+    resolution: {integrity: sha512-+LXvXcLgNWzHAucVg1A5Xf8v0Spq46JuVbHgyUxX6nisf1rdz2oFjdLKznTJWewmmV8D8qF6Hf+mAJVNA7b4eQ==}
     dev: false
 
   /@fontsource/opendyslexic@5.2.5:
