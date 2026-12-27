@@ -160,12 +160,11 @@ html.dark body, .dark .masthead { background-blend-mode: screen; }
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0 clamp(.875rem, 4vw, 1.75rem);
+  gap: .5rem;
   margin-top: 1rem;
-  font-size: .925rem;
 }
-.profiles a { display: flex; align-items: center; gap: .35rem; min-height: 44px; text-decoration: none; }
-.profiles a:hover { text-decoration: underline; }
+.profiles a { display: grid; place-items: center; width: 44px; height: 44px; }
+.profiles a:is(:hover, :focus-visible) svg { color: var(--link); }
 .profiles svg { color: var(--ink); }
 .font-dyslexia .signature { font-size: 1em; }
 .font-dyslexia .interests ul { columns: 1; }
@@ -191,7 +190,6 @@ html.dark body, .dark .masthead { background-blend-mode: screen; }
   .post-cover { width: 110%; max-width: none; margin-inline: -5%; }
   .font-standard .colophon blockquote { font-size: 1.18rem; }
   .font-dyslexia .writing-heading { flex-wrap: wrap; }
-  .font-dyslexia .profiles { font-size: .875rem; }
   .font-dyslexia .post-entry h3 { font-size: 1.08rem; }
 }
 @media (prefers-reduced-motion: reduce) {
