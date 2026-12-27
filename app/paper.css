@@ -90,9 +90,8 @@ html { scroll-padding-top: 6rem; }
 }
 .intro p, .interests p { margin: 0; line-height: 1.56; }
 .intro p + p { margin-top: 1rem; }
-.sketch { mix-blend-mode: multiply; }
-.dark .sketch { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; opacity: .91; }
-.castle { width: 100%; height: auto; }
+.castle { width: 100%; height: auto; color: #111; }
+.dark .castle { color: #f6efdf; }
 .ruled { position: relative; }
 .ruled::before {
   content: "";
@@ -171,7 +170,7 @@ html { scroll-padding-top: 6rem; }
   .masthead nav { min-height: 4.6rem; gap: 1.25rem; }
   .intro { grid-template-columns: 1fr; padding-block: 2rem; }
   .intro h1, .archive-title h1 { font-size: clamp(2rem, 10.5vw, 3.25rem); }
-  .castle { width: min(72%, 17rem); margin: 2rem auto 0; }
+  .intro .castle { width: min(72%, 17rem); margin: 2rem auto 0; }
   .interests ul { columns: 1; }
   .colophon { flex-direction: column; text-align: center; }
   .interests, .writing, .colophon { padding-block: 2rem; }

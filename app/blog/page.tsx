@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Castle } from "@/app/components/castle";
 import { BlogPosts } from "@/app/components/posts";
 
 export const metadata = {
@@ -11,7 +11,7 @@ export default function BlogPage() {
     <div className="paper-width archive">
       <div className="archive-title">
         <h1 className="underlined">Blog</h1>
-        <Image src="/images/hogwarts.webp" className="sketch castle" width={1254} height={1254} alt="" unoptimized />
+        <Castle decorative />
       </div>
       <section className="ruled" aria-label="All posts">
         <BlogPosts />
