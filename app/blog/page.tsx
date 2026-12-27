@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { BlogPosts } from "@/app/components/posts";
 
 export const metadata = {
@@ -7,13 +8,14 @@ export const metadata = {
 
 export default function BlogPage() {
   return (
-    <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-14 pb-16">
-      <section className="animate-fade-blur">
-        <h1 className="text-2xl font-semibold mb-4 mt-6 text-foreground">
-          blog
-        </h1>
+    <div className="paper-width archive">
+      <div className="archive-title">
+        <h1 className="underlined">Blog</h1>
+        <Image src="/images/books.webp" className="sketch books" width={600} height={400} alt="" unoptimized />
+      </div>
+      <section className="ruled" aria-label="All posts">
         <BlogPosts />
       </section>
-    </main>
+    </div>
   );
 }

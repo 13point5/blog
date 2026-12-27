@@ -1,16 +1,17 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./paper.css";
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
   --background-card: oklch(1 0 0);
   --background-alt: oklch(0.92 0 0);
-  --foreground-muted: oklch(0.55 0 0);
-  --link: oklch(0.53 0.18 257);
-  --link-hover: oklch(0.48 0.2 257);
+  --foreground-muted: #6c6155;
+  --link: #993a24;
+  --link-hover: #742712;
   --accent: oklch(0.97 0 0);
-  --accent-light: oklch(0.9 0 0);
+  --accent-light: #e9cbb4;
   --border: oklch(0.82 0 0);
   --radius: 0.625rem;
 
@@ -20,8 +21,8 @@
   --code-highlight: oklch(0.92 0 0);
   --code-line-number: oklch(0.6 0 0);
   --code-border: oklch(0.88 0 0);
-  --background: #f2f2f2;
-  --foreground: oklch(0.2 0 0);
+  --background: #f9f5eb;
+  --foreground: #29241f;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
@@ -108,31 +109,24 @@ html {
 }
 
 body {
-  font-family: var(--font-geist), system-ui, sans-serif;
-  font-size: 16px;
-  line-height: 1.7;
+  font-size: 1.1875rem;
+  line-height: 1.55;
+  background-image: url("/paper.svg");
 }
 
-/* Font family classes - applied to html element */
-html.font-sans,
-html.font-sans body,
-html.font-sans *:not(code):not(pre):not(pre *):not(.katex):not(.katex *) {
-  font-family: var(--font-geist), system-ui, sans-serif;
+html.font-serif body {
+  font-family: "Newsreader Variable", Georgia, serif;
 }
 
-html.font-dyslexia,
-html.font-dyslexia body,
-html.font-dyslexia *:not(code):not(pre):not(pre *):not(.katex):not(.katex *) {
+html.font-sans body {
+  font-family: "Geist Variable", system-ui, sans-serif;
+  font-size: 1.0625rem;
+}
+
+html.font-dyslexia body {
   font-family: "OpenDyslexic", sans-serif;
-}
-
-/* Utility classes for individual elements */
-.font-sans {
-  font-family: var(--font-geist), system-ui, sans-serif !important;
-}
-
-.font-dyslexia {
-  font-family: "OpenDyslexic", sans-serif !important;
+  font-size: 1rem;
+  line-height: 1.85;
 }
 
 /* Ensure code always uses monospace */
@@ -215,7 +209,9 @@ samp {
 .link-default {
   color: var(--link);
   font-weight: 500;
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 0.17em;
+  text-decoration-thickness: 1px;
   transition: color 0.2s ease;
 }
 
@@ -249,13 +245,13 @@ samp {
 }
 
 .dark {
-  --background: oklch(0.23 0 0);
-  --foreground: oklch(0.95 0 0);
+  --background: #221f1c;
+  --foreground: #f6efdf;
   --background-card: oklch(0.27 0 0);
   --background-alt: oklch(0.3 0 0);
-  --foreground-muted: oklch(0.7 0 0);
-  --link: oklch(0.76 0.14 257);
-  --link-hover: oklch(0.82 0.13 257);
+  --foreground-muted: #c4b9a9;
+  --link: #ffac88;
+  --link-hover: #ffcfb9;
   --accent: oklch(0.32 0 0);
   --accent-light: oklch(0.3 0 0);
   --border: oklch(1 0 0 / 15%);

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CustomMDX } from "@/app/components/mdx";
 import { formatDate, getBlogPosts } from "@/app/blog/utils";
@@ -58,8 +59,9 @@ export default async function BlogPost({
   }
 
   return (
-    <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-14 pb-16">
-      <article className="prose prose-lg animate-fade-blur">
+    <div className="paper-width reading">
+      <Link className="link-default" href="/blog">All posts</Link>
+      <article className="prose">
         <script
           type="application/ld+json"
           suppressHydrationWarning
@@ -74,11 +76,11 @@ export default async function BlogPost({
             }),
           }}
         />
-        <h1 className="text-3xl font-semibold mb-4 mt-8 text-foreground text-center">
+        <h1 className="article-title">
           {post.metadata.title}
         </h1>
-        <div className="flex items-center justify-center gap-2 text-sm text-foreground-muted mb-6">
-          <time>{formatDate(post.metadata.publishedAt)}</time>
+        <div className="byline">
+          <time dateTime={post.metadata.publishedAt}>{formatDate(post.metadata.publishedAt)}</time>
           {post.metadata.author && (
             <>
               <span>•</span>
@@ -101,6 +103,6 @@ export default async function BlogPost({
 
         <CustomMDX source={post.content} />
       </article>
-    </main>
+    </div>
   );
 }

@@ -1,21 +1,11 @@
-import WorkSection from "./components/work-section";
 import Bio from "@/content/bio.mdx";
+import WorkSection from "./components/work-section";
 
 export default function Home() {
   return (
-    <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-14 pb-25 flex flex-col">
-      {/* Hero Section */}
-      <section className="animate-fade-blur">
-        <Bio />
-      </section>
-
-      {/* Blog Section */}
+    <div className="paper-width home">
+      <Bio />
       <WorkSection />
-
-      {/* Contact Section */}
-      {/* <section id="contact" className="animate-fade-blur animation-delay-200">
-        <Contact />
-      </section> */}
-    </main>
+    </div>
   );
 }
