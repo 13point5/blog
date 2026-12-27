@@ -24,7 +24,7 @@ export function Header() {
     <header className={hidden ? "masthead tucked" : "masthead"}>
       <nav aria-label="Main" className="paper-width">
         <Link href="/" className="signature" aria-label="Sriraam, home">
-          Sriraam<span>.</span>
+          Sriraam
         </Link>
         <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>
           Home

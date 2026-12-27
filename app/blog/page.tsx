@@ -1,4 +1,3 @@
-import { Castle } from "@/app/components/castle";
 import { BlogPosts } from "@/app/components/posts";
 
 export const metadata = {
@@ -9,11 +8,8 @@ export const metadata = {
 export default function BlogPage() {
   return (
     <div className="paper-width archive">
-      <div className="archive-title">
-        <h1 className="underlined">Blog</h1>
-        <Castle decorative />
-      </div>
-      <section className="ruled" aria-label="All posts">
+      <h1>Blog</h1>
+      <section aria-label="All posts">
         <BlogPosts />
       </section>
     </div>
