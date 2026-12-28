@@ -500,5 +500,106 @@
       ],
       "resume_requires": "Do not restart from the old startup approval alone. Resolve the current judge-alignment failure with fresh representative artwork validation, matching hashes and passing art controls; preserve all previous failures. Technical training remains blocked."
     }
-  ]
+  ],
+  "fresh_calibration_attempts": [
+    {
+      "checked_at": "2026-12-28T11:40:00.314509+00:00",
+      "kind": "fresh_current_policy_diagnostic",
+      "report": "art-runs/fresh-art-calibration-20261228/report.json",
+      "decision": "halted_reviewer_reliability",
+      "training_updates": 0,
+      "briefs": 16,
+      "themes": 8,
+      "attempts": 80,
+      "valid": 80,
+      "group_size": 5,
+      "planned_blind_pairs": 32,
+      "reviewers_completed": 9,
+      "reviewer_checks": {
+        "group-1-a": {
+          "controls_correct": 3,
+          "controls_total": 3,
+          "order_consistent": true
+        },
+        "group-1-b": {
+          "controls_correct": 3,
+          "controls_total": 3,
+          "order_consistent": true
+        },
+        "group-2-a": {
+          "controls_correct": 3,
+          "controls_total": 3,
+          "order_consistent": true
+        },
+        "group-2-b": {
+          "controls_correct": 3,
+          "controls_total": 3,
+          "order_consistent": true
+        },
+        "group-3-a": {
+          "controls_correct": 2,
+          "controls_total": 3,
+          "order_consistent": true
+        },
+        "group-3-b": {
+          "controls_correct": 3,
+          "controls_total": 3,
+          "order_consistent": true
+        },
+        "group-4-a": {
+          "controls_correct": 2,
+          "controls_total": 3,
+          "order_consistent": true
+        },
+        "group-4-b": {
+          "controls_correct": 3,
+          "controls_total": 3,
+          "order_consistent": true
+        },
+        "group-5-a": {
+          "controls_correct": 3,
+          "controls_total": 3,
+          "order_consistent": true
+        }
+      },
+      "failed_reviewers": [
+        "group-3-a",
+        "group-4-a"
+      ],
+      "api_controls_passed": true,
+      "api_control_calls": 120,
+      "api_groups_completed": 2,
+      "api_groups_planned": 16,
+      "api_grading_call_totals": null,
+      "api_alignment": null,
+      "notes": [
+        "No original reviewer or failed drawing was replaced.",
+        "Incomplete API grading call totals are unknown, not zero; no alignment score is inferred from the partial run.",
+        "Fresh briefs explicitly repeated the simple-sketch style and yielded sparser art than the earlier held-out set; they cannot erase the earlier harder-brief failure."
+      ]
+    }
+  ],
+  "presentation_control_test": {
+    "report": "art-runs/presentation-check-20261228/report.json",
+    "passed": false,
+    "kind": "delivery_controls_only",
+    "total_judgments": 16,
+    "correct": 15,
+    "reviewers": {
+      "a": {
+        "correct": 8,
+        "total": 8,
+        "reverse_consistent": true
+      },
+      "b": {
+        "correct": 7,
+        "total": 8,
+        "reverse_consistent": false
+      }
+    },
+    "method": "Both candidates displayed together in a single HTML-rendered screenshot, with labels outside the original artwork.",
+    "failure": "One reviewer called both panels blank in the reversed book-versus-blank pair, although the screenshot visibly contains the book.",
+    "training_resume_approved": false,
+    "artistic_alignment_measured": false
+  }
 }
