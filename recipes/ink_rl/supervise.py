@@ -248,8 +248,8 @@ def main():
                             name=f'{config.get("run_prefix","full-run")}-{number:03d}'
                         target=root/name
                         command=['recipes.ink_rl.run','train',*common,'--steps',str(config['steps']),
-                            '--prompts-per-step','8','--group-size','5','--group-concurrency','4',
-                            '--concurrency','24','--verifier-repeats',str(config.get('verifier_repeats',2)),'--uncertainty-gate',
+                            '--prompts-per-step','8','--group-size','5','--group-concurrency',str(config.get('group_concurrency',4)),
+                            '--concurrency',str(config.get('concurrency',24)),'--verifier-repeats',str(config.get('verifier_repeats',2)),'--uncertainty-gate',
                             '--judge-protocol',protocol,
                             '--checkpoint-every','8','--keep-checkpoints','4','--evaluate-checkpoints',
                             '--eval-limit','10','--baseline-dir',str(base),'--wait-for-baseline',

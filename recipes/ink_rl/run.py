@@ -298,6 +298,7 @@ async def train(args, access):
                   judge_prompt_hash=protocol_hash(getattr(args,'judge_protocol','v1')),
                   checkpoint_every=getattr(args, "checkpoint_every", 4),
                   prompts_per_step=getattr(args,"prompts_per_step",1),
+                  concurrency=args.concurrency,group_concurrency=getattr(args,'group_concurrency',2),
                   keep_checkpoints=getattr(args,"keep_checkpoints",0))
     write_json(root / "config.json", config)
     write_json(root / "preflight.json", access)
@@ -730,9 +731,9 @@ def main():
     if args.checkpoint_every is None:
         args.checkpoint_every = 4 if args.dataset == "pilot" else 32
     if not (1 <= args.steps <= (24 if args.dataset == "pilot" else 800) and 2 <= args.group_size <= 5
-            and 1 <= args.concurrency <= 24 and 512 <= args.max_tokens <= 16384
+            and 1 <= args.concurrency <= 64 and 512 <= args.max_tokens <= 16384
             and 1 <= args.prompts_per_step <= 8 and 1 <= args.group_concurrency <= 8):
-        parser.error("limits: pilot steps 1–24 (v2 up to 800), group size 2–5, concurrency 1–24, tokens 512–16384, prompts per step 1–8")
+        parser.error("limits: pilot steps 1–24 (expanded up to 800), group size 2–5, concurrency 1–64, tokens 512–16384, prompts per step 1–8")
     if args.checkpoint_every < 1:
         parser.error("checkpoint interval must be positive")
     max_repeats=8 if protocol_spec(args.judge_protocol)['mode']=='pointwise' else 3

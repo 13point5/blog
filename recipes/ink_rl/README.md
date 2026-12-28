@@ -140,15 +140,29 @@ modifiers; training and held-out reference IDs and URLs are also disjoint.
 .venv-ink/bin/python -m recipes.ink_rl.run baseline --dataset v3 --max-tokens 16384 \
   --out art-runs/pinterest-baseline
 
-# Validate the frozen judge on controls not used to write its prompt.
-.venv-ink/bin/python -m recipes.ink_rl.judge_audit \
-  --fixtures recipes/ink_rl/fixtures/lowtemp-validation --out art-runs/judge-lowtemp-validation.json \
-  --judge-protocol ink-pointwise-lowtemp-v1 --aggregation-repeats 8 --key-file "$TINKER_API_KEY_FILE"
+# Audit the actual eight-grade reward on all three fixed sets.
+for fixture_pair in validation:challenge final-validation:challenge2 lowtemp-validation:validation; do
+  .venv-ink/bin/python -m recipes.ink_rl.judge_audit \
+    --fixtures "recipes/ink_rl/fixtures/${fixture_pair%:*}" \
+    --out "art-runs/judge-production-${fixture_pair#*:}.json" \
+    --judge-protocol ink-pointwise-lowtemp-v1 --aggregation-repeats 8 \
+    --key-file "$TINKER_API_KEY_FILE" || break
+done
+.venv-ink/bin/python -m recipes.ink_rl.judge_audit --precision \
+  --fixtures recipes/ink_rl/fixtures/lowtemp-validation \
+  --out art-runs/judge-lowtemp-precision.json --judge-protocol ink-pointwise-lowtemp-v1 \
+  --key-file "$TINKER_API_KEY_FILE"
 
-# After the supervisor verifies all challenge and fresh control reports and the precision diagnostic,
-# it writes judge-startup-pointwise.json and launches this fresh experiment:
+# Copy these templates only when creating a NEW experiment; edit paths as needed.
+cp recipes/ink_rl/full-job.example.json art-runs/full-job.json
+cp recipes/ink_rl/full-dashboard.example.json art-runs/full-dashboard.json
+.venv-ink/bin/python -m recipes.ink_rl.supervise --config art-runs/full-job.json
+
+# The supervisor verifies all challenge/fresh reports and the ranking diagnostic.
+# It writes judge-startup-pointwise.json and launches the following equivalent
+# command itself. Do not also start a second trainer manually:
 .venv-ink/bin/python -m recipes.ink_rl.run train --dataset v3 --steps 800 \
-  --prompts-per-step 8 --group-size 5 --group-concurrency 4 --concurrency 24 \
+  --prompts-per-step 8 --group-size 5 --group-concurrency 8 --concurrency 48 \
   --max-tokens 16384 --verifier-repeats 8 --uncertainty-gate \
   --judge-protocol ink-pointwise-lowtemp-v1 \
   --judge-fixtures recipes/ink_rl/fixtures/lowtemp-validation \
@@ -197,8 +211,9 @@ candidates (`--resume-baseline`). Partial evaluations use `--resume-evaluation`.
 ```
 
 Evaluation gives base and trained models **two samples each** for every held-out
-prompt at the same token limit, effort and seeds. It scores the combined group
-without telling the verifier which model produced each candidate. Inspect
+prompt at the same token limit, effort and seeds. The pilot scores a combined
+group; the full pointwise recipe grades images independently. Neither tells the
+verifier which model produced a candidate. Inspect
 validity and *all* rewards, not only the best examples. The judge is frozen but
 from the same model family, so this is a useful diagnostic, not an independent
 benchmark or a substitute for your visual preferences. A 12-step pilot may
@@ -206,7 +221,8 @@ regress; select a checkpoint only after looking at the held-out gallery.
 The paired pilot regraded cached base images against new opponents, so its base
 scores vary. The pointwise full recipe caches base grades under the fixed judge
 configuration as well as base drawings; new checkpoint candidates cannot change
-them. Both arms use eight independently sampled grades per criterion.
+them. Both base and trained full-run samples use eight independently sampled
+grades per criterion.
 Use `--eval-limit 4` for a fixed progress probe, and omit it for the full split.
 Use the same dataset version consistently for baseline and evaluation. Cache settings
 and the complete held-out prompt list must match exactly. Failed base samples
@@ -284,8 +300,11 @@ resumes durable checkpoints after transient failures, repeats precision audits,
 checks free pricing hourly, and exports final/best adapters at completion. Judge,
 configuration and billing failures require review. Recovery is bounded; it cannot
 keep Cloud awake or restart itself after the host stops. Use the same command on
-wake to recover. `--stop` records a persistent stop request. The config contains
-secret-file paths, never secret values, and stays outside Git.
+wake to recover. `--stop` records a persistent stop request. The live config contains
+secret-file paths, never secret values, and stays outside Git. The committed
+`full-job.example.json` and `full-dashboard.example.json` use this Cloud
+workspace's paths and public URL; adjust them when reproducing elsewhere.
+Copy them only for a new run so existing progress is not overwritten.
 
 Save a portable copy for later. It embeds the measured data and drawings in one
 HTML file, works without a server, and makes no API requests:
