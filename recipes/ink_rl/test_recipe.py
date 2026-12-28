@@ -97,6 +97,40 @@ def test_no_invented_score_for_single_valid_drawing():
     assert rewards == [0, .1]
 
 
+def test_duplicate_images_cannot_receive_different_rewards():
+    drawings = [SimpleNamespace(png=b"same image")] * 4
+    rewards, metadata = asyncio.run(rewards_for(None, "test", drawings))
+    assert rewards == [.1] * 4
+    assert metadata["unique_groups"] == [[0, 1, 2, 3]]
+
+
+def test_sampler_uses_a_distinct_reproducible_seed_per_candidate(tmp_path):
+    from .run import sample
+    import tinker
+
+    seeds = []
+
+    class Sampler:
+        async def sample(self, prompt, num_samples, sampling_params):
+            assert num_samples == 1
+            seeds.append(sampling_params.seed)
+            return SimpleNamespace(sequences=[SimpleNamespace(tokens=[1], stop_reason="stop")])
+
+    class Renderer:
+        def build_generation_prompt(self, *args, **kwargs):
+            return tinker.ModelInput.from_ints([1])
+
+        def get_stop_sequences(self):
+            return [2]
+
+        def parse_response(self, tokens):
+            return {"role": "assistant", "content": drawing()}, SimpleNamespace(is_stop_sequence=True)
+
+    item = dict(id="seed-test", kind="icon", prompt="Draw a book")
+    asyncio.run(sample(Sampler(), Renderer(), item, 4, 2048, 18, tmp_path, "test"))
+    assert seeds == [1800, 1801, 1802, 1803]
+
+
 def test_free_price_and_storage_guards():
     row = dict(tinker_id=FREE_MODEL, prefill="$0.00", cached_prefill="$0.00",
                sample="$0.00", train="$0.00")
@@ -112,7 +146,8 @@ def test_free_price_and_storage_guards():
         enforce_free_storage(storage)
 
 
-def test_offline_training_update_and_resumable_checkpoint(tmp_path, monkeypatch):
+@pytest.mark.parametrize("scores, updates", [([.2, .8], 1), ([.5, .5], 0)])
+def test_offline_training_update_and_resumable_checkpoint(tmp_path, monkeypatch, scores, updates):
     """Exercise the trainer boundary without a credential or any network call."""
     from . import run
     import tinker
@@ -152,19 +187,23 @@ def test_offline_training_update_and_resumable_checkpoint(tmp_path, monkeypatch)
             assert model == FREE_MODEL
             return completed(Client())
 
+        def close(self, status):
+            calls.append(("close", status))
+            return completed(None)
+
     class FakeVerifier:
         def __init__(self, **kwargs):
             pass
 
         async def score(self, request, images):
-            return [.2, .8], []
+            return scores, []
 
         def close(self):
             pass
 
     async def fake_sample(sampler, renderer, item, count, tokens, seed, root, source):
         seqs = [SimpleNamespace(tokens=[20, 21], logprobs=[-1., -2.])] * count
-        drawings = [SimpleNamespace(png=b"local fixture")] * count
+        drawings = [SimpleNamespace(png=f"fixture {i}".encode()) for i in range(count)]
         records = [(root / str(i), dict(valid=True, source="offline test")) for i in range(count)]
         return tinker.ModelInput.from_ints([10, 11]), seqs, drawings, records
 
@@ -176,9 +215,12 @@ def test_offline_training_update_and_resumable_checkpoint(tmp_path, monkeypatch)
     args = SimpleNamespace(out=str(tmp_path), steps=1, group_size=2, seed=17,
                            max_tokens=8192, resume=None, concurrency=1)
     asyncio.run(run.train(args, {}))
-    assert calls == [("backward", "importance_sampling", 2), ("optimizer", 4e-5)]
+    expected = [("backward", "importance_sampling", 2), ("optimizer", 4e-5)] if updates else []
+    assert calls == expected + [("close", "success")]
     manifest = json.loads((tmp_path / "checkpoint.json").read_text())
-    assert manifest["step"] == manifest["optimizer_steps"] == 1
+    assert manifest["step"] == 1
+    assert manifest["optimizer_steps"] == updates
     assert manifest["model"] == FREE_MODEL
     assert "sampler_weights" in manifest["sampler_path"]
-    assert json.loads((tmp_path / "status.json").read_text())["status"] == "complete"
+    status = "complete" if updates else "no_learning_signal"
+    assert json.loads((tmp_path / "status.json").read_text())["status"] == status

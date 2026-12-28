@@ -74,9 +74,16 @@ class Verifier:
         if len(images) < 2:
             raise ValueError("visual scoring requires at least two valid candidates")
 
+        completed = 0
+        total = len(images) * (len(images) - 1) * len(CRITERIA)
+
         async def one(a, b, criterion):
+            nonlocal completed
             async with self.semaphore:
                 scores = await asyncio.to_thread(self.compare, request, images[a], images[b], criterion)
+            completed += 1
+            if completed % 6 == 0 or completed == total:
+                print(f"Verifier comparisons: {completed}/{total}", flush=True)
             return dict(a=a, b=b, criterion=criterion[0], scores=scores)
 
         jobs = [one(a, b, criterion) for i, j in combinations(range(len(images)), 2)

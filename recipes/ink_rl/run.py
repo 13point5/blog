@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
+import hashlib
 import html
 import json
 import math
@@ -61,7 +63,7 @@ def preflight():
     caps = rest.get_server_capabilities().result()
     if FREE_MODEL not in {m.model_name for m in caps.supported_models}:
         raise RuntimeError("Free model not available to this account; refusing paid fallback")
-    storage = enforce_free_storage(rest.get_current_checkpoint_storage_usage().result())
+    storage = enforce_free_storage(tinker.AdminClient().get_current_checkpoint_storage_usage().result())
     return dict(model=FREE_MODEL, pricing=pricing, storage=storage,
                 checked_at=datetime.now(timezone.utc).isoformat())
 
@@ -123,11 +125,16 @@ async def sample(sampler, renderer, item, count, max_tokens, seed, root, source)
     prompt = renderer.build_generation_prompt([
         {"role": "system", "content": prompts.system_prompt(item["kind"])},
         {"role": "user", "content": item["prompt"]}], effort=0.7)
-    result = await sampler.sample(prompt=prompt, num_samples=count,
-        sampling_params=tinker.SamplingParams(max_tokens=max_tokens, seed=seed,
+    print(f"Sampling {count} {source} drawings: {item['id']}", flush=True)
+    # The native API can reuse a request's explicit seed for all its samples.
+    # Separate seeded requests make the group diverse and reproducible.
+    results = await asyncio.gather(*(sampler.sample(prompt=prompt, num_samples=1,
+        sampling_params=tinker.SamplingParams(max_tokens=max_tokens, seed=seed * 100 + i,
                                               temperature=1, stop=renderer.get_stop_sequences()))
+        for i in range(count)))
+    sequences = [result.sequences[0] for result in results]
     drawings, records = [], []
-    for i, sequence in enumerate(result.sequences):
+    for i, sequence in enumerate(sequences):
         folder = root / item["id"] / f"{source}-{i:02d}"
         record = dict(prompt=item["prompt"], source=source, valid=False)
         drawing = None
@@ -146,20 +153,29 @@ async def sample(sampler, renderer, item, count, max_tokens, seed, root, source)
         write_json(folder / "record.json", record)
         drawings.append(drawing)
         records.append((folder, record))
-    return prompt, result.sequences, drawings, records
+    print(f"Rendered {sum(d is not None for d in drawings)}/{len(drawings)} valid drawings", flush=True)
+    return prompt, sequences, drawings, records
 
 
 async def rewards_for(verifier, request, drawings):
     valid = [i for i, drawing in enumerate(drawings) if drawing is not None]
     rewards, verdicts = [0.0] * len(drawings), []
-    if len(valid) >= 2:
-        scores, verdicts = await verifier.score(request, [drawings[i].png for i in valid])
-        for index, score in zip(valid, scores):
-            rewards[index] = 0.1 + 0.9 * score
+    unique = {}
+    for index in valid:
+        digest = hashlib.sha256(drawings[index].png).hexdigest()
+        unique.setdefault(digest, []).append(index)
+    groups = list(unique.values())
+    if len(groups) >= 2:
+        print(f"Scoring {len(groups)} distinct drawings in both orders on three criteria", flush=True)
+        scores, verdicts = await verifier.score(request, [drawings[g[0]].png for g in groups])
+        for indices, score in zip(groups, scores):
+            for index in indices:
+                rewards[index] = 0.1 + 0.9 * score
     elif valid:
         # One valid output earns only the schema/render gate, no invented visual score.
-        rewards[valid[0]] = 0.1
-    return rewards, dict(valid_indices=valid, comparisons=verdicts)
+        for index in valid:
+            rewards[index] = 0.1
+    return rewards, dict(valid_indices=valid, unique_groups=groups, comparisons=verdicts)
 
 
 async def checkpoint(client, root, step, config, updates):
@@ -203,11 +219,13 @@ async def train(args, access):
         client = await service.create_training_client_from_state_with_optimizer(
             previous["state_path"], base_model=FREE_MODEL)
     else:
+        print("Creating the free-tier LoRA training client", flush=True)
         client = await service.create_lora_training_client(FREE_MODEL, rank=32, seed=args.seed)
     renderer = get_renderer("tml_v0", get_tokenizer(FREE_MODEL))
     verifier = Verifier(concurrency=args.concurrency)
     pool = prompts.dataset("train")
     step = start
+    session_status = "errored"
     try:
         for step in range(start + 1, args.steps + 1):
             order = list(pool)
@@ -221,6 +239,7 @@ async def train(args, access):
             advantages = centered_advantages(rewards)
             updated = any(abs(a) > 1e-8 for a in advantages)
             if updated:
+                print(f"Applying optimizer update at step {step}", flush=True)
                 data = [make_datum(prompt.to_ints(), sequence, advantage)
                         for sequence, advantage in zip(sequences, advantages)]
                 forward = client.forward_backward(data, loss_fn="importance_sampling")
@@ -242,6 +261,7 @@ async def train(args, access):
                 await checkpoint(client, root, step, config, updates)
         write_json(root / "status.json", dict(status="complete" if updates else "no_learning_signal",
                                               step=step, optimizer_steps=updates))
+        session_status = "success"
     except BaseException:
         # Previously saved state remains resumable. Do not label a failed run complete.
         write_json(root / "status.json", dict(status="interrupted", attempted_step=step,
@@ -250,6 +270,8 @@ async def train(args, access):
     finally:
         verifier.close()
         gallery(root)
+        with contextlib.suppress(Exception):
+            await service.close(session_status)
 
 
 async def verify_checkpoint(path):
@@ -332,9 +354,24 @@ async def generate(args):
         gallery(root)
 
 
+def export(args):
+    from tinker_cookbook import weights
+
+    if not args.checkpoint:
+        raise ValueError("export needs --checkpoint checkpoint.json")
+    manifest = json.loads(Path(args.checkpoint).read_text())
+    asyncio.run(verify_checkpoint(manifest["sampler_path"]))
+    root = Path(args.out)
+    if root.exists() and any(root.iterdir()):
+        raise ValueError("choose an empty adapter output directory")
+    weights.download(tinker_path=manifest["sampler_path"], output_dir=str(root))
+    write_json(root / "training-manifest.json", manifest)
+    print(f"Downloaded adapter to {root}", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("plan", "preflight", "train", "evaluate", "generate", "gallery"))
+    parser.add_argument("command", choices=("plan", "preflight", "train", "evaluate", "generate", "export", "gallery"))
     parser.add_argument("--out", default="art-runs/ink-pilot")
     parser.add_argument("--key-file", default=os.environ.get("TINKER_API_KEY_FILE"))
     parser.add_argument("--steps", type=int, default=12)
@@ -370,6 +407,8 @@ def main():
             asyncio.run(train(args, access))
         elif args.command == "evaluate":
             asyncio.run(evaluate(args))
+        elif args.command == "export":
+            export(args)
         else:
             asyncio.run(generate(args))
     except KeyboardInterrupt:

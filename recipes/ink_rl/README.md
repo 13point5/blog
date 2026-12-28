@@ -6,10 +6,12 @@ It learns to emit the same `{viewBox, strokes, description}` data used by
 [`PostArt`](../../app/components/post-art.tsx) and
 [`lib/art/posts.mjs`](../../lib/art/posts.mjs).
 
-**Current result:** local validation and training-loop tests pass. Tinker returns
-HTTP 402 for the supplied account, so no sampling, optimizer update, or trained
-checkpoint has been produced. A positive prepaid balance is required even for
-free-tier usage. The key is not part of this repository.
+**Current result:** the live free-tier smoke test produced four valid distinct
+drawings, scored them with the visual verifier, applied an optimizer update,
+and saved resumable training state and sampler weights. Account access and free
+checkpoint storage are verified. The local suite has 22 passing tests. See
+[experiment results](RESULTS.md) for the measured run status. The key is not
+part of this repository.
 
 ## Can we use OpenVerify as-is?
 
@@ -94,6 +96,12 @@ pipeline/learning experiment, **not** a reproduction of the 800-step paper or
 a promise of useful improvement. A full-rate wall-clock estimate needs a live
 smoke run; free-tier queuing can dominate runtime.
 
+Candidates use separate single-sample API calls with distinct reproducible
+seeds. The live smoke test found that an explicit seed shared by a multi-sample
+request can return identical candidates. Exact duplicate rendered images now
+receive the same reward and are scored only once, so verifier noise cannot
+create artificial preference differences between identical drawings.
+
 There are 48 training prompts and 12 held-out prompts, with disjoint subjects
 and both cover and icon formats. Failed/truncated/blank/out-of-bounds outputs
 receive zero. Valid images earn `0.1 + 0.9 * visual_score`. If only one candidate
@@ -136,11 +144,18 @@ Keep the selected JSON as build-time data and render it using the site's normal
 needs to run in the visitor's browser. This recipe does not change live artwork
 or deploy the website.
 
-Before the pilot checkpoint expires, download the chosen adapter using
-[Tinker's checkpoint tools](https://tinker-docs.thinkingmachines.ai/tinker/checkpoints-and-weights/),
-or deliberately change its TTL. Adapter export/serving has not been exercised
-because account access is blocked; a sampler path alone is not a downloaded
-standalone model.
+Before the pilot checkpoint expires, download the chosen adapter:
+
+```bash
+.venv-ink/bin/python -m recipes.ink_rl.run export \
+  --checkpoint art-runs/pilot/checkpoint.json --out art-runs/adapter
+```
+
+This uses [Tinker's checkpoint tools](https://tinker-docs.thinkingmachines.ai/tinker/checkpoints-and-weights/)
+to download the adapter and its configuration, along with the training manifest.
+It requires the original Inkling 2 Mini base model for local inference; a LoRA
+adapter alone is not a standalone full model. Export/serving validation status
+is recorded in the experiment results.
 
 ## Research notes and sources
 
