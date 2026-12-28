@@ -667,5 +667,24 @@
     "training_updates": 0,
     "cause_proven": false,
     "conclusion": "Immediate case-bound recording and unique neutral screenshot captions did not resolve the perception error. No artistic calibration or training resume is approved. Earlier failures remain unchanged."
+  },
+  "human_preference_collection": {
+    "status": "awaiting_human_preferences",
+    "url": "https://ink-lab-training.safe-goby-3186.chatgpt.site/review",
+    "packet": "art-runs/human-preferences-v1/private-manifest.json",
+    "human_report": "art-runs/human-preferences-v1/human-report.json",
+    "artwork_pairs": 16,
+    "themes": 8,
+    "fixed_controls": 3,
+    "reversed_repeats": 1,
+    "split": "development_only",
+    "source_cohorts": {
+      "active_prompt_distribution": 8,
+      "explicit_simple_style_development": 8
+    },
+    "no_new_generation": true,
+    "training_resume_approved": false,
+    "artistic_alignment_measured": false,
+    "note": "Votes are private per signed-in reviewer. Preserve first choices and revisions. This development round cannot erase previous failures or authorize resume; independent representative validation is still required."
   }
 }
