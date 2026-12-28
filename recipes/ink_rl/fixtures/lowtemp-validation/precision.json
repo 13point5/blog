@@ -1,0 +1,10 @@
+{
+  "prompt": "Draw an owl perched on three uneven books. Format: icon. A compact, simple icon that remains recognizable at 56 pixels. Keep the main silhouette and one meaningful overlap; remove feather-like or surface texture that would blur at icon size.",
+  "images": [
+    "precision-0.png",
+    "precision-1.png",
+    "precision-2.png",
+    "precision-3.png",
+    "precision-4.png"
+  ]
+}

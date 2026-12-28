@@ -6,14 +6,21 @@ It learns to emit the same `{viewBox, strokes, description}` data used by
 [`PostArt`](../../app/components/post-art.tsx) and
 [`lib/art/posts.mjs`](../../lib/art/posts.mjs).
 
-**Current result:** the free-tier pilot completed 12 steps and 11 optimizer
-updates, with 38/48 valid drawings. Its rank-32 LoRA adapter was downloaded and
-validated. The live dashboard shows actual rollouts and metrics. The complete
-held-out evaluation improved validity from 18/24 to 22/24 drawings; broader
-drawing-quality improvement remains uncertain. The expanded dataset is ready but
-has not been trained. The local suite has 27 passing tests. See
-[experiment results](RESULTS.md) for measured results and artifact locations.
-The key is not part of this repository.
+The [public Ink lab](https://ink-lab-training.safe-goby-3186.chatgpt.site) separates
+the full experiment, calibration batch and completed pilot. The full budget is
+800 updates × eight briefs × five candidates: **32,000 policy drawings**, one
+training seed. Dataset `v3` contains 256 training / 50 held-out original briefs,
+enriched with features inferred from 12 visually inspected Pinterest references.
+See [reference prompts](PINTEREST_PROMPTS.md) and [judge calibration](JUDGE_EVALUATION.md). The full job is gated on passing
+challenge controls, fresh validation of the eight-grade averaged reward, and repeated-ranking tests; its live status is
+shown publicly, including pauses.
+
+The completed 12-step pilot has a downloaded rank-32 adapter. Its full held-out
+evaluation improved validity from 18/24 to 22/24 drawings; broader quality
+improvement remains uncertain. A separate 40-drawing calibration batch completed
+one update and saved a checkpoint before the reward prompt and dataset changed.
+It is not mixed into the final experiment. See [results](RESULTS.md).
+Credentials remain outside the repository and public dashboard.
 
 ## Can we use OpenVerify as-is?
 
@@ -32,8 +39,11 @@ dataset and watercolor reward conflict with the site's existing SVG art.
 
 This implementation reuses the **method and `llm-verifier` package**, not a
 vendored copy of Paint-RL. It keeps A–T probability-weighted grades, separate
-visual criteria, pairwise comparisons in both orders, and group-centered RL
-advantages. It replaces arbitrary sketch execution with validated path data
+visual criteria and group-centered RL advantages. The original paired protocol
+is available for calibration. It failed an order-bias control on rough ink art,
+so the candidate full recipe uses independently graded single images with eight
+repeats per criterion. Temperature 1 also failed repeat-consistency controls;
+the next candidate freezes temperature 0.3 before fresh validation. This is an adaptation, not the paper's exact tournament. It replaces arbitrary sketch execution with validated path data
 and CPU rasterization, and changes the criteria to subject fidelity, ink craft,
 and web composition. The base model verifies the trainable policy's images;
 the verifier is frozen throughout training.
@@ -113,35 +123,62 @@ briefs, not target images; the policy generates fresh candidates during RL.
 OpenVerify also used 256 training and 50 held-out prompts, but its 800-step run
 generated **32,000 training drawings** (eight prompts × five candidates per
 step). Matching dataset size alone does not reproduce that training budget.
-This runner uses one prompt group per optimizer step. An 800-step v2 run with
-four candidates would generate 3,200 drawings, at most 28,800 judge requests.
-It shuffles the complete prompt pool each epoch without discarding subjects.
+This runner supports up to eight independent prompt groups per optimizer step.
+The full recipe matches that 32,000-drawing budget, with up to 768,000 training
+verifier calls, plus audits and evaluation. Each group's advantages are centered
+separately. The prompt pool is shuffled each epoch without discarding subjects.
+Dataset `v3` retains the exact subject split and adds Pinterest-derived brief
+modifiers; training and held-out reference IDs and URLs are also disjoint.
 
 ```bash
 # Offline: export and inspect the exact briefs and proposed call count.
 .venv-ink/bin/python -m recipes.ink_rl.run dataset --dataset v2 --out art-runs/data-v2
 .venv-ink/bin/python -m recipes.ink_rl.run plan --dataset v2 --steps 800
 
-# Fresh larger experiment; do not mix its split with a resumed pilot.
-.venv-ink/bin/python -m recipes.ink_rl.run train --dataset v2 --steps 800 \
-  --out art-runs/v2
+# Prepare the full dataset and frozen baseline.
+.venv-ink/bin/python -m recipes.ink_rl.run dataset --dataset v3 --out art-runs/dataset-v3
+.venv-ink/bin/python -m recipes.ink_rl.run baseline --dataset v3 --max-tokens 16384 \
+  --out art-runs/pinterest-baseline
+
+# Validate the frozen judge on controls not used to write its prompt.
+.venv-ink/bin/python -m recipes.ink_rl.judge_audit \
+  --fixtures recipes/ink_rl/fixtures/lowtemp-validation --out art-runs/judge-lowtemp-validation.json \
+  --judge-protocol ink-pointwise-lowtemp-v1 --aggregation-repeats 8 --key-file "$TINKER_API_KEY_FILE"
+
+# After the supervisor verifies all challenge and fresh control reports and the precision diagnostic,
+# it writes judge-startup-pointwise.json and launches this fresh experiment:
+.venv-ink/bin/python -m recipes.ink_rl.run train --dataset v3 --steps 800 \
+  --prompts-per-step 8 --group-size 5 --group-concurrency 4 --concurrency 24 \
+  --max-tokens 16384 --verifier-repeats 8 --uncertainty-gate \
+  --judge-protocol ink-pointwise-lowtemp-v1 \
+  --judge-fixtures recipes/ink_rl/fixtures/lowtemp-validation \
+  --initial-audit art-runs/judge-startup-pointwise.json \
+  --checkpoint-every 8 --keep-checkpoints 4 --evaluate-checkpoints --eval-limit 10 \
+  --baseline-dir art-runs/pinterest-baseline --out art-runs/pinterest-run-001
 ```
 
 Failed/truncated/blank/out-of-bounds outputs
-receive zero. Valid images earn `0.1 + 0.9 * visual_score`. If only one candidate
-is valid, it receives just the 0.1 format gate; no visual score is fabricated.
-Constant-reward groups skip the optimizer. `status.json` records the actual
+receive zero. Valid images earn `0.1 + 0.9 * visual_score`. For the paired protocol, a lone valid candidate receives only the 0.1 format gate.
+The pointwise protocol can actually grade a lone valid image; it never invents a score.
+Unresolved differences are reduced by twice their repeat standard error and a
+0.005 floor. Groups with no remaining learning signal skip the optimizer. `status.json` records the actual
 number of optimizer updates, including a `no_learning_signal` outcome.
 
-Persistent checkpoints are saved every four pilot steps (32 for v2) and at the end, with a
-**seven-day TTL**. `checkpoint.json` records both resumable training state and
+Persistent checkpoints default to every four pilot steps (32 for expanded datasets).
+The full command overrides this to eight; step one and the final step are also saved.
+TTL is **seven days for the pilot and fourteen days for expanded runs**.
+`checkpoint.json` records both resumable training state and
 sampler weights. The trainer also saves metrics, comparison scores and a
 `gallery.html`; it does not save model reasoning traces. A failed scoring call
 stops training rather than silently becoming a tie. Resume from the most recent
 saved manifest into a new directory; `--steps` is the total target step count.
 Free storage headroom is rechecked before every persistent checkpoint. The
-runner stops before approaching the free quota; it does not delete unrelated
-checkpoints or silently enable paid storage.
+runner stops before approaching the free quota. With `--keep-checkpoints 4`, it
+retains the last four owned full-run checkpoints and the best probe checkpoint,
+deleting only older paths in this run's saved ledger. Images and metrics stay local.
+Judge prompt hashes, dataset, generation settings and verification repeats must
+match on resume. Baseline recovery preserves failed draws and samples only missing
+candidates (`--resume-baseline`). Partial evaluations use `--resume-evaluation`.
 
 ## Evaluate and generate
 
@@ -166,11 +203,12 @@ validity and *all* rewards, not only the best examples. The judge is frozen but
 from the same model family, so this is a useful diagnostic, not an independent
 benchmark or a substitute for your visual preferences. A 12-step pilot may
 regress; select a checkpoint only after looking at the held-out gallery.
-The cached base drawings stay fixed, but their scores can vary: each checkpoint
-is judged again against a new group of candidates. Compare the trained/base gap
-within each checkpoint; the raw score curve is not an absolute quality scale.
+The paired pilot regraded cached base images against new opponents, so its base
+scores vary. The pointwise full recipe caches base grades under the fixed judge
+configuration as well as base drawings; new checkpoint candidates cannot change
+them. Both arms use eight independently sampled grades per criterion.
 Use `--eval-limit 4` for a fixed progress probe, and omit it for the full split.
-Use `--dataset v2` consistently for a v2 baseline and evaluation. Cache settings
+Use the same dataset version consistently for baseline and evaluation. Cache settings
 and the complete held-out prompt list must match exactly. Failed base samples
 stay in the cache and comparison; they are never silently redrawn.
 
@@ -188,8 +226,10 @@ experiment root to keep separate runs and datasets out of the same chart:
   --baseline-dir art-runs/v2-experiment/base-cache
 ```
 
-The `plan` call count covers training only; progress and final evaluations add
-up to 36 judge requests per brief, plus two trained samples. The cached baseline
+The `plan` call count covers training only. Pointwise progress/final evaluation
+uses 48 judge requests per brief for two trained drawings; base grading costs
+another 48 requests once per brief and is cached. The paired pilot uses up to
+36 judge requests per brief. The cached baseline
 costs two samples per held-out brief once. Training pauses for each evaluation,
 and a failed evaluation leaves the preceding training checkpoint resumable.
 
@@ -215,8 +255,9 @@ never receives an API key. `art-runs/dashboard.json` chooses the experiment:
 The paper-and-ink view includes reward, held-out reward, sampled KL against the
 frozen base, sampled entropy, validity and token count. Scrub training batches
 or checkpoint comparisons; each comparison shows **all two samples per model**.
-The held-out curve always uses the same first four briefs even when the final
-evaluation includes the full split. Full-evaluation drawings remain browseable.
+The held-out curve uses a fixed probe (four pilot briefs, ten full-run briefs)
+even when the final evaluation includes the full split. The first ten full-run
+briefs support checkpoint selection; the other 40 remain unused for selection. Full-evaluation drawings remain browseable.
 Only evaluations for this experiment should be stored beneath the chosen root.
 
 Entropy is mean negative log probability of sampled policy tokens at temperature
@@ -231,6 +272,20 @@ The server only exposes its page, curated metrics and PNG/SVG assets beneath
 the run directory. Credentials, training checkpoints and arbitrary files are
 not served. A personal Cloud preview stays authenticated and can restart the
 dashboard after the workspace wakes; that restart does not resume training.
+
+The public Site is hosted independently of this computer. A one-way publisher
+uploads metrics and content-addressed drawing assets every 45 seconds. Anonymous
+reads are allowed; writes require a separate private token. It has no training
+controls or Tinker credential. A missing heartbeat is shown as a stale update.
+
+`python -m recipes.ink_rl.supervise --config art-runs/full-job.json` maintains the
+authorized training job while this host runs. It adopts existing processes,
+resumes durable checkpoints after transient failures, repeats precision audits,
+checks free pricing hourly, and exports final/best adapters at completion. Judge,
+configuration and billing failures require review. Recovery is bounded; it cannot
+keep Cloud awake or restart itself after the host stops. Use the same command on
+wake to recover. `--stop` records a persistent stop request. The config contains
+secret-file paths, never secret values, and stays outside Git.
 
 Save a portable copy for later. It embeds the measured data and drawings in one
 HTML file, works without a server, and makes no API requests:

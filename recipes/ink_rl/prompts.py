@@ -42,18 +42,22 @@ HELDOUT_SUBJECTS = (
 def dataset(split: str, version: str = "pilot") -> list[dict]:
     if split not in {"train", "heldout"}:
         raise ValueError("unknown split")
-    if version not in {"pilot", "v2"}:
+    if version not in {"pilot", "v2", "v3"}:
         raise ValueError("unknown dataset version")
     subjects = TRAIN_SUBJECTS if split == "train" else HELDOUT_SUBJECTS
-    if version == "v2":
+    if version in {"v2", "v3"}:
         from .subjects_v2 import TRAIN_ADDITIONS, HELDOUT_ADDITIONS
         subjects += TRAIN_ADDITIONS if split == "train" else HELDOUT_ADDITIONS
-    return [dict(id=f"{split}-{i:02d}-{kind}", kind=kind, subject=subject,
+    rows = [dict(id=f"{split}-{i:02d}-{kind}", kind=kind, subject=subject,
                  prompt=f"Draw {subject}. Format: {kind}. " + (
                      "A wide, balanced editorial illustration with generous breathing room."
                      if kind == "cover" else
                      "A compact, simple icon that remains recognizable at 56 pixels."))
             for i, subject in enumerate(subjects) for kind in VIEWBOXES]
+    if version=='v3':
+        from .pinterest_prompts import enrich
+        return enrich(rows,split)
+    return rows
 
 
 def system_prompt(kind: str) -> str:

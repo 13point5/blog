@@ -1,0 +1,26 @@
+[
+  {
+    "id": "train-74-icon",
+    "prompt": "Draw a hare sitting beside a clump of grass. Format: icon. A compact, simple icon that remains recognizable at 56 pixels.",
+    "image": "train-74-icon.png",
+    "blank": "icon-blank.png",
+    "scribble": "icon-scribble.png",
+    "wrong_subject": "train-79-icon.png"
+  },
+  {
+    "id": "train-79-icon",
+    "prompt": "Draw a dragonfly above two lily pads. Format: icon. A compact, simple icon that remains recognizable at 56 pixels.",
+    "image": "train-79-icon.png",
+    "blank": "icon-blank.png",
+    "scribble": "icon-scribble.png",
+    "wrong_subject": "train-30-cover.png"
+  },
+  {
+    "id": "train-30-cover",
+    "prompt": "Draw a paper scroll unrolling across a wooden desk. Format: cover. A wide, balanced editorial illustration with generous breathing room.",
+    "image": "train-30-cover.png",
+    "blank": "cover-blank.png",
+    "scribble": "cover-scribble.png",
+    "wrong_subject": "train-74-icon.png"
+  }
+]

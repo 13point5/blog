@@ -11,6 +11,7 @@ import json
 import math
 import os
 import random
+import statistics
 import sys
 import time
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ from tinker_cookbook.renderers import get_renderer, get_text_content
 from tinker_cookbook.tokenizer_utils import get_tokenizer
 
 from . import art, prompts
-from .verifier import FREE_MODEL, Verifier
+from .verifier import FREE_MODEL, Verifier, protocol_hash, protocol_spec, PROTOCOLS
 
 PRICING_URL = "https://tinker-docs.thinkingmachines.ai/tinker/models.json"
 
@@ -96,6 +97,22 @@ def centered_advantages(rewards):
     return [reward - mean for reward in rewards]
 
 
+def reliable_advantages(rounds):
+    """Conservative two-SE heuristic; unresolved pairwise differences contribute no gradient."""
+    if len(rounds)<2:
+        raise ValueError('uncertainty gate needs independent repeated judging')
+    n=len(rounds[0]);advantages=[0.0]*n;resolved=0;pairs=0
+    for i in range(n):
+        for j in range(i+1,n):
+            differences=[row[i]-row[j] for row in rounds]
+            margin=statistics.mean(differences)
+            noise=2*statistics.stdev(differences)/math.sqrt(len(differences))
+            weight=math.copysign(max(0,abs(margin)-noise-.005),margin)
+            advantages[i]+=weight/n;advantages[j]-=weight/n
+            resolved+=abs(weight)>0;pairs+=1
+    return advantages, resolved/max(1,pairs)
+
+
 async def distribution_metrics(reference, prompt, sequences):
     """Sampled token entropy and nonnegative k3 KL(policy || frozen base), in nats."""
     entropy, kl = [], []
@@ -152,20 +169,21 @@ model from the same family and are not independent human judgments.</p><main>'''
         + "".join(rows) + "</main></html>")
 
 
-async def sample(sampler, renderer, item, count, max_tokens, seed, root, source):
+async def sample(sampler, renderer, item, count, max_tokens, seed, root, source, indices=None):
+    indices = list(range(count)) if indices is None else list(indices)
     prompt = renderer.build_generation_prompt([
         {"role": "system", "content": prompts.system_prompt(item["kind"])},
         {"role": "user", "content": item["prompt"]}], effort=0.7)
-    print(f"Sampling {count} {source} drawings: {item['id']}", flush=True)
+    print(f"Sampling {len(indices)} {source} drawings: {item['id']}", flush=True)
     # The native API can reuse a request's explicit seed for all its samples.
     # Separate seeded requests make the group diverse and reproducible.
     results = await asyncio.gather(*(sampler.sample(prompt=prompt, num_samples=1,
         sampling_params=tinker.SamplingParams(max_tokens=max_tokens, seed=seed * 100 + i,
                                               temperature=1, stop=renderer.get_stop_sequences()))
-        for i in range(count)))
+        for i in indices))
     sequences = [result.sequences[0] for result in results]
     drawings, records = [], []
-    for i, sequence in enumerate(sequences):
+    for i, sequence in zip(indices, sequences):
         folder = root / item["id"] / f"{source}-{i:02d}"
         record = dict(prompt=item["prompt"], source=source, valid=False)
         drawing = None
@@ -196,8 +214,8 @@ async def rewards_for(verifier, request, drawings):
         digest = hashlib.sha256(drawings[index].png).hexdigest()
         unique.setdefault(digest, []).append(index)
     groups = list(unique.values())
-    if len(groups) >= 2:
-        print(f"Scoring {len(groups)} distinct drawings in both orders on three criteria", flush=True)
+    if len(groups) >= 2 or (groups and getattr(verifier,'spec',{}).get('mode')=='pointwise'):
+        print(f"Scoring {len(groups)} distinct drawings on three criteria", flush=True)
         scores, verdicts = await verifier.score(request, [drawings[g[0]].png for g in groups])
         for indices, score in zip(groups, scores):
             for index in indices:
@@ -206,7 +224,21 @@ async def rewards_for(verifier, request, drawings):
         # One valid output earns only the schema/render gate, no invented visual score.
         for index in valid:
             rewards[index] = 0.1
-    return rewards, dict(valid_indices=valid, unique_groups=groups, comparisons=verdicts)
+    rounds=[]
+    for repeat in sorted({v.get('repeat',0) for v in verdicts}):
+        totals=[0.0]*len(groups);counts=[0]*len(groups)
+        for row in verdicts:
+            if row.get('repeat',0)!=repeat:continue
+            indices=[row['a']] if row['b'] is None else [row['a'],row['b']]
+            for index,score in zip(indices,row['scores']):
+                totals[index]+=score;counts[index]+=1
+        values=[0.0]*len(drawings)
+        for group,(total,count) in enumerate(zip(totals,counts)):
+            for index in groups[group]:values[index]=.1+.9*total/count
+        rounds.append(values)
+    if not rounds:
+        rounds=[list(rewards) for _ in range(getattr(verifier,'repeats',1))]
+    return rewards, dict(valid_indices=valid, unique_groups=groups, comparisons=verdicts,round_rewards=rounds)
 
 
 async def checkpoint(client, root, step, config, updates):
@@ -214,15 +246,36 @@ async def checkpoint(client, root, step, config, updates):
     storage = await tinker.AdminClient().get_current_checkpoint_storage_usage()
     enforce_free_storage(storage)
     name = f"ink-{step:06d}"
+    ttl = 604800 if config.get("dataset","pilot") == "pilot" else 1209600
     # Seven-day TTL on pilot checkpoints; download/promote a selected adapter later.
-    state = await client.save_state(name, ttl_seconds=604800)
-    sampler = await client.save_weights_for_sampler(name, ttl_seconds=604800)
+    state = await client.save_state(name, ttl_seconds=ttl)
+    sampler = await client.save_weights_for_sampler(name, ttl_seconds=ttl)
     manifest = dict(step=step, optimizer_steps=updates, model=FREE_MODEL, state_path=state.path,
-                    sampler_path=sampler.path, ttl_seconds=604800, config=config,
+                    sampler_path=sampler.path, ttl_seconds=ttl, config=config,
                     saved_at=datetime.now(timezone.utc).isoformat())
     write_json(root / "checkpoint.json", manifest)
     with (root / "checkpoints.jsonl").open("a") as stream:
         stream.write(json.dumps(manifest) + "\n")
+    ledger_path = root / "retained-checkpoints.json"
+    ledger = json.loads(ledger_path.read_text()) if ledger_path.exists() else []
+    ledger.append({k:manifest[k] for k in ("step","state_path","sampler_path")})
+    write_json(ledger_path, ledger)
+    keep = config.get("keep_checkpoints", 0)
+    if keep and len(ledger) > keep:
+        best_path = root / "best-checkpoint.json"
+        best = json.loads(best_path.read_text()).get("sampler_path") if best_path.exists() else None
+        retained = {v["sampler_path"] for v in ledger[-keep:]} | {best}
+        for entry in list(ledger):
+            if entry["sampler_path"] in retained:
+                continue
+            for field in ("state_path", "sampler_path"):
+                try:
+                    await tinker.RestClient().delete_checkpoint_from_tinker_path(entry[field])
+                except Exception as exc:
+                    if getattr(exc,"status_code",None) != 404:
+                        raise
+            ledger.remove(entry)
+            write_json(ledger_path, ledger)
     print(f"Saved step {step}: {sampler.path}", flush=True)
 
 
@@ -239,11 +292,39 @@ async def train(args, access):
     dataset_version = getattr(args, "dataset", "pilot")
     config = dict(model=FREE_MODEL, dataset=dataset_version, steps=args.steps, group_size=args.group_size,
                   learning_rate=4e-5, rank=32, seed=args.seed, max_tokens=args.max_tokens,
-                  effort=0.7, loss="importance_sampling", verifier_repeats=2, criteria=3,
-                  checkpoint_every=getattr(args, "checkpoint_every", 4))
+                  effort=0.7, loss="importance_sampling", verifier_repeats=(1 if protocol_spec(getattr(args,'judge_protocol','v1'))['mode']=='pointwise' else 2)*getattr(args,'verifier_repeats',1), criteria=3,
+                  uncertainty_gate=getattr(args,'uncertainty_gate',False),
+                  judge_protocol=getattr(args,'judge_protocol','v1'),
+                  judge_prompt_hash=protocol_hash(getattr(args,'judge_protocol','v1')),
+                  checkpoint_every=getattr(args, "checkpoint_every", 4),
+                  prompts_per_step=getattr(args,"prompts_per_step",1),
+                  keep_checkpoints=getattr(args,"keep_checkpoints",0))
     write_json(root / "config.json", config)
     write_json(root / "preflight.json", access)
     write_json(root / "prompts.json", {split: prompts.dataset(split, dataset_version) for split in ("train", "heldout")})
+    if getattr(args,"judge_fixtures",None):
+        from .judge_audit import audit, JudgeAuditError, summarize
+        write_json(root/"status.json",dict(status="checking judge",step=0))
+        initial = Path(args.initial_audit) if args.initial_audit else None
+        if initial:
+            while not initial.exists():
+                await asyncio.sleep(5)
+            result=json.loads(initial.read_text())
+            if result.get('protocol','v1')!=config['judge_protocol']:
+                raise ValueError('initial audit judge protocol differs')
+            if config['judge_protocol']!='v1' and result.get('prompt_hash')!=config['judge_prompt_hash']:
+                raise ValueError('initial audit judge prompt hash differs')
+            if protocol_spec(config['judge_protocol'])['mode']=='pointwise' and result.get('aggregation_repeats',1)!=args.verifier_repeats:
+                raise ValueError('initial audit reward aggregation differs')
+            write_json(root/"judge-000000.json",result)
+            if not result.get('passed') or not summarize(result["rows"])["passed"]:
+                write_json(root/"status.json",dict(status="judge check failed",step=0))
+                raise JudgeAuditError("Initial judge controls failed; no optimizer update was applied")
+        else:
+            judge=Verifier(args.concurrency,protocol=config['judge_protocol'])
+            try:await audit(judge,args.judge_fixtures,root/"judge-000000.json",
+                aggregation_repeats=args.verifier_repeats if judge.spec['mode']=='pointwise' else 1)
+            finally:judge.close()
     service = tinker.ServiceClient(display_name="paper-and-ink-rl")
     start = 0
     updates = 0
@@ -255,6 +336,15 @@ async def train(args, access):
         for key in ("model", "group_size", "learning_rate", "rank", "seed", "max_tokens", "effort"):
             if config[key] != previous["config"][key]:
                 raise ValueError(f"resume configuration differs: {key}")
+        for key, default in (("prompts_per_step",1),("uncertainty_gate",False),("verifier_repeats",2)):
+            if previous["config"].get(key,default) != config[key]:
+                raise ValueError(f"resume configuration differs: {key}")
+        if (previous['config'].get('judge_protocol','v1')!=config['judge_protocol']
+                or previous['config'].get('judge_prompt_hash',protocol_hash('v1'))!=config['judge_prompt_hash']):
+            raise ValueError('resume configuration differs: judge prompt')
+        for name in ("retained-checkpoints.json","best-checkpoint.json"):
+            source=Path(args.resume).parent/name
+            if source.exists():write_json(root/name,json.loads(source.read_text()))
         start = previous["step"]
         updates = previous["optimizer_steps"]
         if args.steps <= start:
@@ -265,7 +355,7 @@ async def train(args, access):
         print("Creating the free-tier LoRA training client", flush=True)
         client = await service.create_lora_training_client(FREE_MODEL, rank=32, seed=args.seed)
     renderer = get_renderer("tml_v0", get_tokenizer(FREE_MODEL))
-    verifier = Verifier(concurrency=args.concurrency)
+    verifier = Verifier(concurrency=args.concurrency,repeats=getattr(args,'verifier_repeats',1),protocol=config['judge_protocol'])
     reference = await service.create_sampling_client(base_model=FREE_MODEL)
     pool = prompts.dataset("train", dataset_version)
     step = start
@@ -273,56 +363,115 @@ async def train(args, access):
     try:
         for step in range(start + 1, args.steps + 1):
             started = time.monotonic()
-            order = list(pool)
-            random.Random(args.seed + (step - 1) // len(pool)).shuffle(order)
-            item = order[(step - 1) % len(pool)]
+            requests_before=getattr(verifier,'request_count',0);rejections_before=getattr(verifier,'rejected_grades',0)
+            write_json(root/"status.json",dict(status="running",step=step-1,attempted_step=step))
             sampler = await client.save_weights_and_get_sampling_client()
-            prompt, sequences, drawings, records = await sample(
-                sampler, renderer, item, args.group_size, args.max_tokens, args.seed + step,
-                root / f"step-{step:04d}", "policy")
-            sampled = time.monotonic()
-            diagnostics_task = asyncio.create_task(distribution_metrics(reference, prompt, sequences))
-            rewards, verdicts = await rewards_for(verifier, item["prompt"], drawings)
-            diagnostics = await diagnostics_task
-            graded = time.monotonic()
-            advantages = centered_advantages(rewards)
-            updated = any(abs(a) > 1e-8 for a in advantages)
+            group_slots=asyncio.Semaphore(getattr(args,"group_concurrency",2))
+            async def one_group(group):
+                async with group_slots:
+                    position=(step-1)*config["prompts_per_step"]+group
+                    order=list(pool)
+                    random.Random(args.seed+position//len(pool)).shuffle(order)
+                    item=order[position%len(pool)]
+                    begin=time.monotonic()
+                    prompt,sequences,drawings,records=await sample(
+                        sampler,renderer,item,args.group_size,args.max_tokens,args.seed+position+1,
+                        root/f"step-{step:04d}","policy")
+                    sampled=time.monotonic()
+                    diagnostics_task=asyncio.create_task(distribution_metrics(reference,prompt,sequences))
+                    rewards,verdicts=await rewards_for(verifier,item["prompt"],drawings)
+                    diagnostics=await diagnostics_task
+                    for (folder,record),reward in zip(records,rewards):
+                        record["reward"]=reward
+                        write_json(folder/"record.json",record)
+                    write_json(root/f"step-{step:04d}"/item["id"]/"verdicts.json",verdicts)
+                    return dict(item=item,prompt=prompt,sequences=sequences,drawings=drawings,
+                        rewards=rewards,verdicts=verdicts,diagnostics=diagnostics,
+                        sampling_seconds=sampled-begin,grading_seconds=time.monotonic()-sampled)
+            groups=await asyncio.gather(*(one_group(i) for i in range(config["prompts_per_step"])))
+            rewards=[r for g in groups for r in g["rewards"]]
+            sequences=[v for g in groups for v in g["sequences"]]
+            comparisons=[c for g in groups for c in g["verdicts"]["comparisons"]]
+            paired=[c for c in comparisons if c['b'] is not None]
+            order_bias=statistics.mean(c["scores"][0]-c["scores"][1] for c in paired) if paired else None
+            grade_requests=getattr(verifier,'request_count',0)-requests_before
+            rejected_grades=getattr(verifier,'rejected_grades',0)-rejections_before
+            if grade_requests and rejected_grades/grade_requests>.01:
+                from .judge_audit import JudgeAuditError
+                write_json(root/'judge-halt.json',dict(step=step,reason='unreliable grade format',
+                    rejected_grades=rejected_grades,grade_requests=grade_requests))
+                raise JudgeAuditError('More than 1% of grade requests failed the probability-format contract')
+            spreads=[statistics.pstdev([r for r,d in zip(g["rewards"],g["drawings"]) if d is not None])
+                     for g in groups if sum(d is not None for d in g["drawings"])>=2]
+            if getattr(args,"judge_fixtures",None) and order_bias is not None and abs(order_bias)>.15:
+                from .judge_audit import JudgeAuditError
+                write_json(root/"judge-halt.json",dict(step=step,reason="batch position bias",position_bias=order_bias))
+                raise JudgeAuditError("Large first/second image bias in the training batch")
+            # Center each prompt independently. Different briefs must not compete.
+            data=[];updated=False;resolved=[]
+            for g in groups:
+                if getattr(args,'uncertainty_gate',False):
+                    advantages,fraction=reliable_advantages(g['verdicts']['round_rewards'])
+                    resolved.append(fraction)
+                else:advantages=centered_advantages(g["rewards"])
+                updated |= any(abs(v)>1e-8 for v in advantages)
+                data.extend(make_datum(g["prompt"].to_ints(),seq,adv)
+                            for seq,adv in zip(g["sequences"],advantages))
             if updated:
-                print(f"Applying optimizer update at step {step}", flush=True)
-                data = [make_datum(prompt.to_ints(), sequence, advantage)
-                        for sequence, advantage in zip(sequences, advantages)]
-                forward = client.forward_backward(data, loss_fn="importance_sampling")
-                optimizer = client.optim_step(tinker.AdamParams(learning_rate=4e-5))
-                await forward
-                await optimizer
-                updates += 1
-            for (folder, record), reward in zip(records, rewards):
-                record["reward"] = reward
-                write_json(folder / "record.json", record)
-            write_json(root / f"step-{step:04d}" / "verdicts.json", verdicts)
-            metric = dict(step=step, prompt_id=item["id"], rewards=rewards, updated=updated,
-                          valid=sum(d is not None for d in drawings), total=len(drawings),
-                          mean_tokens=sum(len(s.tokens) for s in sequences) / len(sequences),
-                          sampling_seconds=sampled-started, grading_seconds=graded-sampled,
-                          step_seconds=time.monotonic()-started, **diagnostics)
+                print(f"Applying optimizer update at step {step}",flush=True)
+                forward=client.forward_backward(data,loss_fn="importance_sampling")
+                optimizer=client.optim_step(tinker.AdamParams(learning_rate=4e-5))
+                await forward; await optimizer
+                updates+=1
+            measured=[g["diagnostics"] for g in groups if g["diagnostics"].get("diagnostic_tokens",0)>0]
+            ntokens=sum(v["diagnostic_tokens"] for v in measured)
+            diagnostics={k:sum(v[k]*v["diagnostic_tokens"] for v in measured)/ntokens if ntokens else None
+                         for k in ("entropy_estimate","kl_base_k3")}
+            metric=dict(step=step,prompt_id=groups[0]["item"]["id"],
+                prompt_ids=[g["item"]["id"] for g in groups],rewards=rewards,updated=updated,
+                valid=sum(d is not None for g in groups for d in g["drawings"]),total=len(sequences),
+                mean_tokens=statistics.mean(len(v.tokens) for v in sequences),
+                sampling_seconds=statistics.mean(g["sampling_seconds"] for g in groups),
+                grading_seconds=statistics.mean(g["grading_seconds"] for g in groups),
+                step_seconds=time.monotonic()-started,diagnostic_tokens=ntokens,
+                judge_order_bias=order_bias,judge_spread=statistics.mean(spreads) if spreads else None,
+                resolved_pair_fraction=statistics.mean(resolved) if resolved else None,
+                top_tie_rate=statistics.mean(sum(abs(v-max(g['rewards']))<1e-8 for v in g['rewards'])>1 for g in groups),
+                near_top_tie_rate=statistics.mean(sorted(g['rewards'],reverse=True)[0]-sorted(g['rewards'],reverse=True)[1]<.02 for g in groups),
+                score_saturation=statistics.mean(score>=.98 for c in comparisons for score in c['scores']) if comparisons else None,
+                grade_mass_min=min(m for c in comparisons for m in (c.get('grade_mass') or [1])) if comparisons else None,
+                grade_requests=grade_requests,rejected_grade_attempts=rejected_grades,
+                judge_comparisons=len(comparisons),**diagnostics)
             with (root / "metrics.jsonl").open("a") as stream:
                 stream.write(json.dumps(metric) + "\n")
             gallery(root)
             print(json.dumps(metric), flush=True)
-            if step % config["checkpoint_every"] == 0 or step == args.steps:
+            if step == 1 or step % config["checkpoint_every"] == 0 or step == args.steps:
                 await checkpoint(client, root, step, config, updates)
+                if getattr(args,"judge_fixtures",None):
+                    from .judge_audit import audit
+                    await audit(verifier,args.judge_fixtures,root/f"judge-{step:06d}.json",
+                        aggregation_repeats=args.verifier_repeats if verifier.spec['mode']=='pointwise' else 1)
                 if getattr(args, "evaluate_checkpoints", False):
                     eval_args = argparse.Namespace(**{**vars(args),
                         "checkpoint": str(root / "checkpoint.json"),
                         "out": str(root.parent / f"{root.name}-eval-{step:06d}"),
                         "eval_limit": None if step == args.steps else (args.eval_limit or 4)})
                     await evaluate(eval_args)
+                    evaluation=json.loads((Path(eval_args.out)/"evaluation.json").read_text())
+                    probe=evaluation["results"][:(args.eval_limit or 4)]
+                    gap=statistics.mean((sum(r["trained_rewards"])-sum(r["base_rewards"]))/2 for r in probe)
+                    bestfile=root/"best-checkpoint.json"
+                    old=json.loads(bestfile.read_text()) if bestfile.exists() else {}
+                    if gap>old.get("probe_gap",float("-inf")):
+                        best=json.loads((root/"checkpoint.json").read_text())
+                        write_json(bestfile,{**best,"probe_gap":gap})
         write_json(root / "status.json", dict(status="complete" if updates else "no_learning_signal",
                                               step=step, optimizer_steps=updates))
         session_status = "success"
     except BaseException:
         # Previously saved state remains resumable. Do not label a failed run complete.
-        write_json(root / "status.json", dict(status="interrupted", attempted_step=step,
+        write_json(root / "status.json", dict(status="judge check failed" if sys.exc_info()[0].__name__=="JudgeAuditError" else "interrupted", attempted_step=step,
                                               checkpoint_manifest="checkpoint.json"))
         raise
     finally:
@@ -338,26 +487,62 @@ async def verify_checkpoint(path):
         raise ValueError("Checkpoint does not explicitly belong to the free model ID; refusing to sample")
 
 
+async def independent_evaluation_rewards(verifier, request, drawings, cache):
+    """A frozen pointwise judge gives base images the same scores at every checkpoint."""
+    identity=dict(prompt=request,judge_prompt_hash=protocol_hash(verifier.protocol),
+                  image_hashes=[hashlib.sha256(d.png).hexdigest() if d else None for d in drawings[:2]])
+    if cache and cache.exists():
+        saved=json.loads(cache.read_text())
+        if saved['identity']!=identity:raise ValueError('pointwise base-score cache input changed')
+        base_rewards,base_verdicts=saved['rewards'],saved['verdicts']
+    else:
+        base_rewards,base_verdicts=await rewards_for(verifier,request,drawings[:2])
+        if cache:write_json(cache,dict(identity=identity,rewards=base_rewards,verdicts=base_verdicts))
+    trained_rewards,trained_verdicts=await rewards_for(verifier,request,drawings[2:])
+    return base_rewards+trained_rewards,dict(mode='pointwise',base=base_verdicts,trained=trained_verdicts)
+
+
 def evaluation_config(args):
     return dict(model=FREE_MODEL, max_tokens=args.max_tokens, seed=args.seed,
                 effort=0.7, temperature=1, samples=2,
                 prompts=prompts.dataset("heldout", getattr(args, "dataset", "pilot")))
 
 
+def baseline_record_complete(root, item, index):
+    folder=Path(root)/item["id"]/f"base-{index:02d}"
+    try:
+        record=json.loads((folder/"record.json").read_text())
+    except (OSError,ValueError):
+        return False
+    if record.get("prompt")!=item["prompt"] or record.get("source")!="base":
+        return False
+    if record.get("valid") is False and record.get("error"):
+        return True  # A completed failure stays in the evaluation; never cherry-pick a replacement.
+    return record.get("valid") is True and all((folder/f"art.{suffix}").exists() for suffix in ("json","svg","png"))
+
+
 async def baseline(args):
     root = Path(args.out)
     if root.exists() and any(root.iterdir()):
-        raise ValueError("choose a fresh baseline directory")
+        if not getattr(args,"resume_baseline",False):
+            raise ValueError("choose a fresh baseline directory or --resume-baseline")
+        if json.loads((root/"baseline.json").read_text())!=evaluation_config(args):
+            raise ValueError("baseline resume settings do not match")
     root.mkdir(parents=True, exist_ok=True)
+    write_json(root/"baseline.json",evaluation_config(args))
     service = tinker.ServiceClient(display_name="ink-heldout-base-cache")
     status = "errored"
     try:
         sampler = await service.create_sampling_client(base_model=FREE_MODEL)
         renderer = get_renderer("tml_v0", get_tokenizer(FREE_MODEL))
         for index, item in enumerate(evaluation_config(args)["prompts"]):
-            await sample(sampler, renderer, item, 2, args.max_tokens, args.seed + index, root, "base")
+            missing=[i for i in range(2) if not baseline_record_complete(root,item,i)]
+            if missing:
+                await sample(sampler, renderer, item, 2, args.max_tokens, args.seed + index, root, "base",indices=missing)
             gallery(root)
+            write_json(root/"status.json",dict(status="running",prompts_complete=index+1))
         write_json(root / "baseline.json", evaluation_config(args))
+        write_json(root / "status.json",dict(status="complete",prompts_complete=len(evaluation_config(args)["prompts"])))
         status = "success"
     finally:
         with contextlib.suppress(Exception):
@@ -386,8 +571,20 @@ async def evaluate(args):
     await verify_checkpoint(manifest["sampler_path"])
     root = Path(args.out)
     root.mkdir(parents=True, exist_ok=True)
-    if (root / "evaluation.json").exists():
+    existing=json.loads((root/"evaluation.json").read_text()) if (root/"evaluation.json").exists() else None
+    if existing and not getattr(args,"resume_evaluation",False):
         raise ValueError("choose a fresh evaluation output directory")
+    items = evaluation_config(args)["prompts"]
+    if args.eval_limit:
+        items = items[:args.eval_limit]
+    summary=existing.get("results",[]) if existing else []
+    if existing:
+        if (existing["checkpoint"]["sampler_path"]!=manifest["sampler_path"]
+                or existing["expected_prompts"]!=len(items)
+                or [r["id"] for r in summary]!=[i["id"] for i in items[:len(summary)]]):
+            raise ValueError("evaluation resume configuration differs")
+        if existing.get("complete"):
+            return
     service = tinker.ServiceClient(display_name="ink-heldout-comparison")
     if args.baseline_dir:
         cached_config = json.loads((Path(args.baseline_dir) / "baseline.json").read_text())
@@ -398,18 +595,20 @@ async def evaluate(args):
         samplers["base"] = await service.create_sampling_client(base_model=FREE_MODEL)
     samplers["trained"] = await service.create_sampling_client(model_path=manifest["sampler_path"])
     renderer = get_renderer("tml_v0", get_tokenizer(FREE_MODEL))
-    verifier = Verifier(args.concurrency)
+    judge_protocol=manifest['config'].get('judge_protocol','v1')
+    verifier = Verifier(args.concurrency,repeats=8 if protocol_spec(judge_protocol)['mode']=='pointwise' else 1,
+                        protocol=judge_protocol)
     reference = await service.create_sampling_client(base_model=FREE_MODEL)
-    summary = []
-    items = evaluation_config(args)["prompts"]
-    if args.eval_limit:
-        items = items[:args.eval_limit]
     session_status = "errored"
     try:
         for index, item in enumerate(items):
+            if index<len(summary):continue
             drawings, records = [], []
             diagnostics = {}
             if args.baseline_dir:
+                if getattr(args,"wait_for_baseline",False):
+                    while not all((Path(args.baseline_dir)/item["id"]/f"base-{i:02d}"/"record.json").exists() for i in range(2)):
+                        await asyncio.sleep(10)
                 drawings, records = cached_baseline(Path(args.baseline_dir), root, item)
             for label, sampler in samplers.items():
                 prompt, sequences, ds, rs = await sample(sampler, renderer, item, 2, args.max_tokens,
@@ -418,7 +617,11 @@ async def evaluate(args):
                     diagnostics = await distribution_metrics(reference, prompt, sequences)
                 drawings.extend(ds)
                 records.extend(rs)
-            rewards, verdicts = await rewards_for(verifier, item["prompt"], drawings)
+            if verifier.spec['mode']=='pointwise':
+                cache=(Path(args.baseline_dir)/'scores'/protocol_hash(judge_protocol)/(item['id']+'.json')) if args.baseline_dir else None
+                rewards,verdicts=await independent_evaluation_rewards(verifier,item['prompt'],drawings,cache)
+            else:
+                rewards, verdicts = await rewards_for(verifier, item["prompt"], drawings)
             for (folder, record), reward in zip(records, rewards):
                 record["reward"] = reward
                 write_json(folder / "record.json", record)
@@ -453,7 +656,9 @@ async def generate(args):
                 prompt=f"Draw {args.subject}. Format: {args.kind}.")
     _, _, drawings, records = await sample(sampler, renderer, item, args.group_size,
         args.max_tokens, args.seed, root, "trained")
-    verifier = Verifier(args.concurrency)
+    judge_protocol=manifest['config'].get('judge_protocol','v1')
+    verifier = Verifier(args.concurrency,repeats=8 if protocol_spec(judge_protocol)['mode']=='pointwise' else 1,
+                        protocol=judge_protocol)
     session_status = "errored"
     try:
         rewards, verdicts = await rewards_for(verifier, item["prompt"], drawings)
@@ -500,7 +705,18 @@ def main():
     parser.add_argument("--max-tokens", type=int, default=8192)
     parser.add_argument("--concurrency", type=int, default=4)
     parser.add_argument("--seed", type=int, default=17)
-    parser.add_argument("--dataset", choices=("pilot", "v2"), default="pilot")
+    parser.add_argument("--prompts-per-step",type=int,default=1)
+    parser.add_argument("--group-concurrency",type=int,default=2)
+    parser.add_argument("--keep-checkpoints",type=int,default=0)
+    parser.add_argument("--judge-fixtures")
+    parser.add_argument("--initial-audit")
+    parser.add_argument("--wait-for-baseline",action="store_true")
+    parser.add_argument("--resume-baseline",action="store_true")
+    parser.add_argument("--resume-evaluation",action="store_true")
+    parser.add_argument("--verifier-repeats",type=int,default=1)
+    parser.add_argument("--uncertainty-gate",action="store_true")
+    parser.add_argument("--judge-protocol",choices=PROTOCOLS,default='v1')
+    parser.add_argument("--dataset", choices=("pilot", "v2", "v3"), default="pilot")
     parser.add_argument("--checkpoint-every", type=int, help="default: 4 pilot / 32 v2 steps")
     parser.add_argument("--evaluate-checkpoints", action="store_true",
                         help="evaluate each saved checkpoint using --baseline-dir; full split at the end")
@@ -514,10 +730,14 @@ def main():
     if args.checkpoint_every is None:
         args.checkpoint_every = 4 if args.dataset == "pilot" else 32
     if not (1 <= args.steps <= (24 if args.dataset == "pilot" else 800) and 2 <= args.group_size <= 5
-            and 1 <= args.concurrency <= 8 and 512 <= args.max_tokens <= 16384):
-        parser.error("limits: pilot steps 1–24 (v2 up to 800), group size 2–5, concurrency 1–8, tokens 512–16384")
+            and 1 <= args.concurrency <= 24 and 512 <= args.max_tokens <= 16384
+            and 1 <= args.prompts_per_step <= 8 and 1 <= args.group_concurrency <= 8):
+        parser.error("limits: pilot steps 1–24 (v2 up to 800), group size 2–5, concurrency 1–24, tokens 512–16384, prompts per step 1–8")
     if args.checkpoint_every < 1:
         parser.error("checkpoint interval must be positive")
+    max_repeats=8 if protocol_spec(args.judge_protocol)['mode']=='pointwise' else 3
+    if not 1<=args.verifier_repeats<=max_repeats or (args.uncertainty_gate and args.verifier_repeats<2):
+        parser.error(f'verifier repeats 1–{max_repeats}; uncertainty gate requires at least 2')
     if args.eval_limit is not None and not 1 <= args.eval_limit <= len(prompts.dataset("heldout", args.dataset)):
         parser.error("eval limit must be between 1 and the number of held-out prompts")
     if args.command == "dataset":
@@ -528,12 +748,14 @@ def main():
             print(f"{split}: {len(rows)} prompts → {root / f'{split}.json'}")
         return
     if args.command == "plan":
-        calls = args.group_size * (args.group_size - 1) // 2 * 3 * 2
+        calls=(args.group_size*3*args.verifier_repeats if protocol_spec(args.judge_protocol)['mode']=='pointwise'
+               else args.group_size*(args.group_size-1)//2*3*2*args.verifier_repeats)
         print(json.dumps(dict(model=FREE_MODEL, steps=args.steps,
-            policy_samples=args.steps * args.group_size, max_verifier_calls=args.steps * calls,
+            policy_samples=args.steps * args.group_size * args.prompts_per_step,
+            prompts_per_step=args.prompts_per_step,max_verifier_calls=args.steps * calls * args.prompts_per_step,
             dataset=args.dataset, train_prompts=len(prompts.dataset("train", args.dataset)),
             heldout_prompts=len(prompts.dataset("heldout", args.dataset)),
-            checkpoint_ttl_days=7, calls_made=0), indent=2))
+            checkpoint_ttl_days=7 if args.dataset=="pilot" else 14, calls_made=0), indent=2))
         return
     if args.command == "gallery":
         gallery(Path(args.out))

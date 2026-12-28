@@ -51,11 +51,11 @@ def asset_path(root, relative):
     return None
 
 
-def collect(root):
-    settings = read(root / "dashboard.json", {})
+def collect(root, settings=None):
+    settings = read(root / "dashboard.json", {}) if settings is None else settings
     run_names = settings.get("runs", ["smoke-diverse-20261228", "pilot-20261228"])
     steps, checkpoints, training_rollouts = {}, {}, {}
-    config, status = {}, {}
+    config, status = settings.get('planned_config',{}), {}
 
     def asset(path):
         return "/assets/" + str(path.relative_to(root)) if path.exists() else None
@@ -63,7 +63,7 @@ def collect(root):
     for name in run_names:
         run = root / name
         config = read(run / "config.json", config)
-        status = read(run / "status.json", {"status": "running"})
+        status = read(run / "status.json", {"status": settings.get('state','running')})
         for metric in lines(run / "metrics.jsonl"):
             step = metric["step"]
             steps[step] = {**metric, "reward": mean(metric.get("rewards", [])),
@@ -81,6 +81,9 @@ def collect(root):
 
     evaluations, evaluation_rollouts = {}, {}
     for path in sorted(root.glob("*/evaluation.json"), key=lambda p: p.stat().st_mtime):
+        if settings.get('evaluation_prefix') and not path.parent.name.startswith(settings['evaluation_prefix']):continue
+        excluded=settings.get('exclude_evaluation_prefix')
+        if excluded and path.parent.name.startswith(tuple(excluded) if isinstance(excluded,list) else excluded):continue
         evaluation = read(path, {})
         if "checkpoint" not in evaluation:
             continue
@@ -132,12 +135,39 @@ def collect(root):
     evaluation_rollouts[0] = base_cards
     ordered = [steps[k] for k in sorted(steps)]
     latest = max(steps, default=0)
+    audits=[]
+    for name in run_names:
+        for path in sorted((root/name).glob('judge-*.json')):
+            value=read(path,{})
+            if 'checks' in value:
+                audits.append({k:v for k,v in value.items() if k not in ('rows','raw_rows')})
+    precision=read(root/settings.get('precision_file','judge-precision.json')) if settings.get('evaluation_prefix') else None
+    if settings.get('audit_file') and not audits:
+        value=read(root/settings['audit_file'],{})
+        if 'checks' in value:audits.append({k:v for k,v in value.items() if k not in ('rows','raw_rows')})
+    for name in run_names:
+        for path in sorted((root/name).glob('precision-*.json')):
+            precision=read(path,precision)
+    supervisor=read(root/'full-supervisor.json',{}) if settings.get('supervised') else {}
+    if supervisor.get('state')=='blocked':
+        status={**status,'status':'paused for review'}
+    elif supervisor.get('state')=='checking judge':
+        status={**status,'status':'checking judge'}
+    progress=None
+    attempted=status.get('attempted_step',0)
+    if attempted>latest and run_names:
+        records=[read(p,{}) for p in (root/run_names[-1]/f'step-{attempted:04d}').glob('**/record.json')]
+        done={r.get('prompt') for r in records if 'reward' in r}
+        progress=dict(step=attempted,groups_complete=len(done),groups_total=config.get('prompts_per_step',1))
     return dict(title="Ink lab", model="Inkling 2 Mini", state=status.get("status", "running"),
-        step=latest, target=config.get("steps", 12), updates=sum(bool(m.get("updated")) for m in ordered),
+        step=latest, target=config.get("steps", settings.get('target',12)), updates=sum(bool(m.get("updated")) for m in ordered),
         config=config, steps=ordered, evaluations=[evaluations[k] for k in sorted(evaluations)],
+        judge_checks=audits[-1] if audits else None, judge_precision=precision,
+        progress=progress, supervisor={k:supervisor[k] for k in ('state','updated_at','reason') if k in supervisor},
         checkpoints=sorted(checkpoints), training_rollouts=training_rollouts,
         evaluation_rollouts=evaluation_rollouts,
         dataset=settings.get("dataset", {"train":48,"heldout":12}),
+        references=settings.get('references',[]),
         next_dataset=settings.get("next_dataset", {"train":256,"heldout":50}))
 
 

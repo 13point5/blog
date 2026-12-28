@@ -1,0 +1,16 @@
+{
+  "protocol": "ink-pointwise-lowtemp-v1",
+  "temperature": 0.3,
+  "grades_per_image_criterion": 8,
+  "independent_blocks_per_order": 2,
+  "thresholds": {
+    "max_schedule_effect": 0.12,
+    "identical_gap": 0.1,
+    "repeat_std": 0.1,
+    "obvious_preference": 0.8,
+    "blank_margin": 0.3,
+    "scribble_margin": 0.2,
+    "wrong_subject_margin": 0.15
+  },
+  "note": "Registered before these production-aggregation audits. Same judge, prompt, temperature, image fitting and thresholds; measurement now tests the eight-grade mean used by the optimizer. Raw single-call failures remain failures."
+}

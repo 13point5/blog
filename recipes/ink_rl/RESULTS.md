@@ -46,7 +46,7 @@ interval, resampling six subject clusters rather than treating cover/icon
 pairs as independent subjects, is [-0.0772, +0.3356]. This
 small pilot does not establish a reliable quality improvement. The verifier is
 frozen but from the same model family; its scores are not an independent art
-benchmark. The larger 256/50 dataset has not been trained.
+benchmark. These numbers describe only the pilot, not the expanded experiment.
 
 The dashboard's progress curve uses the same four briefs at every checkpoint,
 including step 12; the final full evaluation does not change that cohort:
@@ -65,13 +65,15 @@ and drawings, not just the raw score curve.
 ## Dataset and dashboard
 
 - Frozen pilot split: 48 training / 12 held-out prompts.
-- Expanded `v2` split prepared: 256 training / 50 held-out prompts, matching
-  OpenVerify's prompt counts. It has not been trained in this pilot.
+- Expanded `v2` split: 256 training / 50 held-out prompts, matching
+  OpenVerify's prompt counts. One separate calibration batch used this split.
+- Final `v3` split: the same subject assignments with original Pinterest-derived
+  prompt modifiers; seven training reference sources and five held-out sources.
 - Original briefs, 128 train subjects and 25 held-out subjects, two formats
   each. All pilot split assignments are preserved.
 - Paper-and-ink dashboard: reward, held-out reward, KL, sampled entropy,
   validity, token count, checkpoint scrubber, and all paired evaluation samples.
-- 27 offline tests pass. Desktop and 390-pixel mobile interaction checks pass;
+- 53 offline tests pass. Desktop and 390-pixel mobile interaction checks pass;
   no horizontal overflow or browser JavaScript errors were observed.
 
 Training uses the verified free model ID and free checkpoint storage. A billing
@@ -101,3 +103,31 @@ the held-out evaluation and the demonstration cover generator.
 
 The live base-against-itself diagnostic calibration measured k3 KL = 0 over
 2,048 generated tokens. No model reasoning text was saved or displayed.
+
+## Full-budget calibration batch
+
+The first expanded batch sampled eight briefs × five drawings, all 40 valid,
+and completed one optimizer update. It made 960 comparisons, measured zero exact
+top ties, 50% near-top ties (gap below 0.02), and 83.75% resolved candidate pairs
+under the repeat-noise gate. Mean signed position bias was 0.0919. This is
+material enough to monitor despite balancing both presentation orders.
+
+The batch took 1,200 seconds at the initial concurrency. That projects to roughly
+11 days for 800 steps before checkpoint/audit/evaluation overhead; this is a
+rough throughput estimate, not a completion date. Free-tier throttling varies.
+The final configuration increases concurrency without changing the objective.
+
+Its checkpoint is preserved in `art-runs/full-run-001/checkpoint.json`. Training
+was deliberately paused after this durable checkpoint to align judge setup with
+the released code and add Pinterest-derived prompts. The new experiment starts
+from base weights and has its own chart; the reward curves are not spliced.
+
+The public dashboard is https://ink-lab-training.safe-goby-3186.chatgpt.site.
+Its current state is the authoritative progress report. The 800-step result and
+expanded held-out quality improvement are not yet established.
+
+
+The Pinterest-expanded frozen baseline completed all 50 briefs, two samples per
+brief: **94/100 valid**. All six failed attempts remain in the evaluation cache;
+none were replaced with a better draw. No final-model quality gain is claimed
+before its paired evaluations finish.
