@@ -42,8 +42,14 @@ HELDOUT_SUBJECTS = (
 def dataset(split: str, version: str = "pilot") -> list[dict]:
     if split not in {"train", "heldout"}:
         raise ValueError("unknown split")
-    if version not in {"pilot", "v2", "v3", "v4"}:
+    if version not in {"pilot", "v2", "v3", "v4", "v5", "v5-art"}:
         raise ValueError("unknown dataset version")
+    if version=='v5-art':
+        from .art_prompts_v5 import dataset as artwork_dataset
+        return [row for row in artwork_dataset(split) if row['kind']=='illustration']
+    if version=='v5':
+        from .art_prompts_v5 import dataset as artwork_dataset
+        return artwork_dataset(split)
     if version=='v4':
         from .broad_prompts import dataset as broad_dataset
         return broad_dataset(split)

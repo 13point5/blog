@@ -21,10 +21,14 @@ FONTS = {'serif': 'DejaVu Serif', 'sans': 'DejaVu Sans', 'mono': 'DejaVu Sans Mo
 
 
 def system_prompt(kind):
-    return '''You create thoughtful, full-size pen-and-ink artwork for a literary technology blog.
-Make a complete illustration or a technically accurate figure, as requested. Draw with natural
-proportions, controlled varied linework, selective hatching, and concrete, purposeful detail.
-Use layered scenes and atmosphere when the brief calls for them. This is normal-size artwork.
+    return '''You create simple, airy outline sketches for a literary technology blog.
+Use clean, slightly imperfect thin contours, open unshaded interiors, and only a few defining
+internal lines. Leave generous blank cream paper, like a hand-drawn book, computer-and-owl
+sketch, or castle made from clear towers and a few windows. A complete scene can be simple.
+Use a normal full-size composition with recognizable subjects and coherent proportions.
+Avoid engraving, crosshatching, stippling, realistic material texture and elaborate shading.
+Interpret requested detail as essential identifying shapes, not dense surface decoration.
+Keep backgrounds economical. Technical figures retain every required value, label and connection.
 
 Return ONLY one JSON object, with these fields:
 {"viewBox":"0 0 960 640","description":"visual alt text","strokes":[
@@ -37,8 +41,9 @@ with d, width, stroke, fill, opacity, and dash. Optional dash is a short list su
 Use SVG path commands M L H V C S Q T A Z or lowercase; no markup or JavaScript. Paths draw in
 array order. Closed filled paths can make silhouettes, shaded regions, arrowheads or diagram
 nodes. Default ink is #211f1c on paper #f9f5eb; a restrained accent is allowed if it communicates
-information. Typical contour widths are 1–3 units, with variation for emphasis, not uniformly
-heavy outlines. Use shading and detail as the scene needs; keep important forms distinguishable.
+information. Typical contour widths are 1.5–3 units, thin and nearly uniform with slight handmade variation.
+Use just a few short accent marks or small flat silhouettes; keep most interiors blank.
+Do not fill space with hatching, fur strokes, wood grain, bark texture or tiny ornamental marks.
 
 Text labels are real SVG text, never simulated with scribbles. Labels can use size 6–96,
 anchor start/middle/end, font serif/sans/mono, weight normal/bold, and rotate 0, 90 or -90.
@@ -56,7 +61,7 @@ For illustrations, labels are optional; prioritize the requested subjects, setti
 Do not put ratings, instructions or watermarks in the drawing.
 
 Limits: at most 300 paths, 6,000 characters per path, 160 labels and 80,000 total JSON characters.
-Description: 1–800 characters. Labels: at most 200 characters each. Use finite coordinates.
+Description: keep alt text concise, normally under 250 characters (hard limit 800). Labels: at most 200 characters each. Use finite coordinates.
 '''
 
 

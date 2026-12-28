@@ -1,0 +1,92 @@
+{
+  "viewBox": "0 0 960 640",
+  "description": "Exact schema field references",
+  "strokes": [
+    {
+      "d": "M40 180h250v155h-250Z M40 235h250",
+      "width": 1.8
+    },
+    {
+      "d": "M350 180h260v155h-260Z M350 235h260",
+      "width": 1.8
+    },
+    {
+      "d": "M670 180h250v155h-250Z M670 235h250",
+      "width": 1.8
+    },
+    {
+      "d": "M350 307H320V262H290 M290 262L302 256V268Z",
+      "width": 1.8
+    },
+    {
+      "d": "M670 307H640V262H610 M610 262L622 256V268Z",
+      "width": 1.8
+    }
+  ],
+  "labels": [
+    {
+      "x": 165.0,
+      "y": 217,
+      "text": "Project",
+      "size": 28,
+      "anchor": "middle"
+    },
+    {
+      "x": 56,
+      "y": 269,
+      "text": "project_id  PK",
+      "size": 22
+    },
+    {
+      "x": 56,
+      "y": 314,
+      "text": "name",
+      "size": 22
+    },
+    {
+      "x": 480.0,
+      "y": 217,
+      "text": "Task",
+      "size": 28,
+      "anchor": "middle"
+    },
+    {
+      "x": 366,
+      "y": 269,
+      "text": "task_id  PK",
+      "size": 22
+    },
+    {
+      "x": 366,
+      "y": 314,
+      "text": "project_id  FK",
+      "size": 22
+    },
+    {
+      "x": 795.0,
+      "y": 217,
+      "text": "Event",
+      "size": 28,
+      "anchor": "middle"
+    },
+    {
+      "x": 686,
+      "y": 269,
+      "text": "event_id  PK",
+      "size": 22
+    },
+    {
+      "x": 686,
+      "y": 314,
+      "text": "task_id  FK",
+      "size": 22
+    },
+    {
+      "x": 480,
+      "y": 40,
+      "text": "Foreign keys \u2192 primary keys \u00b7 many to one",
+      "size": 23,
+      "anchor": "middle"
+    }
+  ]
+}

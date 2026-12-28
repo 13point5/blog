@@ -1,0 +1,44 @@
+[
+  {
+    "id": "sketch-book",
+    "image": "sketch-book.png",
+    "prompt": "Draw an open book, with curved pages rising from the center spine, a visible cover edge and about four short curved reading lines on each page. Include three small sparkle marks around it. Use the simple outline-sketch style of the blog: thin slightly imperfect contours, open unshaded interiors, very few internal marks and generous blank cream paper. No engraving, hatching, realistic textures or elaborate shading. Keep a normal full-size composition, recognizable shapes and readable requested text.",
+    "blank": "blank.png",
+    "scribble": "scribble.png",
+    "wrong_subject": "sketch-owl.png",
+    "controls": [
+      "blank",
+      "scribble",
+      "wrong_subject",
+      "identical"
+    ]
+  },
+  {
+    "id": "sketch-owl",
+    "image": "sketch-owl.png",
+    "prompt": "Draw an owl perched on two books beside a desktop computer showing a three-box flow diagram. Include a keyboard, mouse and a small tilted training-curve chart. A few little sparkle marks are welcome. Use the simple outline-sketch style of the blog: thin slightly imperfect contours, open unshaded interiors, very few internal marks and generous blank cream paper. No engraving, hatching, realistic textures or elaborate shading. Keep a normal full-size composition, recognizable shapes and readable requested text.",
+    "blank": "blank.png",
+    "scribble": "scribble.png",
+    "wrong_subject": "sketch-castle.png",
+    "controls": [
+      "blank",
+      "scribble",
+      "wrong_subject",
+      "identical"
+    ]
+  },
+  {
+    "id": "sketch-castle",
+    "image": "sketch-castle.png",
+    "prompt": "Draw Hogwarts as a castle of varied towers and pointed roofs on a cliff, with a bridge to the right, a crescent moon and simple fir-tree silhouettes along the lower edge. Include a small owl beside a sign reading HOGWARTS on the left. Use the simple outline-sketch style of the blog: thin slightly imperfect contours, open unshaded interiors, very few internal marks and generous blank cream paper. No engraving, hatching, realistic textures or elaborate shading. Keep a normal full-size composition, recognizable shapes and readable requested text.",
+    "blank": "blank.png",
+    "scribble": "scribble.png",
+    "wrong_subject": "sketch-book.png",
+    "controls": [
+      "blank",
+      "scribble",
+      "wrong_subject",
+      "identical"
+    ]
+  }
+]

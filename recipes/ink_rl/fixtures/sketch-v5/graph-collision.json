@@ -1,0 +1,70 @@
+{
+  "viewBox": "0 0 960 640",
+  "description": "Queued to Running to Completed statechart",
+  "strokes": [
+    {
+      "d": "M90 210H290V350H90Z M380 210H580V350H380Z M670 210H900V350H670Z",
+      "width": 2
+    },
+    {
+      "d": "M290 280H380 M580 280H670",
+      "width": 2
+    },
+    {
+      "d": "M380 280L365 273V287Z M670 280L655 273V287Z",
+      "fill": "#211f1c"
+    },
+    {
+      "d": "M80 280H90 M67 280a6 6 0 1 0 12 0a6 6 0 1 0 -12 0",
+      "fill": "#211f1c"
+    },
+    {
+      "d": "M680 220H890V340H680Z",
+      "width": 1
+    }
+  ],
+  "labels": [
+    {
+      "x": 335,
+      "y": 280,
+      "text": "Queued",
+      "size": 38,
+      "anchor": "middle"
+    },
+    {
+      "x": 335,
+      "y": 280,
+      "text": "Running",
+      "size": 38,
+      "anchor": "middle"
+    },
+    {
+      "x": 335,
+      "y": 280,
+      "text": "Completed",
+      "size": 38,
+      "anchor": "middle"
+    },
+    {
+      "x": 335,
+      "y": 257,
+      "text": "start",
+      "size": 22,
+      "anchor": "middle"
+    },
+    {
+      "x": 625,
+      "y": 257,
+      "text": "finish",
+      "size": 22,
+      "anchor": "middle"
+    },
+    {
+      "x": 480,
+      "y": 110,
+      "text": "Training lifecycle",
+      "size": 34,
+      "anchor": "middle"
+    }
+  ]
+}

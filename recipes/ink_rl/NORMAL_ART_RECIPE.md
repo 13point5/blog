@@ -1,102 +1,117 @@
-# Full-size art and technical figures
+# Simple blog sketches and readable technical figures
 
-## Current experiment
+The target is the branch's simple outline artwork: open books, computer-and-owl
+sketches and the Hogwarts silhouette. Even large scenes use thin contours,
+mostly blank interiors, a few identifying marks and generous cream paper.
+The first generated engraved references were too detailed; the user corrected
+that direction before this job launched. Normal-size means a readable canvas,
+not elaborate rendering.
 
-The task is normal artwork like the blog's larger Hogwarts, library and research
-illustrations, plus diagrams the user would actually request. It is not tiny,
-uniformly thick icon generation. The initial v4 run is a 64-update experiment,
-not a claim that training has completed or improved visual quality.
-
-| Setting | Current value |
+| Setting | Current recipe |
 |---|---|
-| Base policy and continuous judge | `thinkingmachines/Inkling-2-Mini:peft:65536:free` |
-| Data | 256 train / 50 held-out; 16 domains |
-| Balance | 128 technical / 128 illustration training briefs |
-| Output | 960×640 vector paths, fills, real text; SVG and PNG |
-| Generation | Temperature 1, effort 0.7, max 32,768 tokens |
-| Training | LoRA rank 32, LR 4e-5, group-centered importance sampling |
-| Initial budget | 64 updates; 4 briefs × 5 candidates per update |
-| Judge | Pairwise, 3 criteria, expected A–T grades, temperature 1 |
-| Pair repetitions | Each order twice: 4 passes per pair, 120 calls per 5-candidate group |
-| Evaluation | Fixed 8-brief diverse cohort at step 1/every 4; full 50 at end |
-| Comparison | 2 samples from each model, all attempts retained |
+| Policy and continuous judge | Free Inkling 2 Mini through the existing Tinker account |
+| Active training data | 384 artwork briefs; technical stage blocked |
+| Full prepared dataset | 512 briefs: 384 artwork / 128 technical (75% artwork) |
+| Artwork themes | Hogwarts, books, cafés, animals, flowers, desks, landscapes, scientific objects; 48 each |
+| Technical themes | Curves, statecharts, flowcharts, systems, databases, chips, math, geometry; 16 each |
+| Active held-out data | 24 artwork scenarios, unchanged from the v4 benchmark |
+| Prepared technical holdout | 26 scenarios; not included in artwork reward curves |
+| Format | 960×640 validated vector paths and real text, exported to SVG/PNG |
+| Generator | Temperature 1, effort 0.7, max 32,768 tokens |
+| Optimization | LoRA rank 32, LR 4e-5, group-centered importance sampling |
+| Budget | 96 updates × 4 briefs × 5 candidates = 1,920 policy attempts, one shuffled pass |
+| Judge | Three criteria, expected A–T grades, each image order twice |
+| Evaluation | Eight fixed diverse prompts at step 1/every 4; all 24 artwork briefs at the end |
+| Comparison | Two frozen base samples and two trained samples per held-out brief |
 
-Technical domains are reward/training curves, statecharts, flowcharts, systems,
-databases, chips, mathematics and geometry. Illustration domains are Hogwarts,
-books, cafés, animals, flowers, desks, landscapes and scientific objects.
-Every chart is explicitly synthetic. Train and held-out scenarios differ, but
-domains remain shared: this is not a domain-out-of-distribution benchmark.
-A read-only semantic audit identified and corrected missing graph inputs,
-failure/retry paths, mismatched subject claims and a near-duplicate courtyard.
+Every chart uses explicitly synthetic data. Graphs, schemas and geometry include
+checkable facts. The new 256 artwork scenarios are authored prompts; Pinterest
+and existing blog art inform themes/style, not copied training images. The
+benchmark holds out scenarios within shared domains; it is not domain OOD.
 
-The held-out order is fixed and interleaved. Its first eight briefs cover curves,
-Hogwarts, states, cafés, databases, animals, geometry and desks. Prompt hashes
-freeze the generation wording in the baseline cache and resume manifest.
+The full prepared dataset retains the original 256 training rows and all 50
+held-out rows. The active stage is an exact artwork-only subset, with 384/24 rows. The
+generation system prompt is now sparse outline sketching, so the job uses a
+**new frozen baseline** and a new curve. Older v4 measurements do not establish
+improvement for this corrected style. Generation and judge hashes prevent
+silently reusing old caches, checkpoints or approvals.
 
-## Judge checks
+## Calibration before launch
 
-Two separate assistant contexts reviewed 12 blinded comparisons each: eight
-real preview pairs, a wrong-value chart, a blank image, identical images, and
-one repeated comparison in the opposite order. Reviewers saw PNGs and briefs,
-not generators, checkpoints, source code or each other's judgments. Both then
-reinspected the unchanged images under an explicit layout addendum.
+The first assistance experiment generated 30 valid drawings: five briefs, three
+hint levels and two samples per level. Two independent assistant contexts
+reviewed 30 comparisons plus controls, blind to source and hint level. Both
+passed three controls and a reversed comparison. The old judge agreed on
+13/16 non-tied consensus pairs (81.25%), including 5/6 validation pairs.
 
-They agreed on 7/8 real pairs and were consistent on the reversed repeat.
-Reviewer A passed 3/3 controls; reviewer B passed 2/3, incorrectly describing an
-identical chart as blank. That failure is retained. A third fresh reviewer
-correctly tied the identical pair, caught the wrong chart value, tied the two
-real reward plots, and preferred the clearer geometry drawing. The reviewers
-share a model family and may share mistakes. This is a small calibration panel,
-not an independent human benchmark or an unattended judging service.
+That aggregate result was insufficient: both reviewers identified a real schema
+where the old judge preferred a wrong field attachment and a line crossing a
+foreign-key label. The job stayed paused. The revised judge inspects images at
+960 pixels rather than 448, explicitly traces actual connector endpoints, and
+penalizes detailed engraving when the requested style is a simple sketch.
+The original error is a development regression; fresh Library and Project
+schema fixtures test transfer to different labels and arrangements.
 
-The continuous Tinker judge passed 96 balanced, repeated control comparisons:
+A separate frozen style experiment generates 18 drawings across six briefs and
+three guidance levels. Its 24 comparisons include original blog sketches and
+detailed reference candidates; references are never presumed gold. Two fresh
+blind contexts score fidelity, clarity, craft and composition, with explicit
+layout flags. Three briefs are reserved for validation. More hints, more detail,
+or assistant provenance are not quality labels. Failed attempts remain visible.
 
-- Wrong-data margin: 0.592; reversed-arrow margin: 0.825.
-- Text-collision margins: 0.829 on both chart and state fixtures.
-- Maximum measured position effect: 0.092; identical-image gap: 0.001.
-- Repeat standard deviation: 0.012; control discrimination: 100%.
-- Grade-format rejections: 0/96.
+The launch gate requires two reliable reviewers, at least ten non-tied consensus
+pairs, at least 80% API agreement overall and on at least three validation pairs,
+and at most 1% rejected grade responses. The full technical audit also requires
+blank/noise/wrong-subject discrimination, numerical accuracy, arrow and field
+attachments, containment/overlap checks, identical-image consistency, low order
+bias and repeatability. Checkpoint controls continue during training.
 
-On the actual previews its preferences matched each assistant on 7/8 pairs,
-including the invalid café tie: 6/7 when considering only valid pairs. The only
-preference disagreement was between two numerically correct reward plots.
-These measurements support trying the judge, not assuming it is flawless.
+The free low-effort judge passed the artwork gate: 9/11 clear consensus pairs
+(81.8%), including 6/7 held-aside pairs. Raw preference agreement was 14/18
+(77.8%). The predeclared 0.25-point reviewer margin excludes near ties; invalid
+drawings cannot inflate visual agreement. Both reviewers passed 3/3 controls
+and the reversed repeat. Seventeen of eighteen simple-style generations rendered.
 
-Layout is explicit in generation prompts, dataset instructions, the visual
-communication criterion and reviewer flags. Check text staying inside its
-container with padding; text-text collisions; arrows or construction lines
-through text; clipped labels/equations; unreadable text; and ambiguous node/row
-attachments. Severe communication failures cannot be compensated by decoration.
+Art-only controls passed 120 calls: maximum ordering effect 0.0214, identical
+image gap below 0.000001, repeat standard deviation 0.0069 and zero rejected
+grades. The broader technical audit failed its ordering gate (maximum 0.2108),
+and the original schema remained misranked. Higher Mini reasoning effort and a
+12-call Inkling-2-Small probe also failed to fix that ranking. The larger probe
+had a conservative $0.50 ceiling from existing credit; it is not the training
+judge and no paid training fallback is enabled.
 
-## Initial preview and limitations
+The active job therefore contains only the calibrated artwork scope. Technical
+prompts remain prepared but are excluded from both training and current reward
+curves. A scoped art approval cannot authorize a mixed run. Per-prompt sampling
+seeds preserve 22 already-generated baseline attempts, including failures,
+when forming the exact 24-prompt artwork subset.
 
-A 16K-token diagnostic produced 4/16 valid drawings. A separate 32K preview
-produced 14/16 valid drawings; both café attempts failed, one on geometry and one
-on truncation. Neither result is a trained-model evaluation. No failed drawing
-was quietly replaced. Native vector rendering supports technical text; the
-older p5 comparison involved different tiny-art briefs and is not evidence that
-vectors are superior for this new task.
+See `SKETCH_CALIBRATION.json` for the measured report and protocol hashes.
+These are small calibration screens, not a human taste benchmark. Same-family
+policy/judge biases and correlated assistant-reviewer mistakes remain possible.
 
-The API judge is from the same family as the policy, so held-out reward can still
-reflect shared biases. Assistant review gives a separate model-family check,
-not a guaranteed aesthetic oracle. Broad illustration quality is initially weak
-in anatomy, natural detail and scene depth despite high diagram validity.
+## Differences from OpenVerify
 
-## Operation
+The recipe retains pairwise comparison, three separate criteria, A–T logprob
+expectations, temperature 1, low judge effort, position-balanced repetitions and
+group-centered advantages. It adapts the prompts, vector renderer, dataset and
+run budget. The continuous judge is the available free Inkling model, not an
+assumed DeepSeek credential. Full-size technical text required a 960-pixel judge
+input after the 448-pixel setup missed an actual schema defect. The additional
+old pointwise uncertainty gate is not used. This is an adaptation, not a claim
+to reproduce their study unchanged or prove absence of overfitting.
 
-`full-job.example.json` and `full-dashboard.example.json` describe the current
-job. The supervisor rechecks free pricing, preserves checkpoints, retries
-bounded transient failures, and halts on judge/contract/billing failures. It
-requires the current full-size numerical API audit; a panel summary cannot
-substitute. Checkpoint controls continue during training. The old additional
-50%-resolved ranking gate and uncertainty filtering are disabled for this
-pairwise experiment, rather than inherited from another objective.
+## Operation and visibility
 
-An hourly task checks progress, reviews failures and can use fresh blinded
-subagents on checkpoints. Local processes require the Cloud computer to remain
-available; the public Site and its last published data are durable. A stale
-heartbeat is displayed as waiting, not evidence of continuing training.
+The public dashboard shows only the current job, theme counts, artwork first,
+SVG downloads, checkpoint scrubbing, real rewards, held-out comparisons, KL and
+sampled entropy. Training drawings precede their numbered optimizer update.
+Noisy reward changes alone are not proof of better art; compare held-out images.
+Failures and archived runs remain on disk rather than mixed into the new curve.
 
-Use the checked-in modules to regenerate audits and review packets. Secrets are
-read from private files. Do not commit API credentials, raw logs, adapters or
-unredacted provider responses.
+The supervisor requires current API and blind-panel evidence before launch or
+resume, rechecks free pricing, saves checkpoints, retries bounded transient
+failures and halts on judge/contract/billing errors. The hourly watch can use
+fresh blind subagents to review checkpoints. It requires access to the Cloud
+host; the public Site and its last published state are durable. A stale heartbeat
+is displayed as waiting. No credentials or raw provider reasoning are published.

@@ -1,58 +1,48 @@
 # Paper-and-ink art RL
 
-The current `v4` experiment targets full-size illustrations and technical figures
-for the blog: **256 training briefs / 50 held-out briefs across 16 domains**.
-Half the training set is diagrams; half is scenes and objects. Charts contain
-explicit synthetic data; statecharts, schemas, circuits and geometry include
-facts the judge can verify. There is no icon-size training target or cover/icon
-multiplication of the same brief.
+The active `v5-art` job trains **simple outline sketches** matching the blog
+branch: **384 training briefs and 24 held-out artwork briefs**, across eight
+themes. Each theme has 48 training briefs. The full prepared dataset is 512/50
+with 75% artwork, but its 128 technical briefs remain blocked after the judge
+failed real schema checks. The public dashboard distinguishes the active stage
+from that prepared set, defaults to artwork and provides SVG downloads.
 
-The [public Ink lab](https://ink-lab-training.safe-goby-3186.chatgpt.site) shows only
-the current job. The first v4 run targets **64 updates × four briefs × five
-candidates = 1,280 policy drawings**, with rank 32 and learning rate 4e-5.
-Checkpoints occur at step 1 and every four steps, with an eight-brief fixed,
-diverse held-out progress cohort and all 50 prompts at the end. Both base and
-trained models receive two samples per prompt; failed drawings remain failures.
-The API judge is frozen Inkling 2 Mini through the existing Tinker account.
-No DeepSeek credential is needed. Independent-context assistant panels review
-calibration examples and selected checkpoints; they are not an unattended API.
-See [the current recipe and calibration results](NORMAL_ART_RECIPE.md).
+[Public Ink lab](https://ink-lab-training.safe-goby-3186.chatgpt.site) ·
+[Recipe and calibration](NORMAL_ART_RECIPE.md)
 
-Outputs use a validated 960×640 vector schema with paths, fills, line styles and
-real text, then export to SVG/PNG. This extends the blog's original path-only
-format; use the exported SVG asset rather than passing the new data directly to
-an older `PostArt` component. Text containment, padding, overlaps, connector
-routing and clipping are explicit generation and judging requirements.
+The job targets 96 updates × four briefs × five candidates: 1,920 policy
+attempts, one shuffled pass through the 384 artwork prompts. Rank 32, LR 4e-5, checkpoint
+at step 1/every four, eight fixed held-out progress briefs and all 24 at the end.
+Base and trained comparisons use two samples each. Failed attempts stay in the
+metrics. The Tinker API judge uses the same existing key; no DeepSeek key is
+needed. Blind assistant panels calibrate and spot-check it, rather than being
+assumed reliable by default.
 
-The narrow v3 run, its checkpoint, and earlier pilots remain archived. Their
-metrics and judge approvals are not inherited by v4. See [historical results](RESULTS.md)
-and the [earlier format probe](ORIGINAL_RECIPE_COMPARISON.md), which covered icon/cover
-briefs and does **not** settle the best format for the broader current task.
-Credentials and raw run artifacts stay outside Git and the public data feed.
+The renderer validates 960×640 paths, fills and real text, then exports SVG/PNG.
+Simple style means thin contours, blank interiors, sparse identifying lines and
+open cream paper. It does not mean small, thick icons. Technical text containment,
+padding, intersections, connector endpoints and clipping are explicit checks.
+Use exported SVGs rather than passing the extended schema to old `PostArt` code.
 
-## Relationship to OpenVerify
+The old v4 run was stopped after one update for stronger calibration. A 30-drawing
+hint experiment exposed a real schema judgment error despite passing the pooled
+agreement threshold. Full-resolution input, explicit endpoint checks, a higher-effort Mini probe
+and a bounded larger-Inkling probe still did not fix the actual schema ranking.
+The artwork stage uses separate passing art controls and a blind style review.
+Its approval cannot start mixed technical training. Launch and resume require
+matching calibration hashes.
 
-[OpenVerify's article](https://open-verify.com/open-ended-rl/) and
-[Paint-RL](https://github.com/OpenVerify-AI/Paint-RL) motivate the recipe.
-The v4 judge returns to their pairwise method: three separate criteria,
-A–T probability-weighted grades, temperature 1, low reasoning effort, four
-position-balanced passes per pair, and centered group advantages. The criteria
-are adapted to factual fidelity, visual communication and ink craft. The
-renderer, dataset, output limit, smaller initial run budget and assistant
-review panel are adaptations. The earlier low-temperature pointwise judge and
-additional ranking-uncertainty gate are not used in v4.
-
-The current full-size API calibration passed 96 comparisons, including blank,
-scribble, wrong-subject, wrong-data, reversed-arrow, text-overlap and identical
-controls. Its preferences matched each of two blinded assistant reviewers on
-7/8 preview pairs (6/7 when excluding the failed café pair). One assistant
-reviewer failed an identical-image control, so those reviews are not treated as
-infallible ground truth. Passing these small checks is not proof of human taste
-alignment or future reward robustness. Controls repeat at checkpoints.
+[OpenVerify](https://open-verify.com/open-ended-rl/) and
+[Paint-RL](https://github.com/OpenVerify-AI/Paint-RL) motivate the pairwise,
+three-criterion, A–T probability-weighted recipe. Dataset, style prompts,
+renderer, free judge model and 960-pixel inspection input are adaptations.
+The old 448-pixel setup missed a real field attachment. See the recipe for
+measured checks, limitations and the distinction between artistic preferences
+and known semantic defects. Earlier runs remain archived, with separate curves.
 
 ## Free-tier constraints
 
-The only accepted model is:
+The training and continuous artwork judge use only:
 
 ```text
 thinkingmachines/Inkling-2-Mini:peft:65536:free
@@ -64,8 +54,11 @@ positive-balance requirement for prepaid accounts. Free checkpoint storage is
 available up to 100 checkpoints or 100 GB; some existing organizations remain
 on paid storage. The recipe verifies current machine-readable pricing, account
 access, model availability and a zero storage rate before doing model work.
-Missing information fails closed. It never upgrades the model or storage plan,
-adds credit, invokes an external paid judge, or falls back to another provider.
+Missing information fails closed. Training never upgrades the model or storage
+plan, adds credit or falls back to a paid provider. One separate 12-call
+Inkling-2-Small calibration probe used the existing account credit with a
+conservative $0.50 ceiling; it failed to fix the schema ranking and is not used
+for training. No further paid model calls are scheduled.
 The reported holiday rate-limit increase and its exact end date were not
 independently verified; the recipe does not rely on it.
 
@@ -77,14 +70,13 @@ outside Git and pass its path with `--key-file`; do not paste it into commands.
 
 ```bash
 python -m pytest recipes/ink_rl -q
-python -m recipes.ink_rl.run plan --dataset v4 --steps 64 \
+python -m recipes.ink_rl.run plan --dataset v5-art --steps 96 \
   --prompts-per-step 4 --group-size 5 --max-tokens 32768 \
-  --judge-protocol openverify-broad-v4 --verifier-repeats 2
-python -m recipes.ink_rl.run dataset --dataset v4 --out art-runs/dataset-v4
-python -m recipes.ink_rl.broad_judge_audit \
-  --fixtures recipes/ink_rl/fixtures/broad-v4 \
-  --out art-runs/judge-broad-startup.json \
-  --key-file /workspace/.secrets/tinker_api_key
+  --judge-protocol openverify-sketch-v5 --verifier-repeats 2
+python -m recipes.ink_rl.run dataset --dataset v5-art --out art-runs/dataset-v5-art
+python -m recipes.ink_rl.art_stage_audit \
+  --fixtures recipes/ink_rl/fixtures/art-stage-v5 \
+  --out art-runs/judge-art-stage-startup.json
 ```
 
 For a new run, adapt the paths in `full-job.example.json` and
@@ -96,12 +88,12 @@ evaluations and public publisher, and holds an exclusive lock against duplicates
 python -m recipes.ink_rl.supervise --config art-runs/full-job.json
 ```
 
-The current job is already running. Its explicit stop file is
+The explicit stop file is
 `art-runs/full-stop.json`; setting it stops progression while preserving saved
 checkpoints. Transient failures can resume; a failed judge control must be
 investigated and recalibrated rather than silently overridden.
 
-A standalone preview and blind-review packet can be generated without updates:
+A standalone format preview and blind-review packet can be generated without updates (the current style calibration uses `sketch_probe` and `sketch_panel`):
 
 ```bash
 python -m recipes.ink_rl.normal_probe --out art-runs/fresh-preview \

@@ -54,7 +54,10 @@ def fixtures(root):
 
 async def run(args):
     preflight();fixtures(args.fixtures)
-    judge=Verifier(args.concurrency,repeats=2,protocol=PROTOCOL)
+    if args.protocol=='openverify-sketch-v5':
+        from .schema_controls import add
+        add(args.fixtures)
+    judge=Verifier(args.concurrency,repeats=2,protocol=args.protocol)
     try:
         result=await audit(judge,args.fixtures,args.out)
         result['dataset']='v4';result['full_size_controls']=True
@@ -64,6 +67,7 @@ async def run(args):
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--fixtures',type=Path,required=True);p.add_argument('--out',type=Path,required=True)
+    p.add_argument('--protocol',choices=('openverify-broad-v4','openverify-sketch-v5'),default=PROTOCOL)
     p.add_argument('--key-file',type=Path,default=Path('/workspace/.secrets/tinker_api_key'));p.add_argument('--concurrency',type=int,default=32)
     args=p.parse_args();os.environ['TINKER_API_KEY']=args.key_file.read_text().strip();asyncio.run(run(args))
 

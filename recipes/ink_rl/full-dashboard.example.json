@@ -1,30 +1,33 @@
 {
   "runs": [
-    "broad-run-001"
+    "sketch-art-run-001"
   ],
-  "baseline": "broad-baseline",
+  "baseline": "sketch-art-baseline",
   "dataset": {
-    "train": 256,
-    "heldout": 50
+    "train": 384,
+    "heldout": 24
   },
   "probe_size": 8,
-  "evaluation_prefix": "broad-run-",
-  "target": 64,
+  "evaluation_prefix": "sketch-art-run-",
+  "target": 96,
   "supervised": true,
-  "state": "starting",
-  "preview_dir": "broad-preview-v4-32k",
-  "panel_file": "broad-panel-v4/summary.json",
+  "state": "checking judge",
+  "preview_dir": "sketch-preview-v5",
+  "panel_file": "sketch-panel-v2/summary.json",
+  "calibration_file": "sketch-results-v2/report.json",
+  "audit_file": "judge-art-stage-startup.json",
+  "next_dataset_file": "art-prompts-v5.json",
+  "stage_note": "Artwork stage \u00b7 technical training paused for judge calibration",
   "references": [],
   "planned_config": {
-    "dataset": "v4",
-    "steps": 64,
+    "dataset": "v5-art",
+    "steps": 96,
     "group_size": 5,
     "prompts_per_step": 4,
     "rank": 32,
     "learning_rate": 4e-05,
-    "judge_protocol": "openverify-broad-v4",
+    "judge_protocol": "openverify-sketch-v5",
     "verifier_repeats": 2,
     "max_tokens": 32768
-  },
-  "audit_file": "judge-broad-startup.json"
+  }
 }

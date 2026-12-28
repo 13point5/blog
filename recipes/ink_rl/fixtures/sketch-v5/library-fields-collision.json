@@ -1,0 +1,98 @@
+{
+  "viewBox": "0 0 960 640",
+  "description": "Exact schema field references",
+  "strokes": [
+    {
+      "d": "M100 80h310v155h-310Z M100 135h310",
+      "width": 1.8
+    },
+    {
+      "d": "M100 350h310v200h-310Z M100 405h310",
+      "width": 1.8
+    },
+    {
+      "d": "M580 350h310v155h-310Z M580 405h310",
+      "width": 1.8
+    },
+    {
+      "d": "M100 477H55V162H100 M100 162L88 156V168Z",
+      "width": 1.8
+    },
+    {
+      "d": "M410 522H495V432H580 M580 432L568 426V438Z",
+      "width": 1.8
+    }
+  ],
+  "labels": [
+    {
+      "x": 480,
+      "y": 320,
+      "text": "Book",
+      "size": 28,
+      "anchor": "middle"
+    },
+    {
+      "x": 480,
+      "y": 320,
+      "text": "book_id  PK",
+      "size": 22
+    },
+    {
+      "x": 480,
+      "y": 320,
+      "text": "title",
+      "size": 22
+    },
+    {
+      "x": 480,
+      "y": 320,
+      "text": "Loan",
+      "size": 28,
+      "anchor": "middle"
+    },
+    {
+      "x": 480,
+      "y": 320,
+      "text": "loan_id  PK",
+      "size": 22
+    },
+    {
+      "x": 480,
+      "y": 320,
+      "text": "book_id  FK",
+      "size": 22
+    },
+    {
+      "x": 480,
+      "y": 320,
+      "text": "member_id  FK",
+      "size": 22
+    },
+    {
+      "x": 480,
+      "y": 320,
+      "text": "Member",
+      "size": 28,
+      "anchor": "middle"
+    },
+    {
+      "x": 480,
+      "y": 320,
+      "text": "member_id  PK",
+      "size": 22
+    },
+    {
+      "x": 480,
+      "y": 320,
+      "text": "name",
+      "size": 22
+    },
+    {
+      "x": 480,
+      "y": 40,
+      "text": "Foreign keys \u2192 primary keys \u00b7 many to one",
+      "size": 23,
+      "anchor": "middle"
+    }
+  ]
+}

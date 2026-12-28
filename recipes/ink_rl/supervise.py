@@ -60,13 +60,16 @@ def review_initial_audit(report,protocol):
         raise JudgeAuditError('Startup full-size judge audit is missing or failed')
     if report.get('protocol')!=protocol or report.get('prompt_hash')!=protocol_hash(protocol):
         raise JudgeAuditError('Startup judge protocol differs')
-    if report.get('dataset')!='v4' or report.get('full_size_controls') is not True:
+    art_only=report.get('dataset')=='v5-art' and report.get('scope')=='illustration'
+    if report.get('dataset') not in {'v4','v5-art'} or report.get('full_size_controls') is not True:
         raise JudgeAuditError('Startup requires the full-size API judge audit')
     rows=report.get('rows')
     if (not isinstance(rows,list) or not rows or report.get('comparisons')!=len(rows)
             or not isinstance(report.get('api_calls'),int) or report['api_calls']<len(rows)):
         raise JudgeAuditError('Startup API control rows are missing or incomplete')
-    required={'blank','scribble','wrong_subject','identical','wrong_data','wrong_connection','layout_collision'}
+    required={'blank','scribble','wrong_subject','identical'} if art_only else {'blank','scribble','wrong_subject','identical','wrong_data','wrong_connection','layout_collision'}
+    if protocol=='openverify-sketch-v5' and not art_only and not {'library-fields','project-fields'}.issubset(row.get('anchor') for row in rows):
+        raise JudgeAuditError('Simple-sketch judge requires fresh schema endpoint controls')
     try:
         groups={}
         for row in rows:
@@ -91,9 +94,36 @@ def review_initial_audit(report,protocol):
     return report
 
 
+def review_art_calibration(report,protocol):
+    """Do not start a style-corrected job on controlled-defect tests alone."""
+    if not isinstance(report,dict) or report.get('passed') is not True:
+        raise JudgeAuditError('Blind artistic calibration is missing or failed')
+    if report.get('protocol')!=protocol or report.get('prompt_hash')!=protocol_hash(protocol):
+        raise JudgeAuditError('Art calibration uses a different judge')
+    from .run import generation_prompt_hash
+    if report.get('generation_prompt_hash')!=generation_prompt_hash():
+        raise JudgeAuditError('Art calibration uses a different generation style')
+    checks=report.get('reviewer_checks',{})
+    if len(checks)!=2 or any(v.get('controls_total',0)<3 or v.get('controls_correct')!=v.get('controls_total') or not v.get('order_consistent') for v in checks.values()):
+        raise JudgeAuditError('Blind reviewers failed reliability controls')
+    pairs=report.get('comparisons',[])
+    if len(pairs)<10 or len({r.get('key') for r in pairs})!=len(pairs):
+        raise JudgeAuditError('Too few independent consensus pairs')
+    if any(r.get('panel_choice') not in (0,1) or len(r.get('reviewer_score_gaps',[]))!=2 or min(r['reviewer_score_gaps'])<=.25+1e-9 for r in pairs):
+        raise JudgeAuditError('Invalid consensus preference')
+    correct=lambda r:r.get('api_choice')==r['panel_choice']
+    validation=[r for r in pairs if r.get('split')=='validation']
+    if sum(map(correct,pairs))/len(pairs)<.8 or len(validation)<3 or sum(map(correct,validation))/len(validation)<.8:
+        raise JudgeAuditError('Judge does not agree with blind artistic validation')
+    fraction=report.get('rejected_fraction')
+    if not isinstance(fraction,(int,float)) or not 0<=fraction<=.01 or report.get('api_calls',0)<120:
+        raise JudgeAuditError('Art calibration API evidence is incomplete')
+    return report
+
+
 def common_arguments(config):
     dataset=config.get('dataset','v2')
-    return ['--dataset',dataset,'--max-tokens',str(config.get('max_tokens',32768 if dataset=='v4' else 16384)),
+    return ['--dataset',dataset,'--max-tokens',str(config.get('max_tokens',32768 if dataset in {'v4','v5','v5-art'} else 16384)),
             '--group-concurrency',str(config.get('group_concurrency',4))]
 
 
@@ -109,8 +139,9 @@ def training_arguments(config,base,target,checkpoint=None):
         '--eval-limit',str(config.get('eval_limit',10)),'--baseline-dir',str(base),'--wait-for-baseline',
         '--judge-fixtures',config['fixtures'],'--out',str(target),'--key-file',config['key_file']]
     if config.get('uncertainty_gate',True):command.append('--uncertainty-gate')
+    if config.get('calibration_report'):command+=['--calibration-report',str(config['calibration_report'])]
     if checkpoint:command+=['--resume',str(checkpoint)]
-    if config.get('initial_audit') and (not checkpoint or config.get('dataset')=='v4'):
+    if config.get('initial_audit') and (not checkpoint or config.get('dataset') in {'v4','v5','v5-art'}):
         command+=['--initial-audit',str(config['initial_audit'])]
     return command
 
@@ -187,7 +218,7 @@ def main():
         if not processes('recipes.ink_rl.publish'):
             launch(['recipes.ink_rl.publish','--root',str(root),'--url',config['public_url'],
                     '--token-file',config['publish_token_file']],root/'public-sync.log')
-        if dataset=='v4' and not stop.exists():
+        if dataset in {'v4','v5','v5-art'} and not stop.exists():
             initial=root/config['initial_audit'] if config.get('initial_audit') else None
             approved=startup_approval_current(state,protocol,initial) if initial else False
             # Even a persisted approval must still have its current API audit on disk.
@@ -197,13 +228,17 @@ def main():
                 state.update(state='checking judge');state.pop('reason',None)
                 write_json(statefile,state);time.sleep(30);continue
             try:
-                review_initial_audit(read(initial) if initial else None,protocol)
+                initial_report=review_initial_audit(read(initial) if initial else None,protocol)
+                if (dataset=='v5-art')!=(initial_report.get('scope')=='illustration'):
+                    raise JudgeAuditError('Judge audit scope does not match training scope')
+                if dataset in {'v5','v5-art'}:review_art_calibration(read(root/config['calibration_report']) if config.get('calibration_report') else None,protocol)
             except JudgeAuditError as exc:
                 for pid in active:os.kill(pid,signal.SIGINT)
                 state.pop('startup_verified',None)
                 state.update(state='blocked',reason=str(exc))
                 write_json(statefile,state);time.sleep(30);continue
             config['initial_audit']=str(initial)
+            if config.get('calibration_report'):config['calibration_report']=str(root/config['calibration_report'])
             if not approved:
                 state.update(startup_verified=True,startup_prompt_hash=protocol_hash(protocol),
                     startup_audit_file=str(initial),state='running')

@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+from .dataset_stats import summarize as dataset_summary
 
 
 def read(path, default=None):
@@ -59,6 +60,13 @@ def collect(root, settings=None):
     run_names = settings.get("runs", ["smoke-diverse-20261228", "pilot-20261228"])
     steps, checkpoints, training_rollouts = {}, {}, {}
     config, status = settings.get('planned_config',{}), {}
+    frozen = next((value for name in reversed(run_names)
+                   if (value := read(root/name/'prompts.json'))),None)
+    catalog={row['id']:row for rows in (frozen or {}).values() for row in rows}
+
+    def metadata(identifier):
+        row=catalog.get(identifier,{})
+        return {key:row[key] for key in ('domain','kind','subject') if key in row}
 
     def asset(path):
         return "/assets/" + str(path.relative_to(root)) if path.exists() else None
@@ -74,7 +82,8 @@ def collect(root, settings=None):
             cards = []
             for record_path in sorted((run / f"step-{step:04d}").glob("**/record.json")):
                 record = read(record_path, {})
-                cards.append({"prompt": record.get("prompt", ""),
+                identifier=record_path.parent.parent.name
+                cards.append({"id":identifier,**metadata(identifier),"prompt": record.get("prompt", ""),
                               "image": asset(record_path.parent / "art.svg"),
                               "reward": record.get("reward"), "error": record.get("error"),
                               "valid": record.get("valid", False)})
@@ -111,7 +120,7 @@ def collect(root, settings=None):
             complete=len(probe) == expected)
         evaluation_rollouts[step] = []
         for row in results:
-            cards = {"id": row["id"], "base": [], "trained": []}
+            cards = {"id": row["id"], **metadata(row['id']), "base": [], "trained": []}
             for label in ("base", "trained"):
                 for i in range(2):
                     folder = path.parent / row["id"] / f"{label}-{i:02d}"
@@ -125,7 +134,7 @@ def collect(root, settings=None):
     baseline_dir = root / settings.get("baseline", "baseline-20261228")
     base_cards = []
     for folder in sorted(baseline_dir.glob("heldout-*")):
-        cards = {"id": folder.name, "base": [], "trained": []}
+        cards = {"id": folder.name, **metadata(folder.name), "base": [], "trained": []}
         for i in range(2):
             record = read(folder / f"base-{i:02d}" / "record.json")
             if record is None:
@@ -165,16 +174,22 @@ def collect(root, settings=None):
     preview=[]
     if settings.get('preview_dir') and not ordered:
         directory=root/settings['preview_dir']
-        for item in read(directory/'plan.json',{}).get('items',[]):
+        preview_plan=read(directory/'plan.json',{})
+        for item in preview_plan.get('items',[]):
             cards=[]
-            for i in range(2):
+            for i in range(preview_plan.get('samples',preview_plan.get('samples_per_brief',2))):
                 folder=directory/item['id']/f'base-{i:02d}'
                 record=read(folder/'record.json')
                 cards.append(dict(image=asset(folder/'art.svg') if record and record.get('valid') else None,
                     error=record.get('error') if record else 'Sampling…',valid=bool(record and record.get('valid'))))
-            preview.append(dict(id=item['id'],prompt=item['prompt'],subject=item['subject'],kind=item['kind'],cards=cards))
+            preview.append(dict(id=item['id'],prompt=item['prompt'],subject=item['subject'],kind=item['kind'],domain=item.get('domain'),cards=cards))
     panel=read(root/settings['panel_file'],{}) if settings.get('panel_file') else {}
     panel={k:panel[k] for k in ('kind','reviewers','shared_model_family','sample_pairs','agreement_pairs','disagreements','reviewer_checks','reviews','note') if k in panel}
+    calibration=read(root/settings['calibration_file'],{}) if settings.get('calibration_file') else {}
+    calibration={k:calibration[k] for k in ('passed','consensus_pairs','agreement','raw_choice_agreement','raw_consensus_pairs','by_split','validity_by_hint','note') if k in calibration}
+    distribution=dataset_summary(frozen,config.get('dataset'),[c for cards in training_rollouts.values() for c in cards])
+    next_plan=read(root/settings['next_dataset_file']) if settings.get('next_dataset_file') else None
+    next_distribution=dataset_summary(next_plan.get('prompts'),next_plan.get('version')) if next_plan else None
     return dict(title="Ink lab", model="Inkling 2 Mini", state=status.get("status", "running"),
         step=latest, target=config.get("steps", settings.get('target',12)), updates=sum(bool(m.get("updated")) for m in ordered),
         config=config, steps=ordered, evaluations=[evaluations[k] for k in sorted(evaluations)],
@@ -182,9 +197,10 @@ def collect(root, settings=None):
         progress=progress, supervisor={k:supervisor[k] for k in ('state','updated_at','reason') if k in supervisor},
         checkpoints=sorted(checkpoints), training_rollouts=training_rollouts,
         evaluation_rollouts=evaluation_rollouts,
-        dataset=settings.get("dataset", {"train":48,"heldout":12}),
-        references=settings.get('references',[]),
-        preview_rollouts=preview,panel_review=panel,
+        dataset={s:distribution[s] for s in ('train','heldout')} if distribution else settings.get("dataset", {"train":48,"heldout":12}),
+        dataset_distribution=distribution,next_dataset_distribution=next_distribution,
+        references=settings.get('references',[]),stage_note=settings.get('stage_note',''),
+        preview_rollouts=preview,panel_review=panel,calibration_summary=calibration,
         next_dataset=settings.get("next_dataset", {"train":256,"heldout":50}))
 
 
