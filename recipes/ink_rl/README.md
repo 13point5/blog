@@ -257,7 +257,8 @@ and a failed evaluation leaves the preceding training checkpoint resumable.
 ```
 
 Open the server at port 3000. It reads local artifacts every seven seconds and
-never receives an API key. `art-runs/dashboard.json` chooses the experiment:
+never receives an API key. `art-runs/full-dashboard.json` selects the current job.
+If it is absent, `art-runs/dashboard.json` supports standalone pilot runs:
 
 ```json
 {
@@ -293,7 +294,10 @@ dashboard after the workspace wakes; that restart does not resume training.
 The public Site is hosted independently of this computer. A one-way publisher
 uploads metrics and content-addressed drawing assets every 45 seconds. Anonymous
 reads are allowed; writes require a separate private token. It has no training
-controls or Tinker credential. A missing heartbeat is shown as a stale update.
+controls or Tinker credential. Only the current job is published. Historical
+pilot and calibration artifacts remain on disk and are not selectable publicly.
+A missing heartbeat on an active job is shown as a stale update; a paused job
+keeps its explicit pause status.
 
 `python -m recipes.ink_rl.supervise --config art-runs/full-job.json` maintains the
 authorized training job while this host runs. It adopts existing processes,

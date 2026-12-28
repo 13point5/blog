@@ -7,7 +7,8 @@ from .dashboard import collect,asset_path
 def sync(root,url,token,known):
     headers={'Authorization':'Bearer '+token}
     with httpx.Client(timeout=60,follow_redirects=False) as client:
-        for run,config in [('pilot','dashboard.json'),('full','full-dashboard.json'),('calibration','calibration-dashboard.json')]:
+        # Historical runs stay on disk; the public dashboard tracks one job.
+        for run,config in [('full','full-dashboard.json')]:
             if not (root/config).exists():continue
             state=collect(root,json.loads((root/config).read_text()))
             latest=state['step']

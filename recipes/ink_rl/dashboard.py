@@ -52,7 +52,10 @@ def asset_path(root, relative):
 
 
 def collect(root, settings=None):
-    settings = read(root / "dashboard.json", {}) if settings is None else settings
+    if settings is None:
+        settings = read(root / "full-dashboard.json")
+        if settings is None:
+            settings = read(root / "dashboard.json", {})
     run_names = settings.get("runs", ["smoke-diverse-20261228", "pilot-20261228"])
     steps, checkpoints, training_rollouts = {}, {}, {}
     config, status = settings.get('planned_config',{}), {}
