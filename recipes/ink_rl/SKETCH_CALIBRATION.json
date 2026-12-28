@@ -686,5 +686,27 @@
     "training_resume_approved": false,
     "artistic_alignment_measured": false,
     "note": "Votes are private per signed-in reviewer. Preserve first choices and revisions. This development round cannot erase previous failures or authorize resume; independent representative validation is still required."
+  },
+  "user_direction_revision": {
+    "date": "2026-12-28",
+    "direction": "Minimal ink or pencil art, barely any text; no arrows by default. Some detailed sketches are welcome.",
+    "source_board": "https://www.pinterest.com/albharath1305/art/",
+    "declared_pins": 146,
+    "visually_reviewed_pins": 25,
+    "coverage_complete": false,
+    "access_limitation": "Public first page available; pagination returned HTTP 403. Browser connection and research-tool access failed.",
+    "direction_document": "MINIMAL_ART_DIRECTION.md",
+    "draft_briefs": "minimal_art_v6_draft.json",
+    "draft_system_prompt": "minimal_art_v6_system.txt",
+    "draft_brief_count": 32,
+    "draft_prompt_sha256": "3e55267c26b480b7b9bd944de373ee8451db4b9e4ceb1ea0b3c51b2f44ec923a",
+    "status": "development_direction_only_not_calibrated",
+    "completed_human_packet": "human-preferences-v1",
+    "completed_human_packet_controls_pass": true,
+    "human_votes_remain_private": true,
+    "existing_frozen_protocols_changed": false,
+    "tinker_calls": 0,
+    "training_resume_approved": false,
+    "note": "The new user direction supersedes the older assumption that all hatching must be banned. Preserve old reviews and failures; do not resume v5 merely because the human controls passed. A new direction requires a separate frozen recipe, baseline and representative independent validation."
   }
 }
