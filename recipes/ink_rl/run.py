@@ -227,6 +227,11 @@ async def checkpoint(client, root, step, config, updates):
 
 
 async def train(args, access):
+    if getattr(args, "evaluate_checkpoints", False):
+        if not args.baseline_dir:
+            raise ValueError("--evaluate-checkpoints requires a completed --baseline-dir")
+        if json.loads((Path(args.baseline_dir) / "baseline.json").read_text()) != evaluation_config(args):
+            raise ValueError("baseline cache settings or held-out prompts do not match")
     root = Path(args.out)
     root.mkdir(parents=True, exist_ok=True)
     if (root / "config.json").exists():
@@ -306,6 +311,12 @@ async def train(args, access):
             print(json.dumps(metric), flush=True)
             if step % config["checkpoint_every"] == 0 or step == args.steps:
                 await checkpoint(client, root, step, config, updates)
+                if getattr(args, "evaluate_checkpoints", False):
+                    eval_args = argparse.Namespace(**{**vars(args),
+                        "checkpoint": str(root / "checkpoint.json"),
+                        "out": str(root.parent / f"{root.name}-eval-{step:06d}"),
+                        "eval_limit": None if step == args.steps else (args.eval_limit or 4)})
+                    await evaluate(eval_args)
         write_json(root / "status.json", dict(status="complete" if updates else "no_learning_signal",
                                               step=step, optimizer_steps=updates))
         session_status = "success"
@@ -443,6 +454,7 @@ async def generate(args):
     _, _, drawings, records = await sample(sampler, renderer, item, args.group_size,
         args.max_tokens, args.seed, root, "trained")
     verifier = Verifier(args.concurrency)
+    session_status = "errored"
     try:
         rewards, verdicts = await rewards_for(verifier, item["prompt"], drawings)
         valid = [i for i, drawing in enumerate(drawings) if drawing is not None]
@@ -455,9 +467,12 @@ async def generate(args):
             write_json(folder / "record.json", record)
         write_json(root / "selection.json", dict(checkpoint=manifest, selected=selected,
                    rewards=rewards, verdicts=verdicts, review="Review the drawing before publishing"))
+        session_status = "success"
     finally:
         verifier.close()
         gallery(root)
+        with contextlib.suppress(Exception):
+            await service.close(session_status)
 
 
 def export(args):
@@ -487,6 +502,8 @@ def main():
     parser.add_argument("--seed", type=int, default=17)
     parser.add_argument("--dataset", choices=("pilot", "v2"), default="pilot")
     parser.add_argument("--checkpoint-every", type=int, help="default: 4 pilot / 32 v2 steps")
+    parser.add_argument("--evaluate-checkpoints", action="store_true",
+                        help="evaluate each saved checkpoint using --baseline-dir; full split at the end")
     parser.add_argument("--resume", help="checkpoint.json from an interrupted or shorter run")
     parser.add_argument("--checkpoint", help="checkpoint.json for the held-out comparison")
     parser.add_argument("--baseline-dir", help="completed baseline cache for equal-sample evaluation")

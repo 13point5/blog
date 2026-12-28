@@ -28,8 +28,8 @@ at step 9; earlier training values are absent. They are estimates on different
 training prompts, not evidence that quality improved.
 
 Saved checkpoint: step 12, 11 optimizer updates. Remote checkpoint TTL is seven
-days. Local adapter export and full 12-prompt, equal-sample evaluation are in
-progress. Fixed four-prompt probes at steps 1, 4, 8 and 12 populate the dashboard;
+days. The local adapter export succeeded (1.48 GB, 434 tensors, LoRA rank 32).
+Full 12-prompt, equal-sample evaluation is in progress. Fixed four-prompt probes at steps 1, 4, 8 and 12 populate the dashboard;
 the final full evaluation does not change the four-prompt progress cohort.
 No quality improvement is claimed while those evaluations remain incomplete.
 
@@ -42,9 +42,31 @@ No quality improvement is claimed while those evaluations remain incomplete.
   each. All pilot split assignments are preserved.
 - Paper-and-ink dashboard: reward, held-out reward, KL, sampled entropy,
   validity, token count, checkpoint scrubber, and all paired evaluation samples.
-- 26 offline tests pass. Desktop and 390-pixel mobile interaction checks pass;
+- 27 offline tests pass. Desktop and 390-pixel mobile interaction checks pass;
   no horizontal overflow or browser JavaScript errors were observed.
 
 Training uses the verified free model ID and free checkpoint storage. A billing
 usage query initially returned no finalized data, so a settled invoice total
 has not been independently confirmed.
+
+## Workspace artifacts
+
+The following files are available in the Cloud workspace and excluded from Git:
+
+- `art-runs/adapter-step-12/adapter_model.safetensors`: downloaded LoRA weights.
+- `art-runs/adapter-step-12/adapter_config.json`: PEFT configuration.
+- `art-runs/adapter-step-12/training-manifest.json`: base model ID, checkpoint
+  paths, training settings and timestamps.
+- `art-runs/pilot-instrumented-20261228/checkpoint.json`: hosted sampling and
+  resume paths, valid for seven days from checkpoint creation.
+- `art-runs/dataset-v2/{train,heldout}.json`: the exact expanded drawing briefs.
+- `art-runs/website-demo/selected.{json,svg,png}`: a judge-selected demonstration
+  cover from four candidates. This is not an equal-sample quality comparison.
+
+The adapter file was opened successfully with `safetensors`; all 434 tensor
+entries and the rank-32 PEFT configuration were inspected. Local inference with
+base weights has not been tested. The hosted step-12 sampler was exercised by
+the held-out evaluation and the demonstration cover generator.
+
+The live base-against-itself diagnostic calibration measured k3 KL = 0 over
+2,048 generated tokens. No model reasoning text was saved or displayed.

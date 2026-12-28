@@ -6,12 +6,13 @@ It learns to emit the same `{viewBox, strokes, description}` data used by
 [`PostArt`](../../app/components/post-art.tsx) and
 [`lib/art/posts.mjs`](../../lib/art/posts.mjs).
 
-**Current result:** the live free-tier smoke test produced four valid distinct
-drawings, scored them with the visual verifier, applied an optimizer update,
-and saved resumable training state and sampler weights. Account access and free
-checkpoint storage are verified. The local suite has 26 passing tests. See
-[experiment results](RESULTS.md) for the measured run status. The key is not
-part of this repository.
+**Current result:** the free-tier pilot completed 12 steps and 11 optimizer
+updates, with 38/48 valid drawings. Its rank-32 LoRA adapter was downloaded and
+validated. The live dashboard shows actual rollouts and metrics; equal-sample
+held-out evaluations are being collected. The expanded dataset is ready but
+has not been trained. The local suite has 27 passing tests. See
+[experiment results](RESULTS.md) for measured results and artifact locations.
+The key is not part of this repository.
 
 ## Can we use OpenVerify as-is?
 
@@ -168,6 +169,25 @@ Use `--eval-limit 4` for a fixed progress probe, and omit it for the full split.
 Use `--dataset v2` consistently for a v2 baseline and evaluation. Cache settings
 and the complete held-out prompt list must match exactly. Failed base samples
 stay in the cache and comparison; they are never silently redrawn.
+
+For unattended progress evaluations, generate the baseline once, then train with
+`--evaluate-checkpoints --baseline-dir PATH`. Every persistent checkpoint runs
+the fixed four-brief probe before training continues; the final checkpoint runs
+the full held-out split. `--eval-limit` can set the probe size. Use a fresh
+experiment root to keep separate runs and datasets out of the same chart:
+
+```bash
+.venv-ink/bin/python -m recipes.ink_rl.run baseline --dataset v2 \
+  --out art-runs/v2-experiment/base-cache
+.venv-ink/bin/python -m recipes.ink_rl.run train --dataset v2 --steps 800 \
+  --out art-runs/v2-experiment/train --evaluate-checkpoints \
+  --baseline-dir art-runs/v2-experiment/base-cache
+```
+
+The `plan` call count covers training only; progress and final evaluations add
+up to 36 judge requests per brief, plus two trained samples. The cached baseline
+costs two samples per held-out brief once. Training pauses for each evaluation,
+and a failed evaluation leaves the preceding training checkpoint resumable.
 
 ## Live dashboard
 

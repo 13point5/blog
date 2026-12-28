@@ -188,8 +188,9 @@ def test_free_price_and_storage_guards():
         enforce_free_storage(storage)
 
 
-@pytest.mark.parametrize("scores, updates", [([.2, .8], 1), ([.5, .5], 0)])
-def test_offline_training_update_and_resumable_checkpoint(tmp_path, monkeypatch, scores, updates):
+@pytest.mark.parametrize("scores, updates, checkpoint_evals", [
+    ([.2, .8], 1, False), ([.5, .5], 0, False), ([.2, .8], 2, True)])
+def test_offline_training_update_and_resumable_checkpoint(tmp_path, monkeypatch, scores, updates, checkpoint_evals):
     """Exercise the trainer boundary without a credential or any network call."""
     from . import run
     import tinker
@@ -255,6 +256,10 @@ def test_offline_training_update_and_resumable_checkpoint(tmp_path, monkeypatch,
         records = [(root / str(i), dict(valid=True, source="offline test")) for i in range(count)]
         return tinker.ModelInput.from_ints([10, 11]), seqs, drawings, records
 
+    async def fake_evaluate(args):
+        saved = json.loads(Path(args.checkpoint).read_text())
+        calls.append(("evaluate", saved["step"], args.eval_limit))
+
     monkeypatch.setattr(run.tinker, "ServiceClient", Service)
     monkeypatch.setattr(run.tinker, "AdminClient", lambda: SimpleNamespace(
         get_current_checkpoint_storage_usage=lambda: completed(SimpleNamespace(
@@ -263,13 +268,24 @@ def test_offline_training_update_and_resumable_checkpoint(tmp_path, monkeypatch,
     monkeypatch.setattr(run, "get_tokenizer", lambda *args: object())
     monkeypatch.setattr(run, "Verifier", FakeVerifier)
     monkeypatch.setattr(run, "sample", fake_sample)
-    args = SimpleNamespace(out=str(tmp_path), steps=1, group_size=2, seed=17,
-                           max_tokens=8192, resume=None, concurrency=1)
+    monkeypatch.setattr(run, "evaluate", fake_evaluate)
+    from pathlib import Path
+    args = SimpleNamespace(out=str(tmp_path), steps=2 if checkpoint_evals else 1,
+                           group_size=2, seed=17, max_tokens=8192, resume=None,
+                           concurrency=1, checkpoint_every=1,
+                           evaluate_checkpoints=checkpoint_evals,
+                           baseline_dir=str(tmp_path / "base"), eval_limit=4)
+    run.write_json(tmp_path / "base" / "baseline.json", run.evaluation_config(args))
     asyncio.run(run.train(args, {}))
-    expected = [("backward", "importance_sampling", 2), ("optimizer", 4e-5)] if updates else []
+    expected = []
+    for step in range(1, args.steps + 1):
+        if updates:
+            expected.extend([("backward", "importance_sampling", 2), ("optimizer", 4e-5)])
+        if checkpoint_evals:
+            expected.append(("evaluate", step, 4 if step < args.steps else None))
     assert calls == expected + [("close", "success")]
     manifest = json.loads((tmp_path / "checkpoint.json").read_text())
-    assert manifest["step"] == 1
+    assert manifest["step"] == args.steps
     assert manifest["optimizer_steps"] == updates
     assert manifest["model"] == FREE_MODEL
     assert "sampler_weights" in manifest["sampler_path"]
