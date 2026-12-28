@@ -141,3 +141,21 @@ the averaged estimator on these controls, not individual calls, universal
 fairness, or alignment with a human's artistic preferences. Earlier failed
 reports remain failures. The full experiment started from base weights after
 these checks and the repeated-ranking gate passed.
+
+
+## Checkpoint-1 repeat check: paused
+
+At 04:43:57 UTC, the repeated fixed-group ranking check resolved only **3/10
+pairs**, below the unchanged 5/10 minimum, although it chose the same aggregate
+winner in all three trials. Its top-two margin was 0.00957, against 0.00510
+repeat noise (two SE) plus the 0.005 learning floor. All expected grades remained
+high, around 0.94–0.98. Zero exact ties and a stable winner did not establish
+sufficient discrimination across the group.
+
+The supervisor interrupted training and marked the run paused for review. The
+step-1 weights and optimizer state remain saved. The checkpoint control audit
+was interrupted and is not counted as passed; no held-out evaluation for this
+checkpoint has finished. The earlier startup passes remain historical evidence,
+not permission to override this later failure. A separate DeepSeek held-out
+judge would give an independent assessment, but does not by itself validate the
+Inkling training-reward signal.

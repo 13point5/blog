@@ -157,3 +157,10 @@ for 800 updates before audits/evaluation overhead; free-tier throughput varies,
 so this is not a completion date. Checkpoint auditing and held-out evaluation
 continue after the save. A completed update is not evidence of an art-quality
 gain. Live state remains available on the public dashboard.
+
+
+**Current status: paused at step 1.** The 04:43:57 UTC ranking diagnostic resolved
+30% of pairs, below the predeclared 50% minimum. The supervisor stopped the
+trainer before any further update. Step-1 weights and optimizer state are
+preserved; the checkpoint audit and first full-run held-out evaluation did not
+finish. The public dashboard reflects this pause.
