@@ -252,6 +252,9 @@ and a failed evaluation leaves the preceding training checkpoint resumable.
 
 ## Live dashboard
 
+See [the OpenVerify comparison](ORIGINAL_RECIPE_COMPARISON.md) for the exact
+method differences and the completed 45-drawing format/prompt feasibility test.
+
 ```bash
 .venv-ink/bin/python -m recipes.ink_rl.dashboard --root art-runs --port 3000
 ```
