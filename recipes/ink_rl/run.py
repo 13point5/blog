@@ -326,6 +326,7 @@ async def train(args, access):
             try:await audit(judge,args.judge_fixtures,root/"judge-000000.json",
                 aggregation_repeats=args.verifier_repeats if judge.spec['mode']=='pointwise' else 1)
             finally:judge.close()
+    write_json(root/'status.json',dict(status='starting training',step=0))
     service = tinker.ServiceClient(display_name="paper-and-ink-rl")
     start = 0
     updates = 0

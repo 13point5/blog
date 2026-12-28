@@ -41,9 +41,10 @@ This implementation reuses the **method and `llm-verifier` package**, not a
 vendored copy of Paint-RL. It keeps A–T probability-weighted grades, separate
 visual criteria and group-centered RL advantages. The original paired protocol
 is available for calibration. It failed an order-bias control on rough ink art,
-so the candidate full recipe uses independently graded single images with eight
+so the full recipe uses independently graded single images with eight
 repeats per criterion. Temperature 1 also failed repeat-consistency controls;
-the next candidate freezes temperature 0.3 before fresh validation. This is an adaptation, not the paper's exact tournament. It replaces arbitrary sketch execution with validated path data
+the full recipe freezes temperature 0.3. Its eight-grade averaged reward passed
+three control audits covering nine anchors; individual calls remain noisy. This is an adaptation, not the paper's exact tournament. It replaces arbitrary sketch execution with validated path data
 and CPU rasterization, and changes the criteria to subject fidelity, ink craft,
 and web composition. The base model verifies the trainable policy's images;
 the verifier is frozen throughout training.

@@ -119,3 +119,25 @@ The fresh single-call control audit still failed (maximum schedule effect
 0.2303), concentrated in whether an owl-on-books image deserved partial credit
 for a two-book-stacks-and-bridge request. All obvious-control margins passed.
 That semantic ambiguity is retained in the production averaging test.
+
+
+## Production reward validation result
+
+The eight-grade reward passed all three independent control reports on
+December 28, 2026, before the full training client was created.
+
+| Set | API grade calls | Obvious-control preference | Max schedule effect | Identical gap | Repeat variation |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original difficult cases | 1,922 | 100% | 0.0731 | 0.0291 | 0.0158 |
+| Additional challenge cases | 1,921 | 100% | 0.0622 | 0.0211 | 0.0122 |
+| New Pinterest-prompt cases | 1,920 | 100% | 0.1175 | 0.0175 | 0.0117 |
+
+All blank/scribble/wrong-subject margin checks passed. Three malformed grade
+attempts were rejected and retried across 5,763 requests (0.052%), below the
+unchanged 1% limit. The combined identical-image gap was 0.0226 and mean repeat
+variation 0.0132. The worst schedule effect, 0.1175, is close to the 0.12 cutoff;
+checkpoint audits continue to enforce that same cutoff. This result validates
+the averaged estimator on these controls, not individual calls, universal
+fairness, or alignment with a human's artistic preferences. Earlier failed
+reports remain failures. The full experiment started from base weights after
+these checks and the repeated-ranking gate passed.

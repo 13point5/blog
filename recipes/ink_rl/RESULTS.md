@@ -131,3 +131,13 @@ The Pinterest-expanded frozen baseline completed all 50 briefs, two samples per
 brief: **94/100 valid**. All six failed attempts remain in the evaluation cache;
 none were replaced with a better draw. No final-model quality gain is claimed
 before its paired evaluations finish.
+
+
+## Full experiment launch
+
+The final experiment was cleared on December 28, 2026 at 04:22 UTC after all
+three averaged-reward audits and the repeated-ranking gate passed. It starts
+fresh from base weights with dataset v3 and the frozen
+`ink-pointwise-lowtemp-v1` judge. The target remains 800 steps / 32,000 policy
+drawings. Creation of the new training client is not itself an optimizer update;
+consult the public dashboard for completed steps and checkpoints.
