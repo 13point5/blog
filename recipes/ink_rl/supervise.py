@@ -269,7 +269,8 @@ def main():
             settings['audit_file']=initial.name;settings['precision_file']=config['startup_precision']
             write_json(root/'full-dashboard.json',settings)
         if stop.exists():
-            state.update(state='blocked',reason='Stop requested')
+            request=read(stop,{}) or {}
+            state.update(state='blocked',reason=request.get('reason') or 'Stop requested')
         # Judge/contract/billing failures are never automatically bypassed.
         if status=='judge check failed':
             state.update(state='blocked',reason='Judge check failed')

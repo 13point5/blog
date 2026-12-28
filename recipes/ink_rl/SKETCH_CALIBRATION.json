@@ -359,5 +359,146 @@
     "Small same-family assistant panel; not a human taste benchmark.",
     "One blind preference can be wrong, and residual API disagreements remain.",
     "Training reward is not proof of improvement; inspect held-out art."
+  ],
+  "checkpoint_monitoring": [
+    {
+      "checked_at": "2026-12-28T10:38:35.856381+00:00",
+      "run": "sketch-art-run-001",
+      "checkpoint_step": 4,
+      "completed_updates_before_pause": 6,
+      "durable_checkpoint_step": 4,
+      "decision": "paused_judge_disagreement",
+      "report": "art-runs/watch-step4-20261228/final-report.json",
+      "training_valid": 109,
+      "training_attempts": 120,
+      "heldout": {
+        "prompts": 8,
+        "attempts_per_model": 16,
+        "trained_valid": 11,
+        "base_valid": 13,
+        "trained_reward": 0.5883083781247623,
+        "base_reward": 0.6705383369518251,
+        "both_valid_pairs": 9,
+        "both_valid_mean_reward_gap": -0.02254826430202607,
+        "failures": {
+          "invalid path fields": 1,
+          "truncated response": 3,
+          "unparseable geometry": 1
+        }
+      },
+      "rejected_reviewers": [
+        {
+          "identity": "watch4_blind_b",
+          "controls_correct": 2,
+          "controls_total": 3,
+          "failure": "Mistook the second of two byte-identical book images for a blank canvas."
+        },
+        {
+          "identity": "watch4_blind_c",
+          "controls_correct": 2,
+          "controls_total": 3,
+          "failure": "Mistook the second of two byte-identical book images for a blank canvas."
+        }
+      ],
+      "bounded_retry": {
+        "description": "All sixteen pairs redistributed into three shorter blind packets; every image inspected individually. Original passing reviewer retained. Failed reviews preserved.",
+        "reviewer_checks": {
+          "1": {
+            "controls_correct": 3,
+            "controls_total": 3,
+            "order_consistent": true
+          },
+          "2": {
+            "controls_correct": 3,
+            "controls_total": 3,
+            "order_consistent": true
+          },
+          "3": {
+            "controls_correct": 3,
+            "controls_total": 3,
+            "order_consistent": true
+          }
+        },
+        "both_valid_consensus": {
+          "disagree": 2,
+          "trained": 3,
+          "base": 4
+        }
+      },
+      "direct_judge_check": {
+        "checked_at": 1798454257.7559159,
+        "protocol": "openverify-sketch-v5",
+        "prompt_hash": "c5b8ce330785218da4ad4976703171d688e003f4cd4db969174e13167cfc7ca1",
+        "comparisons": [
+          {
+            "key": "heldout-animals-00-sample1",
+            "panel_choice": "base",
+            "api_choice": "base",
+            "agreement": true,
+            "gap": -0.029783971398105735
+          },
+          {
+            "key": "heldout-desk_setups-00-sample0",
+            "panel_choice": "base",
+            "api_choice": "trained",
+            "agreement": false,
+            "gap": 0.06438635890903044
+          },
+          {
+            "key": "heldout-landscapes-00-sample0",
+            "panel_choice": "trained",
+            "api_choice": "base",
+            "agreement": false,
+            "gap": -0.19504522225328125
+          },
+          {
+            "key": "heldout-scientific_objects-00-sample0",
+            "panel_choice": "base",
+            "api_choice": "base",
+            "agreement": true,
+            "gap": -0.1177902136150405
+          },
+          {
+            "key": "heldout-scientific_objects-00-sample1",
+            "panel_choice": "base",
+            "api_choice": "base",
+            "agreement": true,
+            "gap": -0.1140305200642242
+          }
+        ],
+        "consensus_pairs": 5,
+        "agreement": 0.6,
+        "api_calls": 145,
+        "rejected_grades": 1,
+        "controls": {
+          "passed": true,
+          "checks": {
+            "sketch-book/blank": true,
+            "sketch-book/wrong_subject": true,
+            "position_bias": true,
+            "identical_consistency": true,
+            "repeatability": true,
+            "discrimination": true
+          },
+          "control_margins": {
+            "sketch-book/blank": 0.9957184830281267,
+            "sketch-book/wrong_subject": 0.8188365079115707
+          },
+          "position_bias": -0.030758719241508997,
+          "max_position_bias": 0.11837505051932952,
+          "identical_gap": 3.273220286481582e-06,
+          "repeat_std": 0.017748412402418694,
+          "discrimination_rate": 1
+        },
+        "passed": false,
+        "kind": "checkpoint_monitoring_diagnostic"
+      },
+      "limitations": [
+        "Five clear pairs across four briefs are a small sample, not a new general calibration benchmark.",
+        "A reliable subagent panel is not human ground truth; reviewers share a model family.",
+        "Rendering failures are retained. Uncheckpointed updates 5 and 6 remain in history but cannot be resumed."
+      ],
+      "resume_requires": "Do not restart from the old startup approval alone. Resolve the current judge-alignment failure with fresh representative artwork validation, matching hashes and passing art controls; preserve all previous failures. Technical training remains blocked."
+    }
   ]
 }
