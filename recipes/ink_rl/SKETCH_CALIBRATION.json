@@ -601,5 +601,71 @@
     "failure": "One reviewer called both panels blank in the reversed book-versus-blank pair, although the screenshot visibly contains the book.",
     "training_resume_approved": false,
     "artistic_alignment_measured": false
+  },
+  "review_recording_investigation": {
+    "checked_at": "2026-12-28T12:28:01.270721+00:00",
+    "trials": [
+      {
+        "report": "art-runs/immediate-review-check-20261228/report.json",
+        "method": "immediate-case-recording-controls",
+        "passed": false,
+        "correct": 15,
+        "total": 16,
+        "reviewers": {
+          "a": {
+            "correct": 8,
+            "total": 8,
+            "reverse_consistent": true,
+            "binding_verified": true
+          },
+          "b": {
+            "correct": 7,
+            "total": 8,
+            "reverse_consistent": false,
+            "binding_verified": true
+          }
+        },
+        "failure": "The reversed book-versus-blank case was reported as two blank panels.",
+        "artistic_alignment_measured": false,
+        "training_resume_approved": false,
+        "recording_bindings_verified": true,
+        "artwork_pixel_identity_verified": null,
+        "unique_screenshot_bytes": null,
+        "checked_at": 1798460333.1724489
+      },
+      {
+        "report": "art-runs/unique-caption-check-20261228/report.json",
+        "method": "unique-caption-case-bound-controls",
+        "passed": false,
+        "correct": 15,
+        "total": 16,
+        "reviewers": {
+          "a": {
+            "correct": 8,
+            "total": 8,
+            "reverse_consistent": true,
+            "binding_verified": true
+          },
+          "b": {
+            "correct": 7,
+            "total": 8,
+            "reverse_consistent": false,
+            "binding_verified": true
+          }
+        },
+        "failure": "The reversed book-versus-blank case was reported as two blank panels.",
+        "artistic_alignment_measured": false,
+        "training_resume_approved": false,
+        "recording_bindings_verified": true,
+        "artwork_pixel_identity_verified": true,
+        "unique_screenshot_bytes": 16,
+        "checked_at": 1798460738.7787716
+      }
+    ],
+    "replacement_reviewers": 0,
+    "tinker_api_calls": 0,
+    "training_updates": 0,
+    "cause_proven": false,
+    "conclusion": "Immediate case-bound recording and unique neutral screenshot captions did not resolve the perception error. No artistic calibration or training resume is approved. Earlier failures remain unchanged."
   }
 }
