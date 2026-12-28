@@ -1,0 +1,192 @@
+{
+  "viewBox": "0 0 960 640",
+  "description": "Synthetic reward plot",
+  "strokes": [
+    {
+      "d": "M120 120V520H840",
+      "width": 2
+    },
+    {
+      "d": "M120.0 480.0 L300.0 380.0 L480.0 272.0 L660.0 200.0 L840.0 160.0",
+      "width": 2.6
+    },
+    {
+      "d": "M120.0 480.0 L300.0 408.0 L480.0 324.0 L660.0 280.0 L840.0 288.0",
+      "width": 2.6,
+      "dash": [
+        9,
+        6
+      ]
+    },
+    {
+      "d": "M117.0 480.0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
+      "fill": "#211f1c",
+      "width": 1
+    },
+    {
+      "d": "M297.0 380.0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
+      "fill": "#211f1c",
+      "width": 1
+    },
+    {
+      "d": "M477.0 272.0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
+      "fill": "#211f1c",
+      "width": 1
+    },
+    {
+      "d": "M657.0 200.0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
+      "fill": "#211f1c",
+      "width": 1
+    },
+    {
+      "d": "M837.0 160.0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
+      "fill": "#211f1c",
+      "width": 1
+    },
+    {
+      "d": "M117.0 480.0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
+      "fill": "#211f1c",
+      "width": 1
+    },
+    {
+      "d": "M297.0 408.0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
+      "fill": "#211f1c",
+      "width": 1
+    },
+    {
+      "d": "M477.0 324.0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
+      "fill": "#211f1c",
+      "width": 1
+    },
+    {
+      "d": "M657.0 280.0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
+      "fill": "#211f1c",
+      "width": 1
+    },
+    {
+      "d": "M837.0 288.0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
+      "fill": "#211f1c",
+      "width": 1
+    }
+  ],
+  "labels": [
+    {
+      "x": 480,
+      "y": 55,
+      "text": "Reward through training",
+      "size": 30,
+      "anchor": "middle"
+    },
+    {
+      "x": 480,
+      "y": 590,
+      "text": "Update",
+      "size": 25,
+      "anchor": "middle"
+    },
+    {
+      "x": 45,
+      "y": 320,
+      "text": "Mean reward",
+      "size": 25,
+      "anchor": "middle",
+      "rotate": -90
+    },
+    {
+      "x": 175,
+      "y": 95,
+      "text": "Training \u2014 solid",
+      "size": 21
+    },
+    {
+      "x": 485,
+      "y": 95,
+      "text": "Held-out \u2014 dashed",
+      "size": 21
+    },
+    {
+      "x": 480,
+      "y": 625,
+      "text": "Synthetic example data",
+      "size": 18,
+      "anchor": "middle"
+    },
+    {
+      "x": 120.0,
+      "y": 555,
+      "text": "0",
+      "size": 22,
+      "anchor": "middle"
+    },
+    {
+      "x": 300.0,
+      "y": 555,
+      "text": "100",
+      "size": 22,
+      "anchor": "middle"
+    },
+    {
+      "x": 480.0,
+      "y": 555,
+      "text": "200",
+      "size": 22,
+      "anchor": "middle"
+    },
+    {
+      "x": 660.0,
+      "y": 555,
+      "text": "300",
+      "size": 22,
+      "anchor": "middle"
+    },
+    {
+      "x": 840.0,
+      "y": 555,
+      "text": "400",
+      "size": 22,
+      "anchor": "middle"
+    },
+    {
+      "x": 100,
+      "y": 527,
+      "text": "0",
+      "size": 21,
+      "anchor": "end"
+    },
+    {
+      "x": 100,
+      "y": 447.0,
+      "text": "0.2",
+      "size": 21,
+      "anchor": "end"
+    },
+    {
+      "x": 100,
+      "y": 367.0,
+      "text": "0.4",
+      "size": 21,
+      "anchor": "end"
+    },
+    {
+      "x": 100,
+      "y": 287.0,
+      "text": "0.6",
+      "size": 21,
+      "anchor": "end"
+    },
+    {
+      "x": 100,
+      "y": 207.0,
+      "text": "0.8",
+      "size": 21,
+      "anchor": "end"
+    },
+    {
+      "x": 100,
+      "y": 127,
+      "text": "1",
+      "size": 21,
+      "anchor": "end"
+    }
+  ]
+}

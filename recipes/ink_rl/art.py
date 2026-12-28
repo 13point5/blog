@@ -17,7 +17,8 @@ from svgpathtools import parse_path
 
 PAPER = "#f9f5eb"
 INK = "#211f1c"
-VIEWBOXES = {"cover": "0 0 660 246", "icon": "0 0 56 56"}
+VIEWBOXES = {"cover": "0 0 660 246", "icon": "0 0 56 56",
+             "illustration": "0 0 960 640", "diagram": "0 0 960 640"}
 PATH_CHARS = re.compile(r"[MmZzLlHhVvCcSsQqTtAaEe0-9.,+\-\s]+\Z")
 
 
@@ -31,6 +32,9 @@ class Drawing:
 
 def render(text: str, kind: str) -> Drawing:
     """Only path data is accepted, never arbitrary SVG/HTML/JavaScript."""
+    if kind in ('illustration','diagram'):
+        from .normal_art import render as render_normal
+        return render_normal(text,kind)
     if len(text) > 28000:
         raise ValueError("drawing exceeds 28,000 characters")
     text = text.strip()

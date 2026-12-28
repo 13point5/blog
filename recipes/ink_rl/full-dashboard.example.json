@@ -1,92 +1,30 @@
 {
   "runs": [
-    "pinterest-run-001"
+    "broad-run-001"
   ],
-  "baseline": "pinterest-baseline",
+  "baseline": "broad-baseline",
   "dataset": {
     "train": 256,
     "heldout": 50
   },
-  "next_dataset": {
-    "train": 256,
-    "heldout": 50
-  },
-  "probe_size": 10,
-  "evaluation_prefix": "pinterest-run-",
-  "target": 800,
+  "probe_size": 8,
+  "evaluation_prefix": "broad-run-",
+  "target": 64,
   "supervised": true,
-  "state": "checking judge",
-  "audit_file": "judge-startup-pointwise.json",
-  "precision_file": "judge-lowtemp-precision.json",
-  "references": [
-    {
-      "id": "owl_books",
-      "split": "train",
-      "url": "https://es.pinterest.com/pin/795518721716656011/"
-    },
-    {
-      "id": "owl_bookplate",
-      "split": "train",
-      "url": "https://www.pinterest.com/lynnrr06/owl-illustrations/"
-    },
-    {
-      "id": "teapot_house",
-      "split": "train",
-      "url": "https://in.pinterest.com/pin/807692514454271909/"
-    },
-    {
-      "id": "pouring_tea",
-      "split": "train",
-      "url": "https://www.pinterest.com/pin/teapot-pouring-water-into-a-cup-drawing--2040762326573804/"
-    },
-    {
-      "id": "leaf_hatching",
-      "split": "train",
-      "url": "https://www.pinterest.com/pin/botanical-pen-ink-drawing-fineliner-art--1266706135302846/"
-    },
-    {
-      "id": "oak_leaf",
-      "split": "train",
-      "url": "https://www.pinterest.com/pin/450219293989342118/"
-    },
-    {
-      "id": "fern_contour",
-      "split": "train",
-      "url": "https://au.pinterest.com/pin/447193437998855656/"
-    },
-    {
-      "id": "snail_cottage",
-      "split": "heldout",
-      "url": "https://www.pinterest.com/pin/art-by-kaari-selven-on-instagram-little-mushroom-snail-house-another-dream-house-to-live-in-in-2025--122652789845672731/"
-    },
-    {
-      "id": "lighthouse_sparse",
-      "split": "heldout",
-      "url": "https://www.pinterest.com/pin/lighthouse-iv-art-print-unframed-ink-sketch-coastal-beach-art-lighthouse-sketch-giclee-print-minimalist-ocean-art-beach-house-art-etsy--872853971511937019/"
-    },
-    {
-      "id": "snail_city",
-      "split": "heldout",
-      "url": "https://www.pinterest.com/pin/logo-in-2025--3025924745913363/"
-    },
-    {
-      "id": "lighthouse_rocks",
-      "split": "heldout",
-      "url": "https://br.pinterest.com/pin/8585055530335158/"
-    },
-    {
-      "id": "lighthouse_boat",
-      "split": "heldout",
-      "url": "https://in.pinterest.com/pin/1108589264511846822/"
-    }
-  ],
+  "state": "starting",
+  "preview_dir": "broad-preview-v4-32k",
+  "panel_file": "broad-panel-v4/summary.json",
+  "references": [],
   "planned_config": {
-    "dataset": "v3",
-    "steps": 800,
+    "dataset": "v4",
+    "steps": 64,
     "group_size": 5,
-    "prompts_per_step": 8,
+    "prompts_per_step": 4,
     "rank": 32,
-    "judge_protocol": "ink-pointwise-lowtemp-v1",
-    "verifier_repeats": 8
-  }
+    "learning_rate": 4e-05,
+    "judge_protocol": "openverify-broad-v4",
+    "verifier_repeats": 2,
+    "max_tokens": 32768
+  },
+  "audit_file": "judge-broad-startup.json"
 }

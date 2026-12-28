@@ -194,7 +194,12 @@ async def sample(sampler, renderer, item, count, max_tokens, seed, root, source,
             if not termination.is_stop_sequence:
                 raise ValueError("incomplete response")
             # Keep only final drawing data, never model reasoning traces.
-            drawing = art.render(get_text_content(message), item["kind"])
+            final_art = get_text_content(message)
+            if item['kind'] in ('illustration','diagram'):
+                # Final artwork only, never analysis; retain failed drawings for diagnosis.
+                folder.mkdir(parents=True,exist_ok=True)
+                (folder/'candidate.txt').write_text(final_art)
+            drawing = art.render(final_art, item["kind"])
             art.save(drawing, folder / "art")
             record.update(valid=True, ink_fraction=drawing.ink_fraction)
         except (ValueError, TypeError, KeyError, IndexError) as exc:
@@ -280,6 +285,12 @@ async def checkpoint(client, root, step, config, updates):
 
 
 async def train(args, access):
+    if getattr(args,'dataset','pilot')=='v4':
+        if args.judge_protocol!='openverify-broad-v4' or not args.judge_fixtures:
+            raise ValueError('v4 requires its full-size judge protocol and full-size control fixtures')
+        provenance=json.loads((Path(args.judge_fixtures)/'provenance.json').read_text())
+        if provenance.get('dataset')!='v4' or not provenance.get('known_controls'):
+            raise ValueError('v4 requires numerical, connection and layout controls')
     if getattr(args, "evaluate_checkpoints", False):
         if not args.baseline_dir:
             raise ValueError("--evaluate-checkpoints requires a completed --baseline-dir")
@@ -300,6 +311,8 @@ async def train(args, access):
                   prompts_per_step=getattr(args,"prompts_per_step",1),
                   concurrency=args.concurrency,group_concurrency=getattr(args,'group_concurrency',2),
                   keep_checkpoints=getattr(args,"keep_checkpoints",0))
+    if dataset_version=='v4':
+        config['generation_prompt_hash']=generation_prompt_hash()
     write_json(root / "config.json", config)
     write_json(root / "preflight.json", access)
     write_json(root / "prompts.json", {split: prompts.dataset(split, dataset_version) for split in ("train", "heldout")})
@@ -335,6 +348,8 @@ async def train(args, access):
         await verify_checkpoint(previous["state_path"])
         if previous["config"].get("dataset", "pilot") != dataset_version:
             raise ValueError("resume configuration differs: dataset")
+        if dataset_version=='v4' and previous['config'].get('generation_prompt_hash')!=generation_prompt_hash():
+            raise ValueError('resume configuration differs: generation prompt')
         for key in ("model", "group_size", "learning_rate", "rank", "seed", "max_tokens", "effort"):
             if config[key] != previous["config"][key]:
                 raise ValueError(f"resume configuration differs: {key}")
@@ -504,10 +519,32 @@ async def independent_evaluation_rewards(verifier, request, drawings, cache):
     return base_rewards+trained_rewards,dict(mode='pointwise',base=base_verdicts,trained=trained_verdicts)
 
 
+def generation_prompt_hash():
+    return hashlib.sha256(json.dumps({kind:prompts.system_prompt(kind) for kind in ('diagram','illustration')},sort_keys=True).encode()).hexdigest()
+
+
+def evaluation_items(version):
+    rows=prompts.dataset('heldout',version)
+    if version!='v4':return rows
+    # Freeze a diverse prefix for the repeated progress evaluation.
+    domains=['training_curves','hogwarts','statecharts','cafes','databases','animals','geometry','desk_setups',
+             'flowcharts','books','system_architecture','flowers','chip_design','landscapes','mathematics','scientific_objects']
+    by_domain={domain:[r for r in rows if r['domain']==domain] for domain in domains}
+    return [by_domain[domain][i] for i in range(4) for domain in domains if i<len(by_domain[domain])]
+
+
 def evaluation_config(args):
-    return dict(model=FREE_MODEL, max_tokens=args.max_tokens, seed=args.seed,
-                effort=0.7, temperature=1, samples=2,
-                prompts=prompts.dataset("heldout", getattr(args, "dataset", "pilot")))
+    version=getattr(args,'dataset','pilot')
+    result=dict(model=FREE_MODEL,max_tokens=args.max_tokens,seed=args.seed,
+                effort=.7,temperature=1,samples=2,prompts=evaluation_items(version))
+    if version=='v4':result['generation_prompt_hash']=generation_prompt_hash()
+    return result
+
+
+def evaluation_repeats(config):
+    mode=protocol_spec(config.get('judge_protocol','v1'))['mode']
+    if config.get('dataset')=='v4':return max(1,int(config.get('verifier_repeats',4))//(2 if mode=='pairwise' else 1))
+    return 8 if mode=='pointwise' else 1
 
 
 def baseline_record_complete(root, item, index):
@@ -537,12 +574,17 @@ async def baseline(args):
     try:
         sampler = await service.create_sampling_client(base_model=FREE_MODEL)
         renderer = get_renderer("tml_v0", get_tokenizer(FREE_MODEL))
-        for index, item in enumerate(evaluation_config(args)["prompts"]):
-            missing=[i for i in range(2) if not baseline_record_complete(root,item,i)]
-            if missing:
-                await sample(sampler, renderer, item, 2, args.max_tokens, args.seed + index, root, "base",indices=missing)
-            gallery(root)
-            write_json(root/"status.json",dict(status="running",prompts_complete=index+1))
+        items=evaluation_config(args)['prompts'];finished=set()
+        slots=asyncio.Semaphore(getattr(args,'group_concurrency',2) if getattr(args,'dataset','pilot')=='v4' else 1)
+        async def one(index,item):
+            async with slots:
+                missing=[i for i in range(2) if not baseline_record_complete(root,item,i)]
+                if missing:
+                    await sample(sampler,renderer,item,2,args.max_tokens,args.seed+index,root,'base',indices=missing)
+                finished.add(index)
+                write_json(root/'status.json',dict(status='running',prompts_complete=len(finished)))
+        await asyncio.gather(*(one(index,item) for index,item in enumerate(items)))
+        gallery(root)
         write_json(root / "baseline.json", evaluation_config(args))
         write_json(root / "status.json",dict(status="complete",prompts_complete=len(evaluation_config(args)["prompts"])))
         status = "success"
@@ -598,43 +640,50 @@ async def evaluate(args):
     samplers["trained"] = await service.create_sampling_client(model_path=manifest["sampler_path"])
     renderer = get_renderer("tml_v0", get_tokenizer(FREE_MODEL))
     judge_protocol=manifest['config'].get('judge_protocol','v1')
-    verifier = Verifier(args.concurrency,repeats=8 if protocol_spec(judge_protocol)['mode']=='pointwise' else 1,
+    verifier = Verifier(args.concurrency,repeats=evaluation_repeats(manifest['config']),
                         protocol=judge_protocol)
     reference = await service.create_sampling_client(base_model=FREE_MODEL)
     session_status = "errored"
     try:
-        for index, item in enumerate(items):
-            if index<len(summary):continue
-            drawings, records = [], []
-            diagnostics = {}
-            if args.baseline_dir:
-                if getattr(args,"wait_for_baseline",False):
-                    while not all((Path(args.baseline_dir)/item["id"]/f"base-{i:02d}"/"record.json").exists() for i in range(2)):
-                        await asyncio.sleep(10)
-                drawings, records = cached_baseline(Path(args.baseline_dir), root, item)
-            for label, sampler in samplers.items():
-                prompt, sequences, ds, rs = await sample(sampler, renderer, item, 2, args.max_tokens,
-                                           args.seed + index, root, label)
-                if label == "trained":
-                    diagnostics = await distribution_metrics(reference, prompt, sequences)
-                drawings.extend(ds)
-                records.extend(rs)
-            if verifier.spec['mode']=='pointwise':
-                cache=(Path(args.baseline_dir)/'scores'/protocol_hash(judge_protocol)/(item['id']+'.json')) if args.baseline_dir else None
-                rewards,verdicts=await independent_evaluation_rewards(verifier,item['prompt'],drawings,cache)
-            else:
-                rewards, verdicts = await rewards_for(verifier, item["prompt"], drawings)
-            for (folder, record), reward in zip(records, rewards):
-                record["reward"] = reward
-                write_json(folder / "record.json", record)
-            write_json(root / item["id"] / "verdicts.json", verdicts)
-            summary.append(dict(id=item["id"], base_rewards=rewards[:2], trained_rewards=rewards[2:],
-                                base_valid=sum(d is not None for d in drawings[:2]),
-                                trained_valid=sum(d is not None for d in drawings[2:]), **diagnostics))
-            write_json(root / "evaluation.json", dict(checkpoint=manifest, samples_per_model=2,
-                complete=len(summary)==len(items), expected_prompts=len(items),
-                note="Frozen same-family verifier; not an independent quality benchmark.", results=summary))
-            gallery(root)
+        completed={index:row for index,row in enumerate(summary)}
+        slots=asyncio.Semaphore(getattr(args,'group_concurrency',2) if getattr(args,'dataset','pilot')=='v4' else 1)
+        async def one(index,item):
+            if index in completed:return
+            async with slots:
+                drawings, records = [], []
+                diagnostics = {}
+                if args.baseline_dir:
+                    if getattr(args,"wait_for_baseline",False):
+                        while not all((Path(args.baseline_dir)/item["id"]/f"base-{i:02d}"/"record.json").exists() for i in range(2)):
+                            await asyncio.sleep(10)
+                    drawings, records = cached_baseline(Path(args.baseline_dir), root, item)
+                for label, sampler in samplers.items():
+                    prompt, sequences, ds, rs = await sample(sampler, renderer, item, 2, args.max_tokens,
+                                               args.seed + index, root, label)
+                    if label == "trained":
+                        diagnostics = await distribution_metrics(reference, prompt, sequences)
+                    drawings.extend(ds)
+                    records.extend(rs)
+                if verifier.spec['mode']=='pointwise':
+                    cache=(Path(args.baseline_dir)/'scores'/protocol_hash(judge_protocol)/(item['id']+'.json')) if args.baseline_dir else None
+                    rewards,verdicts=await independent_evaluation_rewards(verifier,item['prompt'],drawings,cache)
+                else:
+                    rewards, verdicts = await rewards_for(verifier, item["prompt"], drawings)
+                for (folder, record), reward in zip(records, rewards):
+                    record["reward"] = reward
+                    write_json(folder / "record.json", record)
+                write_json(root / item["id"] / "verdicts.json", verdicts)
+                completed[index]=dict(id=item['id'],base_rewards=rewards[:2],trained_rewards=rewards[2:],
+                    base_valid=sum(d is not None for d in drawings[:2]),trained_valid=sum(d is not None for d in drawings[2:]),**diagnostics)
+                prefix=[]
+                for i in range(len(items)):
+                    if i not in completed:break
+                    prefix.append(completed[i])
+                write_json(root/'evaluation.json',dict(checkpoint=manifest,samples_per_model=2,
+                    complete=len(prefix)==len(items),expected_prompts=len(items),
+                    note='Frozen same-family verifier; not an independent quality benchmark.',results=prefix))
+        await asyncio.gather(*(one(index,item) for index,item in enumerate(items)))
+        gallery(root)
         session_status = "success"
     finally:
         verifier.close()
@@ -659,7 +708,7 @@ async def generate(args):
     _, _, drawings, records = await sample(sampler, renderer, item, args.group_size,
         args.max_tokens, args.seed, root, "trained")
     judge_protocol=manifest['config'].get('judge_protocol','v1')
-    verifier = Verifier(args.concurrency,repeats=8 if protocol_spec(judge_protocol)['mode']=='pointwise' else 1,
+    verifier = Verifier(args.concurrency,repeats=evaluation_repeats(manifest['config']),
                         protocol=judge_protocol)
     session_status = "errored"
     try:
@@ -718,7 +767,7 @@ def main():
     parser.add_argument("--verifier-repeats",type=int,default=1)
     parser.add_argument("--uncertainty-gate",action="store_true")
     parser.add_argument("--judge-protocol",choices=PROTOCOLS,default='v1')
-    parser.add_argument("--dataset", choices=("pilot", "v2", "v3"), default="pilot")
+    parser.add_argument("--dataset", choices=("pilot", "v2", "v3", "v4"), default="pilot")
     parser.add_argument("--checkpoint-every", type=int, help="default: 4 pilot / 32 v2 steps")
     parser.add_argument("--evaluate-checkpoints", action="store_true",
                         help="evaluate each saved checkpoint using --baseline-dir; full split at the end")
@@ -731,10 +780,11 @@ def main():
     args = parser.parse_args()
     if args.checkpoint_every is None:
         args.checkpoint_every = 4 if args.dataset == "pilot" else 32
+    token_limit=32768 if args.dataset=='v4' else 16384
     if not (1 <= args.steps <= (24 if args.dataset == "pilot" else 800) and 2 <= args.group_size <= 5
-            and 1 <= args.concurrency <= 64 and 512 <= args.max_tokens <= 16384
+            and 1 <= args.concurrency <= 64 and 512 <= args.max_tokens <= token_limit
             and 1 <= args.prompts_per_step <= 8 and 1 <= args.group_concurrency <= 8):
-        parser.error("limits: pilot steps 1–24 (expanded up to 800), group size 2–5, concurrency 1–64, tokens 512–16384, prompts per step 1–8")
+        parser.error(f"limits: pilot steps 1–24 (expanded up to 800), group size 2–5, concurrency 1–64, tokens 512–{token_limit}, prompts per step 1–8")
     if args.checkpoint_every < 1:
         parser.error("checkpoint interval must be positive")
     max_repeats=8 if protocol_spec(args.judge_protocol)['mode']=='pointwise' else 3

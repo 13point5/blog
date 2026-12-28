@@ -42,8 +42,11 @@ HELDOUT_SUBJECTS = (
 def dataset(split: str, version: str = "pilot") -> list[dict]:
     if split not in {"train", "heldout"}:
         raise ValueError("unknown split")
-    if version not in {"pilot", "v2", "v3"}:
+    if version not in {"pilot", "v2", "v3", "v4"}:
         raise ValueError("unknown dataset version")
+    if version=='v4':
+        from .broad_prompts import dataset as broad_dataset
+        return broad_dataset(split)
     subjects = TRAIN_SUBJECTS if split == "train" else HELDOUT_SUBJECTS
     if version in {"v2", "v3"}:
         from .subjects_v2 import TRAIN_ADDITIONS, HELDOUT_ADDITIONS
@@ -53,7 +56,7 @@ def dataset(split: str, version: str = "pilot") -> list[dict]:
                      "A wide, balanced editorial illustration with generous breathing room."
                      if kind == "cover" else
                      "A compact, simple icon that remains recognizable at 56 pixels."))
-            for i, subject in enumerate(subjects) for kind in VIEWBOXES]
+            for i, subject in enumerate(subjects) for kind in ('cover','icon')]
     if version=='v3':
         from .pinterest_prompts import enrich
         return enrich(rows,split)
@@ -61,6 +64,9 @@ def dataset(split: str, version: str = "pilot") -> list[dict]:
 
 
 def system_prompt(kind: str) -> str:
+    if kind in ('illustration','diagram'):
+        from .normal_art import system_prompt as normal_system_prompt
+        return normal_system_prompt(kind)
     return f'''You draw original pen-and-ink illustrations for a quiet literary technology blog.
 Return ONLY one JSON object with exactly these fields:
 {{"viewBox":"{VIEWBOXES[kind]}","description":"concise visual alt text","strokes":["SVG path data", "..."]}}

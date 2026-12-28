@@ -1,3 +1,5 @@
+> Historical scope: this probe used small icon/cover briefs. It does not establish a preferred format for the full-size v4 scenes and technical figures. See [the current recipe](NORMAL_ART_RECIPE.md).
+
 # OpenVerify recipe versus this experiment
 
 Sources: [blog](https://open-verify.com/open-ended-rl/),

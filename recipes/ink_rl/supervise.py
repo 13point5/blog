@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import fcntl
 import json
+import math
 import os
 import signal
 import subprocess
@@ -48,8 +49,70 @@ def review_startup(reports,precision,protocol,aggregation_repeats=1):
         'note':'Challenge and fresh validation controls both passed. This does not establish human taste alignment.'}
 
 
-def startup_approval_current(state,protocol):
-    return bool(state.get('startup_verified') and state.get('startup_prompt_hash')==protocol_hash(protocol))
+def startup_approval_current(state,protocol,initial=None):
+    return bool(state.get('startup_verified') and state.get('startup_prompt_hash')==protocol_hash(protocol)
+                and (initial is None or state.get('startup_audit_file')==str(initial)))
+
+
+def review_initial_audit(report,protocol):
+    """Require numerical full-size API controls, not a visual panel approval."""
+    if not isinstance(report,dict) or report.get('passed') is not True:
+        raise JudgeAuditError('Startup full-size judge audit is missing or failed')
+    if report.get('protocol')!=protocol or report.get('prompt_hash')!=protocol_hash(protocol):
+        raise JudgeAuditError('Startup judge protocol differs')
+    if report.get('dataset')!='v4' or report.get('full_size_controls') is not True:
+        raise JudgeAuditError('Startup requires the full-size API judge audit')
+    rows=report.get('rows')
+    if (not isinstance(rows,list) or not rows or report.get('comparisons')!=len(rows)
+            or not isinstance(report.get('api_calls'),int) or report['api_calls']<len(rows)):
+        raise JudgeAuditError('Startup API control rows are missing or incomplete')
+    required={'blank','scribble','wrong_subject','identical','wrong_data','wrong_connection','layout_collision'}
+    try:
+        groups={}
+        for row in rows:
+            if (not isinstance(row['anchor'],str) or not row['anchor']
+                    or not isinstance(row['criterion'],str) or not row['criterion']
+                    or row['control'] not in required or type(row['order']) is not int or row['order'] not in (0,1)
+                    or type(row['repeat']) is not int or row['repeat']<0
+                    or any(type(row[field]) not in (int,float) or not math.isfinite(row[field])
+                           or not 0<=row[field]<=1 for field in ('good','other'))):
+                raise ValueError('Invalid numerical control row')
+            key=(row['anchor'],row['control'],row['criterion'])
+            groups.setdefault(key,{0:set(),1:set()})[row['order']].add(row['repeat'])
+        if (not required.issubset(row['control'] for row in rows)
+                or any(len(orders[0])<2 or orders[0]!=orders[1] for orders in groups.values())):
+            raise ValueError('Controls must include repeated comparisons in both orders')
+        result=summarize(rows)
+    except (KeyError,TypeError,ValueError) as exc:
+        raise JudgeAuditError('Startup API control rows are invalid or incomplete') from exc
+    checks=report.get('checks')
+    if not result['passed'] or not isinstance(checks,dict) or not checks or not all(checks.values()):
+        raise JudgeAuditError('Startup full-size judge controls failed')
+    return report
+
+
+def common_arguments(config):
+    dataset=config.get('dataset','v2')
+    return ['--dataset',dataset,'--max-tokens',str(config.get('max_tokens',32768 if dataset=='v4' else 16384)),
+            '--group-concurrency',str(config.get('group_concurrency',4))]
+
+
+def training_arguments(config,base,target,checkpoint=None):
+    command=['recipes.ink_rl.run','train',*common_arguments(config),'--steps',str(config['steps']),
+        '--prompts-per-step',str(config.get('prompts_per_step',8)),
+        '--group-size',str(config.get('group_size',5)),
+        '--concurrency',str(config.get('concurrency',24)),
+        '--verifier-repeats',str(config.get('verifier_repeats',2)),
+        '--judge-protocol',config.get('judge_protocol','v1'),
+        '--checkpoint-every',str(config.get('checkpoint_every',8)),
+        '--keep-checkpoints','4','--evaluate-checkpoints',
+        '--eval-limit',str(config.get('eval_limit',10)),'--baseline-dir',str(base),'--wait-for-baseline',
+        '--judge-fixtures',config['fixtures'],'--out',str(target),'--key-file',config['key_file']]
+    if config.get('uncertainty_gate',True):command.append('--uncertainty-gate')
+    if checkpoint:command+=['--resume',str(checkpoint)]
+    if config.get('initial_audit') and (not checkpoint or config.get('dataset')=='v4'):
+        command+=['--initial-audit',str(config['initial_audit'])]
+    return command
 
 
 def retryable(status, log):
@@ -62,7 +125,7 @@ def retryable(status, log):
     if any(word.lower() in log.lower() for word in fatal):
         return False
     if 'Stopped:' not in log:
-        return status in ('running','checking judge','interrupted')
+        return status in ('running','starting','starting training','checking judge','interrupted') or (status=='reviewing samples' and not log.strip())
     return any(word in log for word in ('Timeout','ConnectionError','ConnectError',
         'RemoteProtocolError','RateLimitError','InternalServerError','ServiceUnavailable',
         'status code: 500','status code: 502','status code: 503','status code: 504'))
@@ -112,7 +175,7 @@ def main():
     key=['--key-file',config['key_file']]
     base=root/config.get('baseline','full-baseline')
     dataset=config.get('dataset','v2');protocol=config.get('judge_protocol','v1')
-    common=['--dataset',dataset,'--max-tokens','16384']
+    common=common_arguments(config)
     last_price_check=0
     while True:
         settings=read(root/'full-dashboard.json');names=settings['runs']
@@ -124,7 +187,31 @@ def main():
         if not processes('recipes.ink_rl.publish'):
             launch(['recipes.ink_rl.publish','--root',str(root),'--url',config['public_url'],
                     '--token-file',config['publish_token_file']],root/'public-sync.log')
-        if config.get('startup_audits') and not startup_approval_current(state,protocol) and not stop.exists():
+        if dataset=='v4' and not stop.exists():
+            initial=root/config['initial_audit'] if config.get('initial_audit') else None
+            approved=startup_approval_current(state,protocol,initial) if initial else False
+            # Even a persisted approval must still have its current API audit on disk.
+            if processes('recipes.ink_rl.broad_judge_audit'):
+                for pid in active:os.kill(pid,signal.SIGINT)
+                state.pop('startup_verified',None)
+                state.update(state='checking judge');state.pop('reason',None)
+                write_json(statefile,state);time.sleep(30);continue
+            try:
+                review_initial_audit(read(initial) if initial else None,protocol)
+            except JudgeAuditError as exc:
+                for pid in active:os.kill(pid,signal.SIGINT)
+                state.pop('startup_verified',None)
+                state.update(state='blocked',reason=str(exc))
+                write_json(statefile,state);time.sleep(30);continue
+            config['initial_audit']=str(initial)
+            if not approved:
+                state.update(startup_verified=True,startup_prompt_hash=protocol_hash(protocol),
+                    startup_audit_file=str(initial),state='running')
+                state.pop('reason',None)
+                settings['audit_file']=str(initial.relative_to(root)) if initial.is_relative_to(root) else str(initial)
+                settings.pop('precision_file',None)
+                write_json(root/'full-dashboard.json',settings)
+        elif config.get('startup_audits') and not startup_approval_current(state,protocol) and not stop.exists():
             # A changed prompt/temperature never inherits an earlier approval.
             for pid in active:os.kill(pid,signal.SIGINT)
             state.pop('startup_verified',None)
@@ -181,7 +268,7 @@ def main():
                             '--out',str(base),*key],root/'full-baseline.log')
                     state['baseline_restarts']=attempts+1
             # Run the same fixed fine-vs-discrete diagnostic at each new checkpoint.
-            if cp and not processes('recipes.ink_rl.judge_audit'):
+            if config.get('precision_check',True) and cp and not processes('recipes.ink_rl.judge_audit'):
                 precision=cp.parent/f'precision-{step:06d}.json'
                 if precision.exists():
                     try:review_precision(read(precision),protocol)
@@ -212,6 +299,8 @@ def main():
                                         '--out',str(destination),*key],root/f'export-{label}.log')
                 elif not retryable(status,log):
                     state.update(state='blocked',reason='Training failure requires review')
+                elif not (base/'baseline.json').exists():
+                    state.update(state='waiting baseline',reason='Waiting for baseline manifest')
                 elif step>=config['steps']:
                     # A final checkpoint is durable even if its evaluation was interrupted.
                     evaluation=root/f'{cp.parent.name}-eval-{step:06d}'
@@ -247,15 +336,7 @@ def main():
                             number=max(int(n.rsplit('-',1)[1]) for n in names)+1
                             name=f'{config.get("run_prefix","full-run")}-{number:03d}'
                         target=root/name
-                        command=['recipes.ink_rl.run','train',*common,'--steps',str(config['steps']),
-                            '--prompts-per-step','8','--group-size','5','--group-concurrency',str(config.get('group_concurrency',4)),
-                            '--concurrency',str(config.get('concurrency',24)),'--verifier-repeats',str(config.get('verifier_repeats',2)),'--uncertainty-gate',
-                            '--judge-protocol',protocol,
-                            '--checkpoint-every','8','--keep-checkpoints','4','--evaluate-checkpoints',
-                            '--eval-limit','10','--baseline-dir',str(base),'--wait-for-baseline',
-                            '--judge-fixtures',config['fixtures'],'--out',str(target),*key]
-                        if cp:command+=['--resume',str(cp)]
-                        elif config.get('initial_audit'):command+=['--initial-audit',config['initial_audit']]
+                        command=training_arguments(config,base,target,cp)
                         if name not in settings['runs']:settings['runs'].append(name)
                         write_json(root/'full-dashboard.json',settings)
                         launch(command,root/f'{name}.log')

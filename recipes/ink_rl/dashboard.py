@@ -144,7 +144,7 @@ def collect(root, settings=None):
             value=read(path,{})
             if 'checks' in value:
                 audits.append({k:v for k,v in value.items() if k not in ('rows','raw_rows')})
-    precision=read(root/settings.get('precision_file','judge-precision.json')) if settings.get('evaluation_prefix') else None
+    precision=read(root/settings['precision_file']) if settings.get('precision_file') else None
     if settings.get('audit_file') and not audits:
         value=read(root/settings['audit_file'],{})
         if 'checks' in value:audits.append({k:v for k,v in value.items() if k not in ('rows','raw_rows')})
@@ -162,6 +162,19 @@ def collect(root, settings=None):
         records=[read(p,{}) for p in (root/run_names[-1]/f'step-{attempted:04d}').glob('**/record.json')]
         done={r.get('prompt') for r in records if 'reward' in r}
         progress=dict(step=attempted,groups_complete=len(done),groups_total=config.get('prompts_per_step',1))
+    preview=[]
+    if settings.get('preview_dir') and not ordered:
+        directory=root/settings['preview_dir']
+        for item in read(directory/'plan.json',{}).get('items',[]):
+            cards=[]
+            for i in range(2):
+                folder=directory/item['id']/f'base-{i:02d}'
+                record=read(folder/'record.json')
+                cards.append(dict(image=asset(folder/'art.svg') if record and record.get('valid') else None,
+                    error=record.get('error') if record else 'Sampling…',valid=bool(record and record.get('valid'))))
+            preview.append(dict(id=item['id'],prompt=item['prompt'],subject=item['subject'],kind=item['kind'],cards=cards))
+    panel=read(root/settings['panel_file'],{}) if settings.get('panel_file') else {}
+    panel={k:panel[k] for k in ('kind','reviewers','shared_model_family','sample_pairs','agreement_pairs','disagreements','reviewer_checks','reviews','note') if k in panel}
     return dict(title="Ink lab", model="Inkling 2 Mini", state=status.get("status", "running"),
         step=latest, target=config.get("steps", settings.get('target',12)), updates=sum(bool(m.get("updated")) for m in ordered),
         config=config, steps=ordered, evaluations=[evaluations[k] for k in sorted(evaluations)],
@@ -171,6 +184,7 @@ def collect(root, settings=None):
         evaluation_rollouts=evaluation_rollouts,
         dataset=settings.get("dataset", {"train":48,"heldout":12}),
         references=settings.get('references',[]),
+        preview_rollouts=preview,panel_review=panel,
         next_dataset=settings.get("next_dataset", {"train":256,"heldout":50}))
 
 

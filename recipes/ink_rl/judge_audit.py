@@ -74,7 +74,8 @@ def summarize(rows):
                 for field in ('good','other'):
                     if len(subset)>1:
                         repeat_std.append(statistics.pstdev(r[field] for r in subset))
-    checks = {name: value >= {'blank':.30,'scribble':.20,'wrong_subject':.15}[name.split('/')[-1]]
+    checks = {name: value >= {'blank':.30,'scribble':.20,'wrong_subject':.15,
+                             'wrong_data':.10,'wrong_connection':.10,'layout_collision':.10}[name.split('/')[-1]]
               for name,value in margins.items()}
     metrics = dict(control_margins=margins, position_bias=statistics.mean(position),
         max_position_bias=max(map(abs,position)), identical_gap=statistics.mean(identical),
@@ -112,9 +113,10 @@ async def audit(verifier, fixtures, output, aggregation_repeats=1):
         return dict(anchor=spec['id'],control=control,criterion=criterion[0],order=order,
                     repeat=repeat,good=g,other=o)
     for spec in specs:
-        for control in ('blank','scribble','wrong_subject','identical'):
+        for control in spec.get('controls',('blank','scribble','wrong_subject','identical')):
             criteria=list(getattr(verifier,'criteria',CRITERIA).items())
-            if control=='wrong_subject':criteria=criteria[:1]
+            if control in ('wrong_subject','wrong_data','wrong_connection'):criteria=criteria[:1]
+            if control=='layout_collision':criteria=criteria[1:2]
             for criterion in criteria:
                 for order in (0,1):
                     for repeat in range(2 if aggregation_repeats>1 else 4 if pointwise else 3 if getattr(verifier,'protocol','v1')=='v1' else 2):
