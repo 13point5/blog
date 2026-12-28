@@ -96,6 +96,12 @@ def collect(root):
             entropy_estimate=token_mean(probe, "entropy_estimate"),
             kl_base_k3=token_mean(probe, "kl_base_k3"),
             prompts=len(probe), expected=expected, full_prompts=len(results),
+            full_expected=evaluation.get("expected_prompts", 12),
+            full_complete=evaluation.get("complete", False),
+            full_reward=mean([v for r in results for v in r["trained_rewards"]]),
+            full_base_reward=mean([v for r in results for v in r["base_rewards"]]),
+            full_valid=sum(r.get("trained_valid", 0) for r in results),
+            full_base_valid=sum(r.get("base_valid", 0) for r in results),
             complete=len(probe) == expected)
         evaluation_rollouts[step] = []
         for row in results:

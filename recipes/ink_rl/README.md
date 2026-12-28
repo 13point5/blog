@@ -8,8 +8,9 @@ It learns to emit the same `{viewBox, strokes, description}` data used by
 
 **Current result:** the free-tier pilot completed 12 steps and 11 optimizer
 updates, with 38/48 valid drawings. Its rank-32 LoRA adapter was downloaded and
-validated. The live dashboard shows actual rollouts and metrics; equal-sample
-held-out evaluations are being collected. The expanded dataset is ready but
+validated. The live dashboard shows actual rollouts and metrics. The complete
+held-out evaluation improved validity from 18/24 to 22/24 drawings; broader
+drawing-quality improvement remains uncertain. The expanded dataset is ready but
 has not been trained. The local suite has 27 passing tests. See
 [experiment results](RESULTS.md) for measured results and artifact locations.
 The key is not part of this repository.
@@ -165,6 +166,9 @@ validity and *all* rewards, not only the best examples. The judge is frozen but
 from the same model family, so this is a useful diagnostic, not an independent
 benchmark or a substitute for your visual preferences. A 12-step pilot may
 regress; select a checkpoint only after looking at the held-out gallery.
+The cached base drawings stay fixed, but their scores can vary: each checkpoint
+is judged again against a new group of candidates. Compare the trained/base gap
+within each checkpoint; the raw score curve is not an absolute quality scale.
 Use `--eval-limit 4` for a fixed progress probe, and omit it for the full split.
 Use `--dataset v2` consistently for a v2 baseline and evaluation. Cache settings
 and the complete held-out prompt list must match exactly. Failed base samples
@@ -255,7 +259,8 @@ Before the pilot checkpoint expires, download the chosen adapter:
 
 This uses [Tinker's checkpoint tools](https://tinker-docs.thinkingmachines.ai/tinker/checkpoints-and-weights/)
 to download the adapter and its configuration, along with the training manifest.
-It requires the original Inkling 2 Mini base model for local inference; a LoRA
+It requires the [original Inkling 2 Mini base model](https://huggingface.co/thinkingmachines/Inkling-2-Mini)
+for local inference; a LoRA
 adapter alone is not a standalone full model. Export/serving validation status
 is recorded in the experiment results.
 

@@ -75,6 +75,7 @@ def test_dashboard_keeps_probe_cohort_and_absent_metrics(tmp_path):
     assert "kl_base_k3" not in state["steps"][0]
     evaluation = state["evaluations"][0]
     assert evaluation["reward"] == pytest.approx(.8)
+    assert evaluation["full_reward"] == pytest.approx(.8 / 3)
     assert evaluation["prompts"] == 4 and evaluation["full_prompts"] == 12
     assert evaluation["kl_base_k3"] is None
     assert len(state["evaluation_rollouts"][1]) == 12

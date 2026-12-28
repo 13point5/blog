@@ -29,9 +29,38 @@ training prompts, not evidence that quality improved.
 
 Saved checkpoint: step 12, 11 optimizer updates. Remote checkpoint TTL is seven
 days. The local adapter export succeeded (1.48 GB, 434 tensors, LoRA rank 32).
-Full 12-prompt, equal-sample evaluation is in progress. Fixed four-prompt probes at steps 1, 4, 8 and 12 populate the dashboard;
-the final full evaluation does not change the four-prompt progress cohort.
-No quality improvement is claimed while those evaluations remain incomplete.
+The complete equal-sample evaluation used 12 held-out prompts, six distinct
+subjects, and 24 drawings per model. Every attempted drawing was included.
+
+| Full held-out evaluation | Base | Step 12 |
+| --- | ---: | ---: |
+| Mean reward, including invalid drawings | 0.6225 | 0.7074 |
+| Valid drawings | 18/24 | 22/24 |
+
+The gain is concentrated in the harder briefs where base outputs often failed
+to render. On the first eight briefs, both models produced 16/16 valid drawings;
+their mean rewards were 0.8246 for base and 0.7975 for step 12.
+
+Mean paired reward difference: **+0.0849**. An exploratory 95% bootstrap
+interval, resampling six subject clusters rather than treating cover/icon
+pairs as independent subjects, is [-0.0772, +0.3356]. This
+small pilot does not establish a reliable quality improvement. The verifier is
+frozen but from the same model family; its scores are not an independent art
+benchmark. The larger 256/50 dataset has not been trained.
+
+The dashboard's progress curve uses the same four briefs at every checkpoint,
+including step 12; the final full evaluation does not change that cohort:
+
+| Checkpoint | Base control | Trained | Difference |
+| --- | ---: | ---: | ---: |
+| 1 | 0.827 | 0.824 | -0.003 |
+| 4 | 0.833 | 0.722 | -0.111 |
+| 8 | 0.848 | 0.800 | -0.048 |
+| 12 | 0.838 | 0.787 | -0.051 |
+
+Base drawings are cached and unchanged. Their scores vary because each
+checkpoint is judged again against new candidates. Inspect the paired gaps
+and drawings, not just the raw score curve.
 
 ## Dataset and dashboard
 
@@ -60,6 +89,8 @@ The following files are available in the Cloud workspace and excluded from Git:
 - `art-runs/pilot-instrumented-20261228/checkpoint.json`: hosted sampling and
   resume paths, valid for seven days from checkpoint creation.
 - `art-runs/dataset-v2/{train,heldout}.json`: the exact expanded drawing briefs.
+- `art-runs/ink-lab.html`: portable dashboard with embedded metrics and drawings.
+- `art-runs/evaluation-summary.json`: the final paired evaluation statistics.
 - `art-runs/website-demo/selected.{json,svg,png}`: a judge-selected demonstration
   cover from four candidates. This is not an equal-sample quality comparison.
 
