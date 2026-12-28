@@ -141,3 +141,19 @@ fresh from base weights with dataset v3 and the frozen
 `ink-pointwise-lowtemp-v1` judge. The target remains 800 steps / 32,000 policy
 drawings. Creation of the new training client is not itself an optimizer update;
 consult the public dashboard for completed steps and checkpoints.
+
+
+The first full-run update completed and both sampler weights and optimizer state
+were saved at **04:36:57 UTC**, step 1. All 40/40 policy drawings rendered;
+960 grading requests had zero rejected grade attempts. Mean reward was 0.9016,
+with 40% of candidate-pair differences surviving the uncertainty filter. There
+were no exact top ties, but all eight groups had top-two gaps below 0.02. The
+remaining weak differences did not contribute learning advantages.
+
+Pre-update sampled entropy was 0.5200 nats/token and KL against the frozen base
+was 0, as expected for the initial base policy; these cover 144,410 tokens.
+This batch took 791 seconds. Extrapolating that one batch gives roughly 7.3 days
+for 800 updates before audits/evaluation overhead; free-tier throughput varies,
+so this is not a completion date. Checkpoint auditing and held-out evaluation
+continue after the save. A completed update is not evidence of an art-quality
+gain. Live state remains available on the public dashboard.

@@ -14,7 +14,7 @@ The released [verifier implementation](https://github.com/OpenVerify-AI/Paint-RL
 | --- | --- | --- |
 | Coarse scores tie | Literal upstream A–J pointwise ratings versus A–T expected grades on the same five drawings; three independent trials | Compare top-tie frequency and ranking stability. The earlier four-drawing numeric 1–10 test is retained as a separate diagnostic, not presented as the released protocol. |
 | Tiny differences are noise | Winner margin, twice its repeat standard error, repeat winner agreement, resolved-pair fraction | Suppress weak learning differences with a conservative uncertainty heuristic. |
-| Better competitive samples saturate the scale | Exact and near-top tie rates, score saturation and within-group spread on every training batch | Logged through training and graphed separately from reward. |
+| Better competitive samples saturate the scale | Exact and near-top tie rates, score saturation and within-group spread on every training batch | Logged through training; tie and resolved-pair curves are displayed separately from reward. |
 | Score tokens are missing or mostly outside the returned probability mass | Missing-grade and low-observed-grade-mass test cases | Reject the score rather than using a written-grade fallback. |
 | First/second image bias | Paired protocols swap positions; the final pointwise candidate has no opponent/slot cue. Independent request schedules are compared on fixed controls. | Pause for large paired batch order bias or failed schedule/repeatability controls. |
 | Identical drawings receive different preferences | Identical-image controls, repeated scoring, image deduplication | Identical candidates receive equal rewards; the control audit checks scorer consistency. |
