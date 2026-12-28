@@ -228,6 +228,14 @@ the run directory. Credentials, training checkpoints and arbitrary files are
 not served. A personal Cloud preview stays authenticated and can restart the
 dashboard after the workspace wakes; that restart does not resume training.
 
+Save a portable copy for later. It embeds the measured data and drawings in one
+HTML file, works without a server, and makes no API requests:
+
+```bash
+.venv-ink/bin/python -m recipes.ink_rl.dashboard --root art-runs \
+  --snapshot art-runs/ink-lab.html
+```
+
 ## Website artifacts and weights
 
 `generate` exports every candidate and a verifier-selected `selected.json`,

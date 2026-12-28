@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import math
 import mimetypes
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -133,12 +135,44 @@ def collect(root):
         next_dataset=settings.get("next_dataset", {"train":256,"heldout":50}))
 
 
+def snapshot(root, output):
+    """One portable HTML file with measured data and drawings, no API access."""
+    state = collect(root)
+    state["snapshot_at"] = datetime.now(timezone.utc).isoformat()
+
+    def inline(value):
+        if isinstance(value, dict):
+            for key, item in value.items():
+                if key == "image" and isinstance(item, str) and item.startswith("/assets/"):
+                    path = asset_path(root, item.removeprefix("/assets/"))
+                    if path:
+                        mime = mimetypes.guess_type(path)[0]
+                        value[key] = f"data:{mime};base64," + base64.b64encode(path.read_bytes()).decode()
+                else:
+                    inline(item)
+        elif isinstance(value, list):
+            for item in value:
+                inline(item)
+
+    inline(state)
+    payload = json.dumps(state, allow_nan=False).replace("<", "\\u003c")
+    page = Path(__file__).with_name("dashboard.html").read_text()
+    page = page.replace("<script>", "<script>globalThis.INK_SNAPSHOT=" + payload + ";\n", 1)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(page)
+    print(f"Saved portable dashboard: {output}", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, default=Path("art-runs"))
     parser.add_argument("--port", type=int, default=3000)
+    parser.add_argument("--snapshot", type=Path, help="save standalone HTML instead of starting a server")
     args = parser.parse_args()
     root = args.root.resolve()
+    if args.snapshot:
+        snapshot(root, args.snapshot)
+        return
     page = Path(__file__).with_name("dashboard.html").read_bytes()
 
     class Handler(BaseHTTPRequestHandler):
