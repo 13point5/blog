@@ -9,7 +9,7 @@ It learns to emit the same `{viewBox, strokes, description}` data used by
 **Current result:** the live free-tier smoke test produced four valid distinct
 drawings, scored them with the visual verifier, applied an optimizer update,
 and saved resumable training state and sampler weights. Account access and free
-checkpoint storage are verified. The local suite has 22 passing tests. See
+checkpoint storage are verified. The local suite has 26 passing tests. See
 [experiment results](RESULTS.md) for the measured run status. The key is not
 part of this repository.
 
@@ -102,25 +102,54 @@ request can return identical candidates. Exact duplicate rendered images now
 receive the same reward and are scored only once, so verifier noise cannot
 create artificial preference differences between identical drawings.
 
-There are 48 training prompts and 12 held-out prompts, with disjoint subjects
-and both cover and icon formats. Failed/truncated/blank/out-of-bounds outputs
+The frozen pilot has 48 training prompts and 12 held-out prompts. The expanded
+`v2` split has **256 training prompts and 50 held-out prompts**: 128 and 25
+original subjects, respectively, each in cover and icon format. No pilot
+training subject moves into the expanded held-out split. These are drawing
+briefs, not target images; the policy generates fresh candidates during RL.
+
+OpenVerify also used 256 training and 50 held-out prompts, but its 800-step run
+generated **32,000 training drawings** (eight prompts × five candidates per
+step). Matching dataset size alone does not reproduce that training budget.
+This runner uses one prompt group per optimizer step. An 800-step v2 run with
+four candidates would generate 3,200 drawings, at most 28,800 judge requests.
+It shuffles the complete prompt pool each epoch without discarding subjects.
+
+```bash
+# Offline: export and inspect the exact briefs and proposed call count.
+.venv-ink/bin/python -m recipes.ink_rl.run dataset --dataset v2 --out art-runs/data-v2
+.venv-ink/bin/python -m recipes.ink_rl.run plan --dataset v2 --steps 800
+
+# Fresh larger experiment; do not mix its split with a resumed pilot.
+.venv-ink/bin/python -m recipes.ink_rl.run train --dataset v2 --steps 800 \
+  --out art-runs/v2
+```
+
+Failed/truncated/blank/out-of-bounds outputs
 receive zero. Valid images earn `0.1 + 0.9 * visual_score`. If only one candidate
 is valid, it receives just the 0.1 format gate; no visual score is fabricated.
 Constant-reward groups skip the optimizer. `status.json` records the actual
 number of optimizer updates, including a `no_learning_signal` outcome.
 
-Persistent checkpoints are saved every four steps and at the end, with a
+Persistent checkpoints are saved every four pilot steps (32 for v2) and at the end, with a
 **seven-day TTL**. `checkpoint.json` records both resumable training state and
 sampler weights. The trainer also saves metrics, comparison scores and a
 `gallery.html`; it does not save model reasoning traces. A failed scoring call
 stops training rather than silently becoming a tie. Resume from the most recent
 saved manifest into a new directory; `--steps` is the total target step count.
+Free storage headroom is rechecked before every persistent checkpoint. The
+runner stops before approaching the free quota; it does not delete unrelated
+checkpoints or silently enable paid storage.
 
 ## Evaluate and generate
 
 ```bash
+# Freeze the same base drawings for every checkpoint comparison.
+.venv-ink/bin/python -m recipes.ink_rl.run baseline --out art-runs/base-cache
+
 .venv-ink/bin/python -m recipes.ink_rl.run evaluate \
-  --checkpoint art-runs/pilot/checkpoint.json --out art-runs/evaluation
+  --checkpoint art-runs/pilot/checkpoint.json --baseline-dir art-runs/base-cache \
+  --out art-runs/evaluation
 
 .venv-ink/bin/python -m recipes.ink_rl.run generate \
   --checkpoint art-runs/pilot/checkpoint.json \
@@ -135,6 +164,51 @@ validity and *all* rewards, not only the best examples. The judge is frozen but
 from the same model family, so this is a useful diagnostic, not an independent
 benchmark or a substitute for your visual preferences. A 12-step pilot may
 regress; select a checkpoint only after looking at the held-out gallery.
+Use `--eval-limit 4` for a fixed progress probe, and omit it for the full split.
+Use `--dataset v2` consistently for a v2 baseline and evaluation. Cache settings
+and the complete held-out prompt list must match exactly. Failed base samples
+stay in the cache and comparison; they are never silently redrawn.
+
+## Live dashboard
+
+```bash
+.venv-ink/bin/python -m recipes.ink_rl.dashboard --root art-runs --port 3000
+```
+
+Open the server at port 3000. It reads local artifacts every seven seconds and
+never receives an API key. `art-runs/dashboard.json` chooses the experiment:
+
+```json
+{
+  "runs": ["smoke", "pilot-resumed"],
+  "baseline": "base-cache",
+  "dataset": {"train": 48, "heldout": 12},
+  "next_dataset": {"train": 256, "heldout": 50},
+  "probe_size": 4
+}
+```
+
+The paper-and-ink view includes reward, held-out reward, sampled KL against the
+frozen base, sampled entropy, validity and token count. Scrub training batches
+or checkpoint comparisons; each comparison shows **all two samples per model**.
+The held-out curve always uses the same first four briefs even when the final
+evaluation includes the full split. Full-evaluation drawings remain browseable.
+Only evaluations for this experiment should be stored beneath the chosen root.
+
+Entropy is mean negative log probability of sampled policy tokens at temperature
+one, not exact full-vocabulary entropy. KL uses the nonnegative k3 estimator
+`exp(logp_base - logp_policy) - 1 - (logp_base - logp_policy)`, averaged over
+sampled tokens. Reference probabilities come from the frozen base on the same
+prompt and completion. Diagnostics do not enter the reward or loss. Missing
+measurements remain gaps. Training drawings and diagnostics are sampled before
+their numbered update; checkpoint evaluations are sampled after it.
+
+The server only exposes its page, curated metrics and PNG/SVG assets beneath
+the run directory. Credentials, training checkpoints and arbitrary files are
+not served. A personal Cloud preview stays authenticated and can restart the
+dashboard after the workspace wakes; that restart does not resume training.
+
+## Website artifacts and weights
 
 `generate` exports every candidate and a verifier-selected `selected.json`,
 `selected.svg`, and `selected.png`. JSON is the native site format. The SVG is

@@ -1,0 +1,176 @@
+"""Local read-only experiment dashboard. No credentials or API calls in this server."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import mimetypes
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+
+def read(path, default=None):
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return default
+
+
+def lines(path):
+    try:
+        result = []
+        for line in path.read_text().splitlines():
+            try:
+                result.append(json.loads(line))
+            except ValueError:
+                pass  # A live writer may not have finished the last line.
+        return result
+    except OSError:
+        return []
+
+
+def mean(values):
+    values = [v for v in values if isinstance(v, (int, float)) and math.isfinite(v)]
+    return sum(values) / len(values) if values else None
+
+
+def token_mean(rows, key):
+    measured = [r for r in rows if r.get(key) is not None and r.get("diagnostic_tokens", 0) > 0]
+    tokens = sum(r["diagnostic_tokens"] for r in measured)
+    return sum(r[key] * r["diagnostic_tokens"] for r in measured) / tokens if tokens else None
+
+
+def asset_path(root, relative):
+    path = (root / relative).resolve()
+    if path.is_relative_to(root) and path.suffix in {".svg", ".png"} and path.is_file():
+        return path
+    return None
+
+
+def collect(root):
+    settings = read(root / "dashboard.json", {})
+    run_names = settings.get("runs", ["smoke-diverse-20261228", "pilot-20261228"])
+    steps, checkpoints, training_rollouts = {}, {}, {}
+    config, status = {}, {}
+
+    def asset(path):
+        return "/assets/" + str(path.relative_to(root)) if path.exists() else None
+
+    for name in run_names:
+        run = root / name
+        config = read(run / "config.json", config)
+        status = read(run / "status.json", {"status": "running"})
+        for metric in lines(run / "metrics.jsonl"):
+            step = metric["step"]
+            steps[step] = {**metric, "reward": mean(metric.get("rewards", [])),
+                           "valid_rate": metric.get("valid", 0) / max(1, metric.get("total", 1))}
+            cards = []
+            for record_path in sorted((run / f"step-{step:04d}").glob("**/record.json")):
+                record = read(record_path, {})
+                cards.append({"prompt": record.get("prompt", ""),
+                              "image": asset(record_path.parent / "art.svg"),
+                              "reward": record.get("reward"), "error": record.get("error"),
+                              "valid": record.get("valid", False)})
+            training_rollouts[step] = cards
+        for checkpoint in lines(run / "checkpoints.jsonl"):
+            checkpoints[checkpoint["step"]] = True
+
+    evaluations, evaluation_rollouts = {}, {}
+    for path in sorted(root.glob("*/evaluation.json"), key=lambda p: p.stat().st_mtime):
+        evaluation = read(path, {})
+        if "checkpoint" not in evaluation:
+            continue
+        step = evaluation["checkpoint"]["step"]
+        results = evaluation.get("results", [])
+        # Keep the curve on the same fixed prefix even when a final full eval
+        # adds more subjects. All full-eval drawings remain in the sketchbook.
+        probe_size = settings.get("probe_size", 4)
+        probe = results[:probe_size]
+        expected = min(probe_size, evaluation.get("expected_prompts", 12))
+        evaluations[step] = dict(step=step, reward=mean([v for r in probe for v in r["trained_rewards"]]),
+            base_reward=mean([v for r in probe for v in r["base_rewards"]]),
+            entropy_estimate=token_mean(probe, "entropy_estimate"),
+            kl_base_k3=token_mean(probe, "kl_base_k3"),
+            prompts=len(probe), expected=expected, full_prompts=len(results),
+            complete=len(probe) == expected)
+        evaluation_rollouts[step] = []
+        for row in results:
+            cards = {"id": row["id"], "base": [], "trained": []}
+            for label in ("base", "trained"):
+                for i in range(2):
+                    folder = path.parent / row["id"] / f"{label}-{i:02d}"
+                    record = read(folder / "record.json", {})
+                    cards["prompt"] = record.get("prompt", row["id"])
+                    cards[label].append(dict(image=asset(folder / "art.svg"),
+                        reward=row[f"{label}_rewards"][i], error=record.get("error")))
+            evaluation_rollouts[step].append(cards)
+
+    # Baseline rollouts can be inspected before the first evaluation finishes.
+    baseline_dir = root / settings.get("baseline", "baseline-20261228")
+    base_cards = []
+    for folder in sorted(baseline_dir.glob("heldout-*")):
+        cards = {"id": folder.name, "base": [], "trained": []}
+        for i in range(2):
+            record = read(folder / f"base-{i:02d}" / "record.json")
+            if record is None:
+                continue
+            cards["prompt"] = record.get("prompt", folder.name)
+            cards["base"].append(dict(image=asset(folder / f"base-{i:02d}" / "art.svg"),
+                                      reward=None, error=record.get("error")))
+        if cards["base"]:
+            base_cards.append(cards)
+    evaluation_rollouts[0] = base_cards
+    ordered = [steps[k] for k in sorted(steps)]
+    latest = max(steps, default=0)
+    return dict(title="Ink lab", model="Inkling 2 Mini", state=status.get("status", "running"),
+        step=latest, target=config.get("steps", 12), updates=sum(bool(m.get("updated")) for m in ordered),
+        config=config, steps=ordered, evaluations=[evaluations[k] for k in sorted(evaluations)],
+        checkpoints=sorted(checkpoints), training_rollouts=training_rollouts,
+        evaluation_rollouts=evaluation_rollouts,
+        dataset=settings.get("dataset", {"train":48,"heldout":12}),
+        next_dataset=settings.get("next_dataset", {"train":256,"heldout":50}))
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--root", type=Path, default=Path("art-runs"))
+    parser.add_argument("--port", type=int, default=3000)
+    args = parser.parse_args()
+    root = args.root.resolve()
+    page = Path(__file__).with_name("dashboard.html").read_bytes()
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            route = unquote(urlsplit(self.path).path)
+            if route == "/":
+                content, mime = page, "text/html; charset=utf-8"
+            elif route == "/api/state":
+                content = json.dumps(collect(root), allow_nan=False).encode()
+                mime = "application/json"
+            elif route.startswith("/assets/"):
+                path = asset_path(root, route.removeprefix("/assets/"))
+                if path is None:
+                    self.send_error(404)
+                    return
+                content, mime = path.read_bytes(), mimetypes.guess_type(path)[0]
+            else:
+                self.send_error(404)
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", mime)
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(content)))
+            self.end_headers()
+            self.wfile.write(content)
+
+        def log_message(self, *args):
+            pass
+
+    print(f"Ink dashboard listening on 0.0.0.0:{args.port}", flush=True)
+    ThreadingHTTPServer(("0.0.0.0", args.port), Handler).serve_forever()
+
+
+if __name__ == "__main__":
+    main()

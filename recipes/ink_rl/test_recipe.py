@@ -52,6 +52,48 @@ def test_train_and_holdout_are_subject_disjoint_and_deterministic():
     assert {x["kind"] for x in train} == {"cover", "icon"}
 
 
+def test_expanded_dataset_has_256_50_without_pilot_split_leakage():
+    train, heldout = prompts.dataset("train", "v2"), prompts.dataset("heldout", "v2")
+    assert (len(train), len(heldout)) == (256, 50)
+    assert len({x["prompt"] for x in train + heldout}) == 306
+    assert {x["subject"] for x in train}.isdisjoint({x["subject"] for x in heldout})
+    assert train[:48] == prompts.dataset("train")
+    assert heldout[:12] == prompts.dataset("heldout")
+
+
+def test_dashboard_keeps_probe_cohort_and_absent_metrics(tmp_path):
+    from .dashboard import collect
+    (tmp_path / "dashboard.json").write_text(json.dumps({"runs": ["run"], "probe_size": 4}))
+    run = tmp_path / "run"
+    run.mkdir()
+    (run / "metrics.jsonl").write_text(json.dumps(dict(step=1, rewards=[.2,.8], valid=2, total=2))+'\n{"step":')
+    (run / "evaluation.json").write_text(json.dumps(dict(checkpoint={"step":1}, expected_prompts=12,
+        results=[dict(id=f"heldout-{i}",base_rewards=[.5,.5],trained_rewards=[.8,.8] if i<4 else [0,0])
+                 for i in range(12)])))
+    state = collect(tmp_path)
+    assert len(state["steps"]) == 1  # Ignore the partial live write.
+    assert "kl_base_k3" not in state["steps"][0]
+    evaluation = state["evaluations"][0]
+    assert evaluation["reward"] == pytest.approx(.8)
+    assert evaluation["prompts"] == 4 and evaluation["full_prompts"] == 12
+    assert evaluation["kl_base_k3"] is None
+    assert len(state["evaluation_rollouts"][1]) == 12
+
+
+def test_dashboard_assets_deny_secrets_traversal_and_symlinks(tmp_path):
+    from .dashboard import asset_path
+    root = tmp_path / "art-runs"
+    root.mkdir()
+    (root / "art.svg").write_text("<svg/>")
+    (root / "config.json").write_text('{}')
+    (tmp_path / "outside.svg").write_text("private")
+    (root / "link.svg").symlink_to(tmp_path / "outside.svg")
+    assert asset_path(root, "art.svg") == root / "art.svg"
+    assert asset_path(root, "config.json") is None
+    assert asset_path(root, "../outside.svg") is None
+    assert asset_path(root, "link.svg") is None
+
+
 def test_rl_alignment_masks_prompt_but_trains_first_generated_token():
     sequence = SimpleNamespace(tokens=[20, 21, 22], logprobs=[-1.0, -2.0, -3.0])
     data = make_datum([10, 11, 12], sequence, 0.4)
@@ -187,6 +229,12 @@ def test_offline_training_update_and_resumable_checkpoint(tmp_path, monkeypatch,
             assert model == FREE_MODEL
             return completed(Client())
 
+        def create_sampling_client(self, base_model):
+            class Reference:
+                def compute_logprobs(self, prompt, prompt_logprobs_last_n):
+                    return completed([None, None, -1.2, -2.2])
+            return completed(Reference())
+
         def close(self, status):
             calls.append(("close", status))
             return completed(None)
@@ -208,6 +256,9 @@ def test_offline_training_update_and_resumable_checkpoint(tmp_path, monkeypatch,
         return tinker.ModelInput.from_ints([10, 11]), seqs, drawings, records
 
     monkeypatch.setattr(run.tinker, "ServiceClient", Service)
+    monkeypatch.setattr(run.tinker, "AdminClient", lambda: SimpleNamespace(
+        get_current_checkpoint_storage_usage=lambda: completed(SimpleNamespace(
+            effective_rate_usd_per_gigabyte_month=0, data=[]))))
     monkeypatch.setattr(run, "get_renderer", lambda *args: object())
     monkeypatch.setattr(run, "get_tokenizer", lambda *args: object())
     monkeypatch.setattr(run, "Verifier", FakeVerifier)
@@ -224,3 +275,19 @@ def test_offline_training_update_and_resumable_checkpoint(tmp_path, monkeypatch,
     assert "sampler_weights" in manifest["sampler_path"]
     status = "complete" if updates else "no_learning_signal"
     assert json.loads((tmp_path / "status.json").read_text())["status"] == status
+
+
+def test_distribution_diagnostics_match_known_probabilities():
+    from .run import distribution_metrics
+    import math
+    import tinker
+
+    class Reference:
+        async def compute_logprobs(self, prompt, prompt_logprobs_last_n):
+            return [None, math.log(.25), math.log(.5)]
+
+    sequence = SimpleNamespace(tokens=[2, 3], logprobs=[math.log(.5), math.log(.25)])
+    metrics = asyncio.run(distribution_metrics(Reference(), tinker.ModelInput.from_ints([1]), [sequence]))
+    assert metrics["entropy_estimate"] == pytest.approx(-math.log(.125)/2)
+    assert metrics["kl_base_k3"] == pytest.approx(.25)
+    assert metrics["diagnostic_tokens"] == 2

@@ -39,10 +39,15 @@ HELDOUT_SUBJECTS = (
 )
 
 
-def dataset(split: str) -> list[dict]:
+def dataset(split: str, version: str = "pilot") -> list[dict]:
     if split not in {"train", "heldout"}:
         raise ValueError("unknown split")
+    if version not in {"pilot", "v2"}:
+        raise ValueError("unknown dataset version")
     subjects = TRAIN_SUBJECTS if split == "train" else HELDOUT_SUBJECTS
+    if version == "v2":
+        from .subjects_v2 import TRAIN_ADDITIONS, HELDOUT_ADDITIONS
+        subjects += TRAIN_ADDITIONS if split == "train" else HELDOUT_ADDITIONS
     return [dict(id=f"{split}-{i:02d}-{kind}", kind=kind, subject=subject,
                  prompt=f"Draw {subject}. Format: {kind}. " + (
                      "A wide, balanced editorial illustration with generous breathing room."
