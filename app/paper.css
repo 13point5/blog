@@ -57,7 +57,7 @@ html { scroll-padding-top: 6rem; }
 
 main.paper-width {
   --section-gap: 2.75rem;
-  padding-block: 2rem var(--section-gap);
+  padding-block: 2rem 4rem;
   overflow-wrap: anywhere;
 }
 .page-title {
