@@ -1,15 +1,15 @@
 import Link from "next/link";
-import { formatDate, Metadata } from "@/app/blog/utils";
+import { formatDate, Metadata } from "@/app/writing/utils";
 import { PostArt } from "./post-art";
 
-type BlogPostItemProps = {
+type PostItemProps = {
   slug: string;
   metadata: Metadata;
 };
 
-export function BlogPostItem({ slug, metadata }: BlogPostItemProps) {
+export function PostItem({ slug, metadata }: PostItemProps) {
   return (
-    <Link href={`/blog/${slug}`} className="post-entry">
+    <Link href={`/writing/${slug}`} className="post-entry">
       <PostArt slug={slug} icon />
       <article>
         <h3>{metadata.title}</h3>

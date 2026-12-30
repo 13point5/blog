@@ -6,6 +6,12 @@ import { transformers } from "./lib/highlight-code.mjs";
 const nextConfig = {
   // Configure `pageExtensions` to include markdown and MDX files
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
+  async redirects() {
+    return [
+      { source: "/blog/:path*", destination: "/writing/:path*", permanent: true },
+      { source: "/images/blog/:path*", destination: "/images/writing/:path*", permanent: true },
+    ];
+  },
   images: {
     remotePatterns: [
       {

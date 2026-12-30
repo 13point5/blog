@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-export const alt = "Sriraam's Blog";
+export const alt = "Sriraam's Writing";
 export const size = {
   width: 1200,
   height: 630,
@@ -60,7 +60,7 @@ export default async function Image() {
               marginTop: 8,
             }}
           >
-            /blog
+            /writing
           </div>
         </div>
 

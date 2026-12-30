@@ -1,18 +1,18 @@
-import { getBlogPosts } from "@/app/blog/utils";
+import { getPosts } from "@/app/writing/utils";
 
-export const baseUrl = "https://your-blog.vercel.app";
+export const baseUrl = "https://www.sriraam.me";
 
 export default async function sitemap() {
-  const blogs = getBlogPosts().map((post) => ({
-    url: `${baseUrl}/blog/${post.slug}`,
+  const posts = getPosts().map((post) => ({
+    url: `${baseUrl}/writing/${post.slug}`,
     lastModified: post.metadata.publishedAt,
   }));
 
-  const routes = ["", "/blog"].map((route) => ({
+  const routes = ["", "/writing"].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date().toISOString().split("T")[0],
   }));
 
-  return [...routes, ...blogs];
+  return [...routes, ...posts];
 }
 

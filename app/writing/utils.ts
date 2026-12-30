@@ -50,8 +50,8 @@ function getMDXData(dir: string) {
   });
 }
 
-export function getBlogPosts() {
-  return getMDXData(path.join(process.cwd(), "app", "blog", "posts"));
+export function getPosts() {
+  return getMDXData(path.join(process.cwd(), "app", "writing", "posts"));
 }
 
 export function formatDate(date: string, includeRelative = false, abbreviated = false) {
