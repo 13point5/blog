@@ -1,0 +1,135 @@
+---
+title: "What I learned building RL tasks for frontier labs in 2026"
+publishedAt: "2026-12-30"
+summary: "Lessons from building RL tasks in law and finance, from resolving ambiguity and testing verifiers to the research questions I’m pursuing in 2027."
+author: "Sriraam Raja"
+---
+
+I’ve learnt a lot building RL tasks for frontier AI labs and working on [GDPx](https://gdpx.semianalysis.com/) with [SemiAnalysis](https://semianalysis.com/) so I want to document my learnings as 2026 ends, and share what I’m excited about for 2027.
+
+# Super Experts
+
+It is an understatement to say how critical experts are to data labs. Before I joined [Chakra](https://www.chakra.dev/), I worked on RL for random problems that I found interesting but now I build tasks for Law and Finance. I knew literally nothing about these domains except that they were hard and economically valuable. However, after working with an ex Wachtell lawyer and top hedge fund managers and founders, I can guarantee that you will not be able to sustainably build useful and difficult data without **Super Experts**, not just experts.
+
+Here’s a non-exhaustive list of traits to look for in no particular order:
+
+1. Strong fundamentals
+2. Competitive
+3. Scientifically rigorous
+4. Experience with diverse scenarios
+5. Obsessively detail oriented
+6. Vibe code for fun
+7. Compute pilled
+8. Good at teaching or likes to talk a lot
+9. Opinionated
+
+In retrospect, these seem obvious, but it is very hard to find people who have or can develop all of the traits above and are willing to work on data. I want to emphasize on “can develop” because diffusion of AI is still slow; not everyone is on X.
+
+Funny thing is that these are also traits I look for when hiring so [DM](https://x.com/27upon2) me if you’re interested.
+
+The reason I look for vibe coders and folks who are either good at teaching or just like to yap a lot is because they will keep defining and pushing the taxonomy of the industry. These are the hidden xQcs who build unicorn level products in a weekend. We currently have a task shape in Finance that will probably be the only kind that all labs ask for in H2 2027 and we are probably the only data lab(for now) that makes such tasks. Insights and alpha like this do not come without Researchers and Super Experts brainstorming frequently with no objective. Another reason why this trait helps is because Researchers need to learn the basics and vocabulary of the domains like Finance and Law, even if ur title is MTS Post training. Plus, it’s fun because you get to see how a DCF model in Finance is similar to the Bellman equation in RL.
+
+Verifier quality is directly correlated with the level of detail orientedness of the researchers and super experts. Quality here is along two axes: Mechanical and Completeness. The first axis is obvious and you won’t be able to sell data without it but the second is an interesting one. A clear public case study of this is Harvey’s recent verifier innovation in their LAB v2 benchmark because the whole legal industry still struggles to verify traits like writing quality.
+
+They also have to be opinionated because unfortunately most labs don’t have access to such high quality domain experts for every domain. So when you deliver tasks to a lab, the Quality Check(QC) process they run to find out issues in your tasks is done by an agent. Naturally, these agents will happily find issues when asked to, but quite often they will point out incorrect findings. This is where opinionated super experts shine because they get to mog the labs.
+
+# Ambiguity
+
+If you’ve been in RL and data lab tpot, then you would’ve seen a lot of debates and wars around prompt ambiguity. One side claims ambiguity is realistic and the other that it is the root cause for disasters like the OAIHF incident. Funny enough both sides feel they’re right because they do sell tasks to top labs.
+
+My stance is that task ambiguity is valid if the world and verifier can resolve it.
+
+Certain labs prefer detailed prompts without ambiguity because they want their models to first perform well given all context before they train their models to build good Theory of Mind.
+
+However, frontier labs only ask us for short vague prompts paired with a large and complex world that is usually a law firm or a financial institution with several years of history.
+
+## Request to Labs
+
+> Please support tasks where we can seed the harness with past chat transcripts, memory, and skills which allows for more realistic scenarios and rigorous ways to introduce resolvable ambiguity.
+
+One frontier lab team indicated that they might consider this after bringing it up with their researchers but I hope everyone supports this.
+
+# Prompt Verifier Mismatch
+
+A consequence of task ambiguity is mismatch between the prompt and verifier where all possible solutions aren’t given credit. This can lead to narrow capabilities instead of generally intelligent models that can adapt to any situation, also known as reward hacking.
+
+When multiple experts disagree on the quality of a rubric or the validity of a rubric criterion, then it is usually an opportunity to credit multiple solutions. After several iterations of expert collaboration, it is possible to arrive at a good verifier. But it is also important to know when to stop and either iterate on the world or discard the task instead of forcing experts to produce tasks. If you’re not discarding at-least 5% of your tasks then I would be very suspicious of the fairness and quality of your data in general.
+
+I’m working on formalizing this but I’ve also found that measuring ambiguity from multi-turn conversations of multiple users and compressing it into a single-turn task is a helpful framework.
+
+# Quality and Difficulty
+
+Empirically I have observed that quality and difficulty are inversely correlated at scale. This is why some data labs are excellent at building a good hard benchmark but struggle to deliver training tasks at scale. When I first built QC pipelines and autonomously hillclimbed against them it was so painful to see all those tokens and dollars wasted because the agents just made the tasks easy.
+
+The solution to beat this seeming law of nature is very simple: READ ROLLOUTS!!!
+
+I will write more about this later but one tip is to attribute a finding to a specific version of a task’s component because your QC agent will find an issue in iteration 4 of your task but about a page in a word doc that never changed. This will help you calculate the true quality of a task instead of blindly assuming version 4 is worse than version 1.
+
+A naive solution is to add more data to the world. This might’ve worked before but the models are getting really good as well as the labs’ QC systems so please try harder.
+
+# Probes
+
+Probes are the best way to prove verifier quality and a cheap proxy for task learnability.
+
+Probes are like test-cases, they are fabricated outputs(along with rollouts optionally) to measure the expected score. This requires you to map the set of possible scores to a set of capabilities so that you get a monotonically increasing piecewise function.
+
+Calibrating LLM and Agentic graders also become a really simple problem once you have probes.
+
+You can have probes that are expected to pass and fail each “criterion” or a set of criteria based on your compute budget and task cost. Be careful though because it’s easy to spend a LOT of money on them without good ROI in terms of task quality and the price you can sell them for. I learnt this the hard way 💀.
+
+# QC in the data industry is broken
+
+I honestly think that QC by model labs and data labs as implemented today is broken.
+
+Model labs today want tasks with several thousand files worth of data in a world that represent several years of history in an org.
+
+When a lab’s QC system points out issues they don’t have access to the process of how the task data was built and iterated, which results in a lot of False Positives in the findings raised. I recently had to reject half of the claims made by a lab, and I expect this issue to become much more severe very soon. Thankfully, they do recognize this issue and acknowledge incorrect findings by their system, and yes we give them data to improve their systems lol.
+
+A better approach is for us to give all context needed to understand a world like navigating a map so that we can state our assumptions and both parties can debate about the assumptions and prove whether a finding is true or false.
+
+# Research Partner
+
+Certain lab teams do appreciate thoughtful research proposals. I initially thought that lab researchers have it all figured out but turns out they’re also experimenting and the best way for data labs to succeed is to show understanding of current limitations, important research questions, and the ability to make incremental progress on these ambitions.
+
+This is hard to prioritize but imo totally worthwhile in the long run. You might think that a certain idea you have is your moat as a data lab but I can guarantee you that at-least one other model or data lab researcher has the exact same idea and the one who collaborates first has a better chance of winning.
+
+# Research Directions for 2027
+
+After working with several model labs and experts in law and finance, here are some research directions I’m personally excited to work on in 2027:
+
+## RD1: Formally Verified Tasks
+
+We’ve seen a lot of success this year in using formal methods to verify mathematical proofs and certain aspects of software. The same can be done for tasks in two axes:
+
+1. Consistency in the world
+2. Validity of the verifier
+
+When synthetically generating data worth 10K and 100K files, like I mentioned earlier, without infinite compute it is impossible for any QC agent system to find all inconsistencies in a world. Instead, if all of the data is formally represented then it is easier to verify because now you only need to audit the objects, properties, and assumptions.
+
+Similarly, instead of asking an agent to check if a verifier is sound, we can restate every criterion/check in a verifier as a theorem.
+
+I have made some good progress in this area, so reach out if you’re interested!
+
+## RD2: Non-stationary worlds with Multi-Agent systems
+
+I think we will pretty soon hit a limit with stationary worlds when GPT 7.2, Opus 6, or the next Gemini model comes out and since these models are used in non-stationary scenarios in the real world, it only makes sense to have similar training tasks. Reliably simulating such worlds will be a challenge. On the contrary, maybe we don’t need to reliably simulate one world across many rollouts and just need a lot of diverse, rich, and realistic worlds.
+
+## RD3: RL Verifier Science
+
+It is fascinating how every lab has their own take on how verifiers are designed. Even for a simple LLM as a Judge with a rubric, there’s so many different ways to implement them:
+
+1. Positive weights only
+2. Positive and negative weights
+3. Gates that define a set of maximum scores a rollout can achieve if certain conditions are met
+4. Decaying scores
+5. Scale of weights: \[0, 10\], \[-10, 10\], \[-X, +X\]
+
+The list above is a fraction of approaches I’ve seen labs implement rubrics, there’s more variations when it comes to other kinds of verifiers.
+
+We need more open science on how these implementations affect models during training.
+
+# Huss Huss Huss
+
+I recently watched this [funny video](https://x.com/dejavucoder/status/2136156319858278535?5F=Dsa6teGnL7Xad1ie268&s=46) on data labs by Sankalp and I want to say, while it is important to hustle, make sure to enjoy the ride, spend time with the people in your lives, and have fun!
+
+I grew a lot personally and professionally this year and it is all thanks to a few precious people in my life, so cherish and celebrate them! Wishing you all a happy new year 🥳
