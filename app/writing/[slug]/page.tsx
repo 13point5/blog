@@ -97,7 +97,7 @@ export default async function Post({
             alt={post.metadata.title}
             width={500}
             height={350}
-            className="h-auto rounded-lg"
+            className="h-auto"
           />
         </div>
       ) : (

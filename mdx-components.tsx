@@ -66,7 +66,7 @@ function resolveImageDimension(
   return fallback;
 }
 
-function RoundedImage({
+function ArticleImage({
   className,
   width,
   height,
@@ -79,8 +79,8 @@ function RoundedImage({
   const resolvedHeight = resolveImageDimension(height, 800);
   const isFullWidth = fullWidth ?? true;
   const mergedClassName = className
-    ? `rounded-md block mx-auto ${isFullWidth ? "w-full" : ""} ${className}`
-    : `rounded-md block mx-auto ${isFullWidth ? "w-full" : ""}`;
+    ? `block mx-auto ${isFullWidth ? "w-full" : ""} ${className}`
+    : `block mx-auto ${isFullWidth ? "w-full" : ""}`;
   const mergedStyle: React.CSSProperties = {
     maxWidth: "100%",
     width: typeof style?.width !== "undefined" ? style.width : resolvedWidth,
@@ -169,11 +169,7 @@ function Code({
 
   // Inline code - no rehype-pretty-code attributes
   if (!isCodeBlock) {
-    return (
-      <code className="bg-accent px-1.5 py-0.5 rounded text-sm font-mono text-foreground border border-border">
-        {children}
-      </code>
-    );
+    return <code className={className}>{children}</code>;
   }
 
   // Code block - rehype-pretty-code will handle the syntax highlighting
@@ -250,14 +246,8 @@ function Pre({
 export const components = {
   Socials,
   CodeCollapsibleWrapper,
-  details: ({ children }: React.ComponentProps<"details">) => (
-    <details className="border border-border rounded-lg p-4 bg-accent/30">{children}</details>
-  ),
-  summary: ({ children }: React.ComponentProps<"summary">) => (
-    <summary className="cursor-pointer font-medium hover:text-foreground-muted">{children}</summary>
-  ),
   Tweet: ({ id }: { id: string }) => (
-    <div className="flex w-fit justify-center [&>div]:max-w-[400px]">
+    <div className="mx-auto w-full max-w-[400px]">
       <Tweet id={id} />
     </div>
   ),
@@ -292,42 +282,20 @@ export const components = {
   h4: createHeading(4),
   h5: createHeading(5),
   h6: createHeading(6),
-  Image: RoundedImage,
+  Image: ArticleImage,
   a: CustomLink,
   code: Code,
   pre: Pre,
   figure: Figure,
   figcaption: Figcaption,
-  blockquote: ({ children }: { children: React.ReactNode }) => (
-    <blockquote className="border-l-4 border-accent-light bg-accent/50 pl-4 py-0.5 text-foreground rounded-r [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
-      {children}
-    </blockquote>
-  ),
   ul: (props: React.ComponentProps<"ul">) => <ul role="list" {...props} />,
   strong: ({ children }: { children: React.ReactNode }) => (
     <strong className="font-semibold">{children}</strong>
   ),
-  hr: () => <hr className="section-divider my-8" />,
-  table: ({ children }: { children: React.ReactNode }) => (
-    <div className="overflow-x-auto mb-6 rounded-lg border border-border overflow-hidden">
-      <table className="min-w-full">{children}</table>
+  table: (props: React.ComponentProps<"table">) => (
+    <div className="table-scroll">
+      <table {...props} />
     </div>
-  ),
-  thead: ({ children }: { children: React.ReactNode }) => (
-    <thead className="bg-accent border-b border-border">{children}</thead>
-  ),
-  tbody: ({ children }: { children: React.ReactNode }) => (
-    <tbody className="divide-y divide-border">{children}</tbody>
-  ),
-  th: ({ children }: { children: React.ReactNode }) => (
-    <th className="px-4 py-3 text-left text-sm font-semibold text-foreground border-r border-border last:border-r-0">
-      {children}
-    </th>
-  ),
-  td: ({ children }: { children: React.ReactNode }) => (
-    <td className="px-4 py-3 text-sm text-foreground border-r border-border last:border-r-0">
-      {children}
-    </td>
   ),
   input: ({
     type,
@@ -345,7 +313,7 @@ export const components = {
           checked={checked}
           disabled={disabled}
           readOnly
-          className="mr-2 accent-foreground"
+          className="mr-2"
         />
       );
     }

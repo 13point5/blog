@@ -154,7 +154,7 @@ function DialogContentFullscreen({
       <DialogPrimitive.Overlay
         data-slot="dialog-overlay"
         className={cn(
-          "fixed inset-0 z-50 min-h-dvh bg-black/90 cursor-default data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0"
+          "fixed inset-0 z-50 min-h-dvh bg-background cursor-default data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0"
         )}
       />
       <DialogPrimitive.Content
