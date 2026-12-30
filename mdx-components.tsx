@@ -60,7 +60,7 @@ const components: MDXComponents = {
 
   // Lists
   ul: ({ children }) => (
-    <ul className="list-disc ml-6 text-foreground mb-4 space-y-2">
+    <ul role="list" className="text-foreground mb-4 space-y-2">
       {children}
     </ul>
   ),

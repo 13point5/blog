@@ -90,29 +90,39 @@ html { scroll-padding-top: 6rem; }
   letter-spacing: -.015em;
 }
 .interests, .writing { padding-bottom: 2.75rem; }
-.interests ul {
+.interests > ul {
   margin: 1.1rem 0 1.35rem;
-  list-style: none;
   columns: 2;
   column-gap: 2rem;
 }
-.interests li {
+.interests > ul > li {
   margin: 0;
-  position: relative;
-  padding: .2rem 0 .2rem 1.55rem;
+  padding-block: .2rem;
   break-inside: avoid;
 }
-.interests li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: .55em;
-  width: .7em;
-  height: .7em;
-  background: var(--link);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M8 1q1 10 4 18M2 6l16 8M2 16Q12 9 17 3' stroke='black' fill='none' stroke-width='2.3' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+
+/* Each unordered list starts its own cycle. Task items already have a checkbox. */
+main ul { list-style: none; }
+main ul > li:where(:not(:has(> input[type="checkbox"], > p:first-child > input[type="checkbox"]))) {
+  position: relative;
+  padding-inline-start: 1.55rem;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    top: calc(.5lh - .35em);
+    width: .7em;
+    height: .7em;
+    background: var(--link);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M8 1q1 10 4 18M2 6l16 8M2 16Q12 9 17 3' stroke='black' fill='none' stroke-width='2.3' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  &:nth-child(4n + 2)::before { transform: rotate(23deg); }
+  &:nth-child(4n + 3)::before { transform: rotate(-14deg) scaleX(-1); }
+  &:nth-child(4n)::before { transform: rotate(12deg) scaleY(-1); }
 }
-.interests li:nth-child(even)::before { transform: rotate(23deg); }
+.interests > ul > li::before { top: .55em; }
+
 .writing-heading, .post-entry {
   display: flex;
   align-items: center;
@@ -166,14 +176,14 @@ html { scroll-padding-top: 6rem; }
 .profiles a:is(:hover, :focus-visible) svg { color: var(--link); }
 .profiles svg { color: var(--ink); }
 .font-dyslexia .signature { font-size: 1em; }
-.font-dyslexia .interests ul { columns: 1; }
+.font-dyslexia .interests > ul { columns: 1; }
 @media (max-width: 52rem) {
   .paper-width { width: min(36rem, 89%); }
   .masthead nav { min-height: 4.6rem; gap: 1.25rem; }
   .intro { padding-top: 1.25rem; }
   .intro, .interests, .writing { padding-bottom: 2rem; }
   .ruled::before { margin-bottom: 1.75rem; }
-  .interests ul { columns: 1; }
+  .interests > ul { columns: 1; }
 }
 @media (max-width: 36rem) {
   .masthead nav { gap: 1rem; font-size: 1rem; }
