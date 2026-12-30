@@ -135,7 +135,7 @@ html { scroll-padding-top: 6rem; }
 .archive h1 { margin-bottom: .5rem; text-align: center; }
 .archive .post-cover { margin-block: 1.25rem 1rem; }
 .reading { max-width: 45rem; padding-block: 2rem 4rem; overflow-wrap: anywhere; }
-.reading .article-title { margin: 2rem 0 .8rem; text-align: center; }
+.reading .article-title { margin: 0 0 .8rem; text-align: center; }
 .byline { flex-wrap: wrap; justify-content: center; margin-bottom: 2rem; display: flex; gap: .55rem; }
 .reading .prose :is(h2,h3,h4) { letter-spacing: -.02em; line-height: 1.25; margin-top: 1.6em; }
 .reading .prose h2 { font-size: 1.65em; }

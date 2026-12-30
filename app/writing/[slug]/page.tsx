@@ -1,12 +1,11 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CustomMDX } from "@/app/components/mdx";
 import { PostArt } from "@/app/components/post-art";
-import { formatDate, getBlogPosts } from "@/app/blog/utils";
+import { formatDate, getPosts } from "@/app/writing/utils";
 import Image from "next/image";
 
 export async function generateStaticParams() {
-  const posts = getBlogPosts();
+  const posts = getPosts();
 
   return posts.map((post) => ({
     slug: post.slug,
@@ -19,7 +18,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = getBlogPosts().find((post) => post.slug === slug);
+  const post = getPosts().find((post) => post.slug === slug);
   if (!post) {
     return;
   }
@@ -30,10 +29,13 @@ export async function generateMetadata({
     summary: description,
   } = post.metadata;
 
+  const url = `/writing/${slug}`;
   return {
+    alternates: { canonical: url },
     title,
     description,
     openGraph: {
+      url,
       title,
       description,
       type: "article",
@@ -47,13 +49,13 @@ export async function generateMetadata({
   };
 }
 
-export default async function BlogPost({
+export default async function Post({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = getBlogPosts().find((post) => post.slug === slug);
+  const post = getPosts().find((post) => post.slug === slug);
 
   if (!post) {
     notFound();
@@ -61,7 +63,6 @@ export default async function BlogPost({
 
   return (
     <div className="paper-width reading">
-      <Link className="link-default" href="/blog">All posts</Link>
       <article className="prose">
         <script
           type="application/ld+json"
@@ -69,7 +70,7 @@ export default async function BlogPost({
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
-              "@type": "BlogPosting",
+              "@type": "Article",
               headline: post.metadata.title,
               datePublished: post.metadata.publishedAt,
               dateModified: post.metadata.publishedAt,

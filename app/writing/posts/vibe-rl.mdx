@@ -140,9 +140,9 @@ name = "ascii-layout-alpha-128-qwen3-4b-instruct-2507"
 entity = "13point5-labs"
 ```
 
-> NOTE: This blog post is not a full tutorial but rather a messy walkthrough of my journey.
+> NOTE: This post is not a full tutorial but rather a messy walkthrough of my journey.
 >
-> I would recommend reading the official [Getting Started Guide](https://docs.primeintellect.ai/hosted-training/getting-started) and the [launch blog post](https://www.primeintellect.ai/blog/lab) which are detailed and easy to follow.
+> I would recommend reading the official [Getting Started Guide](https://docs.primeintellect.ai/hosted-training/getting-started) and the [launch post](https://www.primeintellect.ai/blog/lab) which are detailed and easy to follow.
 
 # 1. Synthetic Data Generation
 
@@ -211,7 +211,7 @@ I pushed my enviornment to the Environment Hub, started my first RL run, and wai
 And it did! The model got almost a perfect `2.0` reward in just 82 steps!
 
 <Image
-  src="/images/blog/vibe-rl/run-0.png"
+  src="/images/writing/vibe-rl/run-0.png"
   alt="Prime Lab run overview for the first synthetic-data-backed training run"
   width={600}
   height={300}
@@ -223,7 +223,7 @@ The Lab also provides a nice overview of 8 rollouts at every interval for your v
 I was excited when I saw so many green `2.0` rewards! 🎉
 
 <Image
-  src="/images/blog/vibe-rl/run-0-data-table.png"
+  src="/images/writing/vibe-rl/run-0-data-table.png"
   alt="Data table for the first synthetic-data-backed training run"
   width={600}
   height={300}
@@ -233,7 +233,7 @@ I was excited when I saw so many green `2.0` rewards! 🎉
 I wanted to see the beautiful diagrams that my model drew, and this is what I saw 💀💀💀
 
 <Image
-  src="/images/blog/vibe-rl/run-0-rollout-overview.png"
+  src="/images/writing/vibe-rl/run-0-rollout-overview.png"
   alt="Rollouts for the first synthetic-data-backed training run"
   width={600}
   height={300}
@@ -243,7 +243,7 @@ I wanted to see the beautiful diagrams that my model drew, and this is what I sa
 I thought that there might have been a rendering issue with their UI, so I copied the response and pasted it in Cursor and got this:
 
 <Image
-  src="/images/blog/vibe-rl/run-0-rollout-cursor.png"
+  src="/images/writing/vibe-rl/run-0-rollout-cursor.png"
   alt="Rollouts for the first synthetic-data-backed training run in Cursor"
   width={600}
   height={300}
@@ -378,7 +378,7 @@ This is useful for designing a curriculum for the model. Here are the metrics I 
 I saw the errors go down and the reward go up. Surely, it worked this time.
 
 <Image
-  src="/images/blog/vibe-rl/reward-hack-charts.png"
+  src="/images/writing/vibe-rl/reward-hack-charts.png"
   alt="Reward charts for the successful run reported by Codex"
   width={400}
   height={225}
@@ -449,12 +449,12 @@ Here are some failed runs where the model either stayed in a local minima or too
 <ImageGallery
   images={[
     {
-      src: "/images/blog/vibe-rl/failed-run-alpha-16.png",
+      src: "/images/writing/vibe-rl/failed-run-alpha-16.png",
       alt: "Alpha 16 run",
       caption: "LoRA alpha 16: model stayed in local minima",
     },
     {
-      src: "/images/blog/vibe-rl/failed-run-alpha-64.png",
+      src: "/images/writing/vibe-rl/failed-run-alpha-64.png",
       alt: "Alpha 64 run",
       caption: "LoRA alpha 64: still insufficient for learning",
     },
@@ -583,7 +583,7 @@ def test_layout_spread_rollout_sequence_vertical_stack_is_low() -> None:
 After several iterations on these testcases, and resuming failed runs, we got a successful run 🔥🔥🔥
 
 <Image
-  src="/images/blog/vibe-rl/successful-run-1.png"
+  src="/images/writing/vibe-rl/successful-run-1.png"
   alt="Successful run"
   width={800}
   height={400}
@@ -608,7 +608,7 @@ In the end, I evaluated my best model against GPT 4.1 mini and found that it bea
 1. Scaling the training to 600 steps not only resulted in near perfect rewards but the error metrics went to near zero!
 
 <Image
-  src="/images/blog/vibe-rl/final-evaluations.png"
+  src="/images/writing/vibe-rl/final-evaluations.png"
   alt="Final evaluations"
   width={800}
   height={400}
@@ -616,7 +616,7 @@ In the end, I evaluated my best model against GPT 4.1 mini and found that it bea
 />
 
 <Image
-  src="/images/blog/vibe-rl/successful-runs.png"
+  src="/images/writing/vibe-rl/successful-runs.png"
   alt="Successful runs from Weights and Biases"
   width={800}
   height={400}
@@ -633,7 +633,7 @@ at once. I also added a button to copy the rollouts in an agent-friendly markdow
 a core component of my RL stack.
 
 <Image
-  src="/images/blog/vibe-rl/rl-studio.png"
+  src="/images/writing/vibe-rl/rl-studio.png"
   alt="RL Studio"
   width={800}
   height={400}

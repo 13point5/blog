@@ -45,18 +45,11 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-## 📖 Sample Blog
+## Writing
 
-Visit `/blog` to see a comprehensive demonstration of all markdown and math features. The sample blog includes:
+Visit `/writing` for the archive. Add articles under `app/writing/posts/<slug>.mdx` and images under `public/images/writing/<slug>/`. Each filename becomes a URL such as `/writing/vibe-rl`.
 
-- All markdown syntax elements
-- Mathematical equations (inline and block)
-- Complex tables and task lists
-- Code examples in multiple languages
-- Collapsible sections
-- Footnotes and references
-
-See [MARKDOWN_MATH_GUIDE.md](./MARKDOWN_MATH_GUIDE.md) for detailed documentation on using all features.
+See the [Markdown and math guide](./content/reference/markdown-math-guide.mdx) for examples.
 
 ## 📦 Key Dependencies
 

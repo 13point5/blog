@@ -1,9 +1,9 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { getBlogPosts } from "@/app/blog/utils";
+import { getPosts } from "@/app/writing/utils";
 
-export const alt = "Blog Post";
+export const alt = "Article";
 export const size = {
   width: 1200,
   height: 630,
@@ -16,8 +16,8 @@ export default async function Image({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = getBlogPosts().find((post) => post.slug === slug);
-  const title = post?.metadata.title || "Blog Post";
+  const post = getPosts().find((post) => post.slug === slug);
+  const title = post?.metadata.title || "Article";
 
   const zoroData = await readFile(join(process.cwd(), "public/zoro.png"));
   const zoroSrc = Uint8Array.from(zoroData).buffer;

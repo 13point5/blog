@@ -26,12 +26,9 @@ export function Header() {
         <Link href="/" className="signature" aria-label="Sriraam, home">
           Sriraam
         </Link>
-        <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>
-          Home
-        </Link>
-        <Link href="/blog" aria-current={pathname === "/blog" ? "page" :
-          pathname.startsWith("/blog/") ? "location" : undefined}>
-          Blog
+        <Link href="/writing" aria-current={pathname === "/writing" ? "page" :
+          pathname.startsWith("/writing/") ? "location" : undefined}>
+          Writing
         </Link>
         <SettingsDropdown />
       </nav>

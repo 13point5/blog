@@ -1,14 +1,14 @@
 import Link from "next/link";
-import { BlogPosts } from "./posts";
+import { Posts } from "./posts";
 
 export default function WorkSection() {
   return (
-    <section id="blog" className="writing">
+    <section id="writing" className="writing">
       <div className="writing-heading">
         <h2>Writing</h2>
-        <Link href="/blog" className="link-default">All posts</Link>
+        <Link href="/writing" className="link-default">All posts</Link>
       </div>
-      <BlogPosts limit={5} />
+      <Posts limit={5} />
     </section>
   );
 }
