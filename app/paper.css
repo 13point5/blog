@@ -66,7 +66,8 @@ html { scroll-padding-top: 6rem; }
   text-wrap: balance;
 }
 .intro p, .research p { margin: 0; line-height: 1.56; }
-.intro > * + *, .research p + p { margin-top: 1rem; }
+.intro { display: flex; flex-direction: column; gap: 1rem; }
+.research p + p { margin-top: 1rem; }
 .research h2 + p { margin-top: 1.4rem; }
 .castle {
   width: min(100%, 48rem);
@@ -91,13 +92,9 @@ html { scroll-padding-top: 6rem; }
   margin: 0;
   letter-spacing: -.015em;
 }
-.interests {
-  display: grid;
-  grid-template-columns: 1.45fr 1fr;
-  gap: 1rem 2rem;
-}
 .interests ul { margin: .5rem 0 0; }
-.interests li { margin: 0; padding-block: .2rem; }
+.interests li { margin: 0; line-height: 1.56; }
+.interests li + li { margin-top: .4rem; }
 
 /* Each unordered list starts its own cycle. Task items already have a checkbox. */
 main ul { list-style: none; }
@@ -119,7 +116,6 @@ main ul > li:where(:not(:has(> input[type="checkbox"], > p:first-child > input[t
   &:nth-child(4n + 3)::before { transform: rotate(-14deg) scaleX(-1); }
   &:nth-child(4n)::before { transform: rotate(12deg) scaleY(-1); }
 }
-.interests li::before { top: .55em; }
 
 .writing-heading, .post-entry {
   display: flex;
@@ -174,14 +170,12 @@ main ul > li:where(:not(:has(> input[type="checkbox"], > p:first-child > input[t
 .profiles a:is(:hover, :focus-visible) svg { color: var(--link); }
 .profiles svg { color: var(--ink); }
 .font-dyslexia .signature { font-size: 1em; }
-.font-dyslexia .interests { grid-template-columns: 1fr; }
 @media (max-width: 52rem) {
   .paper-width { width: min(36rem, 89%); }
   .masthead nav { min-height: 4.6rem; gap: 1.25rem; }
   .home { padding-top: 1.25rem; }
   .home > section { padding-bottom: 2rem; }
   .ruled::before { margin-bottom: 1.75rem; }
-  .interests { grid-template-columns: 1fr; }
 }
 @media (max-width: 36rem) {
   .masthead nav { gap: 1rem; font-size: 1rem; }
