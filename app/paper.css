@@ -193,7 +193,7 @@ main.paper-width {
 }
 .section-heading { justify-content: space-between; }
 .section-heading a { font-size: .93rem; }
-.post-entry + .post-entry { margin-top: 1.4rem; padding-top: 1.4rem; border-top: 1px dashed var(--border); }
+.post-entry + .post-entry { margin-top: 1.4rem; padding-top: 1.4rem; }
 .post-entry h3 { font-size: 1.45rem; line-height: 1.3; margin: 0 0 .2rem; }
 .post-entry time, .byline, .colophon figcaption {
   font-size: .925rem;
