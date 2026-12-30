@@ -37,13 +37,13 @@ export function TweetGallery({
 
   const w = parseInt(width, 10) || 400;
   const h = parseInt(height, 10) || DEFAULT_HEIGHT;
-  const containerStyle = { width: w, minWidth: w, minHeight: h };
+  const containerStyle = { width: w, maxWidth: "100%", minHeight: h };
 
   if (tweetIds.length === 0) return null;
   if (tweetIds.length === 1) {
     return (
       <div
-        className="flex justify-center [&>div]:w-full [&>div]:max-w-full"
+        className="mx-auto flex justify-center [&>div]:w-full [&>div]:max-w-full"
         style={containerStyle}
       >
         <Tweet id={tweetIds[0]} />
@@ -54,7 +54,7 @@ export function TweetGallery({
   return (
     <div className="flex flex-col items-center gap-0">
       <div
-        className="flex justify-center [&>div]:w-full [&>div]:max-w-full"
+        className="mx-auto flex justify-center [&>div]:w-full [&>div]:max-w-full"
         style={containerStyle}
       >
         <Tweet id={tweetIds[active]} />

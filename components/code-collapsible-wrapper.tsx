@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import {
   Collapsible,
   CollapsibleContent,
@@ -27,26 +26,9 @@ export function CodeCollapsibleWrapper({
       onOpenChange={setIsOpened}
       className={cn("group/collapsible relative", className)}
     >
-      <CollapsibleTrigger asChild>
-        <div className="absolute top-2 right-10 z-10 flex items-center">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-6 gap-1 rounded px-2 text-xs text-code-foreground hover:bg-code-highlight"
-          >
-            {isOpened ? (
-              <>
-                <ChevronUp className="size-3" />
-                Collapse
-              </>
-            ) : (
-              <>
-                <ChevronDown className="size-3" />
-                Expand
-              </>
-            )}
-          </Button>
-        </div>
+      <CollapsibleTrigger className="absolute top-1 right-12 z-10 flex items-center gap-1 bg-code-bg px-2 py-1.5 text-sm text-foreground-muted hover:text-[var(--link)]">
+        {isOpened ? <ChevronUp className="size-3" /> : <ChevronDown className="size-3" />}
+        {isOpened ? "Collapse" : "Expand"}
       </CollapsibleTrigger>
       <CollapsibleContent
         forceMount
@@ -58,15 +40,9 @@ export function CodeCollapsibleWrapper({
         {children}
       </CollapsibleContent>
       {!isOpened && (
-        <CollapsibleTrigger className="from-code-bg/80 to-code-bg text-muted-foreground absolute inset-x-0 bottom-0 flex h-16 items-end justify-center rounded-b-xl bg-linear-to-b pb-2 text-sm">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-7 gap-1 rounded-full px-3 text-xs"
-          >
-            <ChevronDown className="size-3" />
-            Show more
-          </Button>
+        <CollapsibleTrigger className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 border-t bg-code-bg py-2 text-sm text-[var(--link)]">
+          <ChevronDown className="size-3" />
+          Show more
         </CollapsibleTrigger>
       )}
     </Collapsible>

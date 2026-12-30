@@ -19,7 +19,7 @@ export function SettingsDropdown() {
         <DropdownMenuTrigger className="type-trigger" aria-label="Reading font">
           Aa
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" sideOffset={6} className="bg-background">
+        <DropdownMenuContent align="end" sideOffset={6} className="reading-menu">
           <DropdownMenuRadioGroup
             value={fontFamily}
             onValueChange={(value) => {
