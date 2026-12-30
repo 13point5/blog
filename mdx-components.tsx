@@ -1,232 +1,359 @@
 import type { MDXComponents } from "mdx/types";
-import { Socials } from "./app/components/socials";
-import { Link } from "./components/ui/link";
-import { ImageGallery } from "./components/ui/image-gallery";
-import { ImageWithFullscreen } from "./components/ui/image-with-fullscreen";
-import { CopyButton } from "./components/ui/copy-button";
-import { CodeCollapsibleWrapper } from "./components/code-collapsible-wrapper";
-import { getIconForLanguageExtension } from "./components/language-icons";
+import { Socials } from "@/app/components/socials";
+import { CodeCollapsibleWrapper } from "@/components/code-collapsible-wrapper";
+import Link from "next/link";
+import Image from "next/image";
+import React from "react";
+import { Tweet } from "react-tweet";
+import { TweetGallery } from "@/app/components/tweet-gallery";
+import { CopyButton } from "@/components/ui/copy-button";
+import { ImageGallery } from "@/components/ui/image-gallery";
+import { ImageWithFullscreen } from "@/components/ui/image-with-fullscreen";
+import { getIconForLanguageExtension } from "@/components/language-icons";
 
-// Custom components for MDX content
-const components: MDXComponents = {
-  Socials,
-  Image: ImageWithFullscreen,
-  ImageGallery,
-  CodeCollapsibleWrapper,
+function CustomLink({
+  href = "",
+  className,
+  children,
+  ...props
+}: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
+  const linkClassName = className
+    ? `link-default ${className}`
+    : "link-default";
 
-  // Headings
-  h1: ({ children }) => (
-    <h1 className="text-3xl font-semibold mb-6 mt-8 text-foreground">
-      {children}
-    </h1>
-  ),
-  h2: ({ children }) => (
-    <h2 className="text-2xl font-semibold mb-4 mt-6 text-foreground">
-      {children}
-    </h2>
-  ),
-  h3: ({ children }) => (
-    <h3 className="text-xl font-semibold mb-3 mt-5 text-foreground">
-      {children}
-    </h3>
-  ),
-  h4: ({ children }) => (
-    <h4 className="text-lg font-semibold mb-2 mt-4 text-foreground">
-      {children}
-    </h4>
-  ),
-  h5: ({ children }) => (
-    <h5 className="text-base font-semibold mb-2 mt-3 text-foreground">
-      {children}
-    </h5>
-  ),
-  h6: ({ children }) => (
-    <h6 className="text-sm font-semibold mb-2 mt-3 text-foreground">
-      {children}
-    </h6>
-  ),
-
-  // Paragraphs
-  p: ({ children }) => (
-    <p className="text-foreground leading-relaxed mb-4">{children}</p>
-  ),
-
-  // Links
-  a: ({ href, children }) => (
-    <Link href={href || "#"} variant="default">
-      {children}
-    </Link>
-  ),
-
-  // Lists
-  ul: ({ children }) => (
-    <ul role="list" className="text-foreground mb-4 space-y-2">
-      {children}
-    </ul>
-  ),
-  ol: ({ children }) => (
-    <ol className="list-decimal ml-6 text-foreground mb-4 space-y-2">
-      {children}
-    </ol>
-  ),
-  li: ({ children }) => <li className="leading-relaxed">{children}</li>,
-
-  // Emphasis
-  strong: ({ children }) => (
-    <strong className="text-foreground font-semibold">{children}</strong>
-  ),
-  em: ({ children }) => <em className="italic">{children}</em>,
-
-  // Code blocks - handled by rehype-pretty-code
-  pre: ({ children, ...props }) => {
+  if (href.startsWith("/")) {
     return (
-      <pre className="no-scrollbar" {...props}>
+      <Link href={href} className={linkClassName} {...props}>
         {children}
-      </pre>
+      </Link>
     );
-  },
+  }
 
-  code: ({
-    children,
-    className,
-    __raw__,
-    ...props
-  }: React.ComponentProps<"code"> & {
-    __raw__?: string;
-  }) => {
-    // Inline code (no className or children is a string without data-language)
-    const isInline = typeof children === "string" && !className;
-    if (isInline) {
-      return (
-        <code className="bg-accent border-border px-1.5 py-0.5 rounded text-sm font-mono text-foreground border">
-          {children}
-        </code>
-      );
-    }
-
-    // Default code block with copy button
+  if (href.startsWith("#")) {
     return (
-      <>
-        {__raw__ && <CopyButton value={__raw__} />}
-        <code className={className} {...props}>
-          {children}
-        </code>
-      </>
+      <a href={href} className={linkClassName} {...props}>
+        {children}
+      </a>
     );
-  },
+  }
 
-  // Figure (code block container from rehype-pretty-code)
-  figure: ({ className, ...props }: React.ComponentProps<"figure">) => {
-    const isCodeBlock =
-      typeof className === "string" &&
-      className.includes("rehype-pretty-code");
-    if (isCodeBlock) {
-      return <figure className={`${className} group/code`} {...props} />;
-    }
-    return <figure className={className} {...props} />;
-  },
-
-  // Figcaption (code block title from rehype-pretty-code)
-  figcaption: ({
-    className,
-    children,
-    ...props
-  }: React.ComponentProps<"figcaption"> & { "data-language"?: string }) => {
-    const language = props["data-language"];
-    const icon = language ? getIconForLanguageExtension(language) : null;
-
-    return (
-      <figcaption
-        className={`flex items-center gap-2 ${className || ""}`}
-        {...props}
-      >
-        {icon}
+  return (
+    <a
+      href={href}
+      className={linkClassName}
+      target="_blank"
+      rel="noopener noreferrer"
+      {...props}
+    >
       {children}
-      </figcaption>
-    );
-  },
+    </a>
+  );
+}
 
-  // Blockquote
-  blockquote: ({ children }) => (
-    <blockquote className="border-l-4 border-accent-light bg-accent/50 pl-4 py-0.5 text-foreground mb-4 rounded-r [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+function resolveImageDimension(
+  value: React.ComponentProps<typeof Image>["width"] | undefined,
+  fallback: number,
+) {
+  if (typeof value === "number" && value > 0) {
+    return value;
+  }
+  if (typeof value === "string") {
+    const parsed = Number(value);
+    if (Number.isFinite(parsed) && parsed > 0) {
+      return parsed;
+    }
+  }
+  return fallback;
+}
+
+function RoundedImage({
+  className,
+  width,
+  height,
+  alt,
+  style,
+  fullWidth,
+  ...props
+}: React.ComponentProps<typeof Image> & { fullWidth?: boolean }) {
+  const resolvedWidth = resolveImageDimension(width, 1200);
+  const resolvedHeight = resolveImageDimension(height, 800);
+  const isFullWidth = fullWidth ?? true;
+  const mergedClassName = className
+    ? `rounded-md block mx-auto ${isFullWidth ? "w-full" : ""} ${className}`
+    : `rounded-md block mx-auto ${isFullWidth ? "w-full" : ""}`;
+  const mergedStyle: React.CSSProperties = {
+    maxWidth: "100%",
+    width: typeof style?.width !== "undefined" ? style.width : resolvedWidth,
+    height: typeof style?.height !== "undefined" ? style.height : "auto",
+    ...style,
+    ...(isFullWidth && { width: "100%" }),
+  };
+
+  return (
+    <ImageWithFullscreen
+      src={String(props.src ?? "")}
+      alt={alt ?? ""}
+      caption={typeof props.title === "string" ? props.title : undefined}
+      width={resolvedWidth}
+      height={resolvedHeight}
+      showBorder={true}
+      fullWidth={fullWidth ?? true}
+      className={className}
+    >
+      <Image
+        {...props}
+        alt={alt ?? ""}
+        width={resolvedWidth}
+        height={resolvedHeight}
+        className={mergedClassName}
+        style={mergedStyle}
+      />
+    </ImageWithFullscreen>
+  );
+}
+
+function slugify(str: string) {
+  return str
+    .toString()
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/&/g, "-and-")
+    .replace(/[^\w\-]+/g, "")
+    .replace(/\-\-+/g, "-");
+}
+
+function createHeading(level: number) {
+  const Heading = ({ children }: { children: React.ReactNode }) => {
+    const slug = slugify(String(children));
+    return React.createElement(
+      `h${level}`,
+      { id: slug },
+      [
+        React.createElement("a", {
+          href: `#${slug}`,
+          key: `link-${slug}`,
+          className: "anchor",
+        }),
+      ],
+      children,
+    );
+  };
+
+  Heading.displayName = `Heading${level}`;
+  return Heading;
+}
+
+// Code component that handles both inline code and code blocks
+function Code({
+  children,
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLElement> & {
+  "data-language"?: string;
+  "data-line-numbers"?: string;
+  __raw__?: string;
+}) {
+  // Check if this is a code block processed by rehype-pretty-code
+  // Code blocks will have data-line-numbers or data-language attributes
+  const dataLineNumbers = (props as Record<string, unknown>)[
+    "data-line-numbers"
+  ];
+  const dataLanguage = (props as Record<string, unknown>)["data-language"];
+  const rawCode = (props as { __raw__?: string }).__raw__;
+
+  const isCodeBlock =
+    dataLineNumbers !== undefined ||
+    dataLanguage !== undefined ||
+    rawCode !== undefined;
+
+  // Inline code - no rehype-pretty-code attributes
+  if (!isCodeBlock) {
+    return (
+      <code className="bg-accent px-1.5 py-0.5 rounded text-sm font-mono text-foreground border border-border">
+        {children}
+      </code>
+    );
+  }
+
+  // Code block - rehype-pretty-code will handle the syntax highlighting
+  return (
+    <>
+      {rawCode && <CopyButton value={rawCode} />}
+      <code className={className} {...props}>
+        {children}
+      </code>
+    </>
+  );
+}
+
+// Figure component for code blocks
+function Figure({
+  children,
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLElement>) {
+  // Check if this is a code block figure from rehype-pretty-code
+  const dataAttr = (props as Record<string, unknown>)[
+    "data-rehype-pretty-code-figure"
+  ];
+  if (dataAttr !== undefined) {
+    return (
+      <figure className={`group/code ${className || ""}`} {...props}>
+        {children}
+      </figure>
+    );
+  }
+  return (
+    <figure className={className} {...props}>
+      {children}
+    </figure>
+  );
+}
+
+// Figcaption for code block titles
+function Figcaption({
+  children,
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLElement> & { "data-language"?: string }) {
+  const language = props["data-language"];
+  const icon = language ? getIconForLanguageExtension(language) : null;
+
+  return (
+    <figcaption
+      className={`flex items-center gap-2 ${className || ""}`}
+      {...props}
+    >
+      {icon}
+      {children}
+    </figcaption>
+  );
+}
+
+// Pre component for code blocks
+function Pre({
+  children,
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLPreElement>) {
+  const hasMaxHeight = typeof className === "string" && className.includes("max-h-scroll");
+  const scrollbarClass = hasMaxHeight ? "" : "no-scrollbar";
+  return (
+    <pre className={`${scrollbarClass} ${className || ""}`.trim()} {...props}>
+      {children}
+    </pre>
+  );
+}
+
+// Both imported MDX and articles rendered with MDXRemote use this map.
+export const components = {
+  Socials,
+  CodeCollapsibleWrapper,
+  details: ({ children }: React.ComponentProps<"details">) => (
+    <details className="border border-border rounded-lg p-4 bg-accent/30">{children}</details>
+  ),
+  summary: ({ children }: React.ComponentProps<"summary">) => (
+    <summary className="cursor-pointer font-medium hover:text-foreground-muted">{children}</summary>
+  ),
+  Tweet: ({ id }: { id: string }) => (
+    <div className="flex w-fit justify-center [&>div]:max-w-[400px]">
+      <Tweet id={id} />
+    </div>
+  ),
+  TweetGallery: ({
+    ids,
+    width,
+    height,
+  }: {
+    ids: string;
+    width?: string;
+    height?: string;
+  }) => <TweetGallery ids={ids} width={width} height={height} />,
+  ImageGallery,
+  img: ({
+    src,
+    alt,
+    title,
+  }: {
+    src?: string;
+    alt?: string;
+    title?: string;
+  }) => (
+    <ImageWithFullscreen
+      src={src ?? ""}
+      alt={alt ?? ""}
+      caption={title}
+    />
+  ),
+  h1: createHeading(1),
+  h2: createHeading(2),
+  h3: createHeading(3),
+  h4: createHeading(4),
+  h5: createHeading(5),
+  h6: createHeading(6),
+  Image: RoundedImage,
+  a: CustomLink,
+  code: Code,
+  pre: Pre,
+  figure: Figure,
+  figcaption: Figcaption,
+  blockquote: ({ children }: { children: React.ReactNode }) => (
+    <blockquote className="border-l-4 border-accent-light bg-accent/50 pl-4 py-0.5 text-foreground rounded-r [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
       {children}
     </blockquote>
   ),
-
-  // Horizontal rule
+  ul: (props: React.ComponentProps<"ul">) => <ul role="list" {...props} />,
+  strong: ({ children }: { children: React.ReactNode }) => (
+    <strong className="text-foreground font-semibold">{children}</strong>
+  ),
   hr: () => <hr className="section-divider my-8" />,
-
-  // Tables
-  table: ({ children }) => (
+  table: ({ children }: { children: React.ReactNode }) => (
     <div className="overflow-x-auto mb-6 rounded-lg border border-border overflow-hidden">
       <table className="min-w-full">{children}</table>
     </div>
   ),
-  thead: ({ children }) => (
+  thead: ({ children }: { children: React.ReactNode }) => (
     <thead className="bg-accent border-b border-border">{children}</thead>
   ),
-  tbody: ({ children }) => (
+  tbody: ({ children }: { children: React.ReactNode }) => (
     <tbody className="divide-y divide-border">{children}</tbody>
   ),
-  tr: ({ children }) => <tr>{children}</tr>,
-  th: ({ children }) => (
+  th: ({ children }: { children: React.ReactNode }) => (
     <th className="px-4 py-3 text-left text-sm font-semibold text-foreground border-r border-border last:border-r-0">
       {children}
     </th>
   ),
-  td: ({ children }) => (
+  td: ({ children }: { children: React.ReactNode }) => (
     <td className="px-4 py-3 text-sm text-foreground border-r border-border last:border-r-0">
       {children}
     </td>
   ),
-
-  // Task lists (from GFM)
-  input: ({ type, checked, disabled }) => {
+  input: ({
+    type,
+    checked,
+    disabled,
+  }: {
+    type?: string;
+    checked?: boolean;
+    disabled?: boolean;
+  }) => {
     if (type === "checkbox") {
       return (
         <input
           type="checkbox"
           checked={checked}
           disabled={disabled}
+          readOnly
           className="mr-2 accent-foreground"
         />
       );
     }
     return <input type={type} />;
   },
-
-  // Details/Summary (for collapsible sections)
-  details: ({ children }) => (
-    <details className="mb-4 border border-border rounded-lg p-4 bg-accent/30">
-      {children}
-    </details>
-  ),
-  summary: ({ children }) => (
-    <summary className="cursor-pointer font-medium text-foreground hover:text-foreground-muted transition-colors">
-      {children}
-    </summary>
-  ),
-
-  // Inline images - use ImageWithFullscreen for click-to-open fullscreen
-  img: ({ src, alt, title }) => (
-    <ImageWithFullscreen src={src || ""} alt={alt || ""} caption={title} />
-  ),
-
-  // Deleted text (strikethrough from GFM)
-  del: ({ children }) => (
-    <del className="text-foreground line-through opacity-70">{children}</del>
-  ),
-
-  // Superscript and subscript
-  sup: ({ children }) => <sup className="text-xs">{children}</sup>,
-  sub: ({ children }) => <sub className="text-xs">{children}</sub>,
 };
 
-export function useMDXComponents(
-  baseComponents?: MDXComponents
-): MDXComponents {
-  return {
-    ...baseComponents,
-    ...components,
-  };
+
+export function useMDXComponents(baseComponents: MDXComponents = {}) {
+  return { ...baseComponents, ...components };
 }

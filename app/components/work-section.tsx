@@ -3,12 +3,12 @@ import { Posts } from "./posts";
 
 export default function WorkSection() {
   return (
-    <section id="writing" className="writing">
-      <div className="writing-heading">
+    <>
+      <header id="writing" className="section-heading">
         <h2>Writing</h2>
         <Link href="/writing" className="link-default">All posts</Link>
-      </div>
+      </header>
       <Posts limit={5} />
-    </section>
+    </>
   );
 }

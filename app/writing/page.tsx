@@ -14,12 +14,12 @@ export const metadata = {
 
 export default function WritingPage() {
   return (
-    <div className="paper-width archive">
-      <h1>Writing</h1>
+    <>
+      <h1 className="page-title">{title}</h1>
       <LibraryArt />
       <section aria-label="All posts">
         <Posts />
       </section>
-    </div>
+    </>
   );
 }
