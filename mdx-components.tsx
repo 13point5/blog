@@ -305,7 +305,7 @@ export const components = {
   ),
   ul: (props: React.ComponentProps<"ul">) => <ul role="list" {...props} />,
   strong: ({ children }: { children: React.ReactNode }) => (
-    <strong className="text-foreground font-semibold">{children}</strong>
+    <strong className="font-semibold">{children}</strong>
   ),
   hr: () => <hr className="section-divider my-8" />,
   table: ({ children }: { children: React.ReactNode }) => (
