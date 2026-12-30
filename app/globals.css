@@ -106,8 +106,12 @@
 }
 
 html {
-  scroll-behavior: smooth;
   scrollbar-gutter: stable;
+}
+
+/* Animate section jumps without interfering with history restoration. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(:target) { scroll-behavior: smooth; }
 }
 
 body {
@@ -115,7 +119,7 @@ body {
   line-height: 1.55;
 }
 
-html.font-standard :is(h1,h2,h3,h4,h5,h6,.signature) {
+html.font-standard :is(h1,h2,h3,h4,h5,h6,.masthead,.signature) {
   font-family: var(--book);
   font-weight: 450;
   letter-spacing: -.015em;

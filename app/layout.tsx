@@ -11,6 +11,7 @@ import "./globals.css";
 import { ThemeProvider } from "./providers/theme-provider";
 import { Header } from "./components/header";
 import { Footer } from "./components/footer";
+import { ScrollToTop } from "./components/scroll-to-top";
 
 export const metadata: Metadata = {
   title: {
@@ -54,6 +55,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className="font-standard"
       suppressHydrationWarning
     >
@@ -92,6 +94,7 @@ export default function RootLayout({
             <Header />
             <main className="paper-width flex-1 min-w-0">{children}</main>
             <Footer />
+            <ScrollToTop />
           </div>
         </ThemeProvider>
       </body>

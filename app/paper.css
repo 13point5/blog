@@ -189,6 +189,5 @@ main.paper-width {
   .font-dyslexia .post-entry h3 { font-size: 1.08rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   .masthead { transition: none; }
 }
