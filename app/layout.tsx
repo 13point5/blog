@@ -90,7 +90,7 @@ export default function RootLayout({
         <ThemeProvider>
           <div className="min-h-screen flex flex-col">
             <Header />
-            <main className="flex-1 min-w-0">{children}</main>
+            <main className="paper-width flex-1 min-w-0">{children}</main>
             <Footer />
           </div>
         </ThemeProvider>

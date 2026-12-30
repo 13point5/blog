@@ -62,51 +62,51 @@ export default async function Post({
   }
 
   return (
-    <div className="paper-width reading">
-      <article className="prose">
-        <script
-          type="application/ld+json"
-          suppressHydrationWarning
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "Article",
-              headline: post.metadata.title,
-              datePublished: post.metadata.publishedAt,
-              dateModified: post.metadata.publishedAt,
-              description: post.metadata.summary,
-            }),
-          }}
-        />
-        <h1 className="article-title">
-          {post.metadata.title}
-        </h1>
-        <div className="byline">
-          <time dateTime={post.metadata.publishedAt}>{formatDate(post.metadata.publishedAt)}</time>
-          {post.metadata.author && (
-            <>
-              <span>•</span>
-              <span>{post.metadata.author}</span>
-            </>
-          )}
-        </div>
-
-        {post.metadata.image ? (
-          <div className="max-w-lg mx-auto mb-8">
-            <Image
-              src={post.metadata.image}
-              alt={post.metadata.title}
-              width={500}
-              height={350}
-              className="h-auto rounded-lg"
-            />
-          </div>
-        ) : (
-          <PostArt slug={slug} />
+    <article>
+      <script
+        type="application/ld+json"
+        suppressHydrationWarning
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Article",
+            headline: post.metadata.title,
+            datePublished: post.metadata.publishedAt,
+            dateModified: post.metadata.publishedAt,
+            description: post.metadata.summary,
+          }),
+        }}
+      />
+      <h1 className="page-title">
+        {post.metadata.title}
+      </h1>
+      <div className="byline">
+        <time dateTime={post.metadata.publishedAt}>{formatDate(post.metadata.publishedAt)}</time>
+        {post.metadata.author && (
+          <>
+            <span>•</span>
+            <span>{post.metadata.author}</span>
+          </>
         )}
+      </div>
 
+      {post.metadata.image ? (
+        <div className="max-w-lg mx-auto mb-8">
+          <Image
+            src={post.metadata.image}
+            alt={post.metadata.title}
+            width={500}
+            height={350}
+            className="h-auto rounded-lg"
+          />
+        </div>
+      ) : (
+        <PostArt slug={slug} />
+      )}
+
+      <div className="prose">
         <CustomMDX source={post.content} />
-      </article>
-    </div>
+      </div>
+    </article>
   );
 }
