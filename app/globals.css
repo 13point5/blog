@@ -376,18 +376,12 @@ html.font-dyslexia body :where(*):not(.katex, .katex *, i[class*="devicon-"]) {
 }
 
 /* Task list styling */
-ul:has(> li > input[type="checkbox"]) {
-  list-style: none;
-  padding-left: 0;
-  margin-left: 0;
-}
-
-ul:has(> li > input[type="checkbox"]) li {
+ul > li:has(> input[type="checkbox"]) {
   display: flex;
   align-items: flex-start;
 }
 
-ul:has(> li > input[type="checkbox"]) li input[type="checkbox"] {
+ul > li > input[type="checkbox"] {
   margin-top: 0.35em;
   flex-shrink: 0;
 }

@@ -308,7 +308,7 @@ const components = {
     </blockquote>
   ),
   ul: ({ children }: { children: React.ReactNode }) => (
-    <ul className="ml-6 text-foreground mb-4 space-y-2 [&:has(input[type=checkbox])]:list-none list-disc">
+    <ul role="list" className="text-foreground mb-4 space-y-2">
       {children}
     </ul>
   ),
