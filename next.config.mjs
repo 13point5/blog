@@ -4,6 +4,10 @@ import { prettyCodeOptions } from "./lib/highlight-code.mjs";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // The per-post image route reads both the article and the font at request time.
+  outputFileTracingIncludes: {
+    "/writing/*/opengraph-image": ["./app/writing/posts/*.mdx", "./lib/fonts/*.woff"],
+  },
   // Configure `pageExtensions` to include markdown and MDX files
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
   async redirects() {
