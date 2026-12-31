@@ -1,0 +1,94 @@
+{
+  "api_controls": {
+    "passed": true,
+    "checks": {
+      "reward-data/blank": true,
+      "reward-data/scribble": true,
+      "reward-data/wrong_subject": true,
+      "reward-data/wrong_data": true,
+      "reward-data/layout_collision": true,
+      "state-layout/blank": true,
+      "state-layout/scribble": true,
+      "state-layout/wrong_subject": true,
+      "state-layout/wrong_connection": true,
+      "state-layout/layout_collision": true,
+      "position_bias": true,
+      "identical_consistency": true,
+      "repeatability": true,
+      "discrimination": true,
+      "grade_format_reliability": true
+    },
+    "control_margins": {
+      "reward-data/blank": 0.938532022853942,
+      "reward-data/scribble": 0.9956183821804373,
+      "reward-data/wrong_subject": 0.9866301102474072,
+      "reward-data/wrong_data": 0.5921036169215392,
+      "reward-data/layout_collision": 0.8289442580818693,
+      "state-layout/blank": 0.9603626667103012,
+      "state-layout/scribble": 0.9892952918009352,
+      "state-layout/wrong_subject": 0.9999835345804513,
+      "state-layout/wrong_connection": 0.8246161397895464,
+      "state-layout/layout_collision": 0.8289012482493734
+    },
+    "position_bias": 0.005228694213476552,
+    "max_position_bias": 0.09233197194222412,
+    "identical_gap": 0.0010167398633677872,
+    "repeat_std": 0.011778823488390648,
+    "discrimination_rate": 1,
+    "comparisons": 96,
+    "aggregation_repeats": 1,
+    "checked_at": "2026-12-28T07:36:56.017108+00:00",
+    "protocol": "openverify-broad-v4",
+    "note": "Fixed sanity controls; passing does not establish agreement with human artistic taste.",
+    "api_calls": 96,
+    "rejected_grade_attempts": 0,
+    "prompt_hash": "79e26400110addca7dfc3d98c42c396c44bcbd0918b60ba83e0ac7554db93486",
+    "dataset": "v4",
+    "full_size_controls": true
+  },
+  "assistant_panel": {
+    "kind": "assistant_panel_calibration",
+    "reviewers": 2,
+    "shared_model_family": true,
+    "training_updates": 0,
+    "heldout_model_evaluation": false,
+    "sample_pairs": 8,
+    "agreement_pairs": 7,
+    "disagreements": [
+      "preview-reward"
+    ],
+    "reviewer_checks": {
+      "a": {
+        "controls_correct": 3,
+        "controls_total": 3,
+        "order_consistent": true
+      },
+      "b": {
+        "controls_correct": 2,
+        "controls_total": 3,
+        "order_consistent": true
+      }
+    },
+    "note": "Two independent contexts from the same assistant family; correlated errors remain possible. Active-session review, not an unattended API service."
+  },
+  "api_panel_comparison": {
+    "protocol": "openverify-broad-v4",
+    "prompt_hash": "79e26400110addca7dfc3d98c42c396c44bcbd0918b60ba83e0ac7554db93486",
+    "training_updates": 0,
+    "pairs": 8,
+    "calls": 84,
+    "rejected_grades": 0,
+    "agreement": {
+      "a": 7,
+      "b": 7
+    },
+    "note": "Small preview calibration, not held-out model evaluation. Ties use a predeclared absolute reward gap <=0.02. Same-family reviewers can share errors."
+  },
+  "third_review": {
+    "control_identical": "tie",
+    "control_wrong_data": "correct candidate",
+    "reward_pair": "tie",
+    "geometry_pair": "clearer candidate",
+    "note": "Fresh blinded four-case follow-up; earlier reviewer failure remains recorded."
+  }
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "train-00-icon",
+    "prompt": "Draw an owl perched on three uneven books. Format: icon. A compact, simple icon that remains recognizable at 56 pixels. Keep the main silhouette and one meaningful overlap; remove feather-like or surface texture that would blur at icon size.",
+    "image": "train-00-icon.png",
+    "blank": "icon-blank.png",
+    "scribble": "icon-scribble.png",
+    "wrong_subject": "train-02-cover.png"
+  },
+  {
+    "id": "train-02-cover",
+    "prompt": "Draw an open notebook beside a fountain pen. Format: cover. A wide, balanced editorial illustration with generous breathing room. Keep the subject immediately recognizable, then emphasize one playful relationship already in the brief. Use a few deliberate small details and broad empty regions instead of filling every surface with ornament.",
+    "image": "train-02-cover.png",
+    "blank": "cover-blank.png",
+    "scribble": "cover-scribble.png",
+    "wrong_subject": "train-04-icon.png"
+  },
+  {
+    "id": "train-04-icon",
+    "prompt": "Draw two stacks of books joined by a little arched bridge. Format: icon. A compact, simple icon that remains recognizable at 56 pixels. Follow the shape with a clean contour and at most a few interior directional marks. Keep adjacent parts separated by visible paper.",
+    "image": "train-04-icon.png",
+    "blank": "icon-blank.png",
+    "scribble": "icon-scribble.png",
+    "wrong_subject": "train-00-icon.png"
+  }
+]

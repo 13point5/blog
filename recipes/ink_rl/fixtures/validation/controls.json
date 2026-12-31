@@ -1,0 +1,26 @@
+[
+  {
+    "id": "train-76-cover",
+    "prompt": "Draw a kingfisher perched above a quiet pond. Format: cover. A wide, balanced editorial illustration with generous breathing room.",
+    "image": "train-76-cover.png",
+    "blank": "cover-blank.png",
+    "scribble": "cover-scribble.png",
+    "wrong_subject": "train-96-icon.png"
+  },
+  {
+    "id": "train-96-icon",
+    "prompt": "Draw a winding root crossing two smooth stones. Format: icon. A compact, simple icon that remains recognizable at 56 pixels.",
+    "image": "train-96-icon.png",
+    "blank": "icon-blank.png",
+    "scribble": "icon-scribble.png",
+    "wrong_subject": "train-27-icon.png"
+  },
+  {
+    "id": "train-27-icon",
+    "prompt": "Draw a reading chair with a blanket over one arm. Format: icon. A compact, simple icon that remains recognizable at 56 pixels.",
+    "image": "train-27-icon.png",
+    "blank": "icon-blank.png",
+    "scribble": "icon-scribble.png",
+    "wrong_subject": "train-76-cover.png"
+  }
+]

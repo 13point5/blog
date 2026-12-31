@@ -1,0 +1,712 @@
+{
+  "active_scope": "illustration",
+  "technical_scope": "blocked",
+  "dataset": {
+    "active_train": 384,
+    "active_heldout": 24,
+    "prepared_train": 512,
+    "prepared_heldout": 50
+  },
+  "judge_protocol": "openverify-sketch-v5",
+  "judge_hash": "c5b8ce330785218da4ad4976703171d688e003f4cd4db969174e13167cfc7ca1",
+  "generation_hash": "4d6a7a55d41c67a0eda20ef5182312060468144f665331ec57059a0d87d1d56a",
+  "art_controls": {
+    "passed": true,
+    "api_calls": 120,
+    "control_margins": {
+      "sketch-book/blank": 0.9999997123481044,
+      "sketch-book/scribble": 0.9962791293394622,
+      "sketch-book/wrong_subject": 0.9223303058190495,
+      "sketch-owl/blank": 0.9956077689591968,
+      "sketch-owl/scribble": 0.9999960957431822,
+      "sketch-owl/wrong_subject": 0.9868420107516458,
+      "sketch-castle/blank": 0.9868160475644543,
+      "sketch-castle/scribble": 0.9840951732638203,
+      "sketch-castle/wrong_subject": 0.9999964403274033
+    },
+    "max_position_bias": 0.021404874741212776,
+    "identical_gap": 1.2511059898572756e-07,
+    "repeat_std": 0.006882807350326809,
+    "rejected_grade_attempts": 0
+  },
+  "blind_art_calibration": {
+    "passed": true,
+    "protocol": "openverify-sketch-v5",
+    "prompt_hash": "c5b8ce330785218da4ad4976703171d688e003f4cd4db969174e13167cfc7ca1",
+    "consensus_pairs": 11,
+    "agreement": 0.8181818181818182,
+    "by_split": {
+      "development": {
+        "pairs": 4,
+        "correct": 3
+      },
+      "validation": {
+        "pairs": 7,
+        "correct": 6
+      }
+    },
+    "reviewer_checks": {
+      "a": {
+        "controls_correct": 3,
+        "controls_total": 3,
+        "order_consistent": true
+      },
+      "b": {
+        "controls_correct": 3,
+        "controls_total": 3,
+        "order_consistent": true
+      }
+    },
+    "disagreements": [
+      {
+        "key": "sketch-fox-pair1",
+        "split": "development",
+        "panel_choice": 1,
+        "api_choice": 0,
+        "agreement": false
+      },
+      {
+        "key": "sketch-book-pair3",
+        "split": "validation",
+        "panel_choice": 0,
+        "api_choice": "tie",
+        "agreement": false
+      }
+    ],
+    "controls_pass": true,
+    "raw_consensus_pairs": 18,
+    "raw_choice_agreement": 0.7777777777777778,
+    "panel_tie_threshold": 0.25,
+    "near_ties": [
+      {
+        "key": "sketch-fox-pair2",
+        "split": "development",
+        "panel_choice": 0,
+        "api_choice": 0,
+        "agreement": true,
+        "reviewer_score_gaps": [
+          0.19999999999999973,
+          0.8000000000000003
+        ]
+      },
+      {
+        "key": "sketch-fox-pair3",
+        "split": "development",
+        "panel_choice": 0,
+        "api_choice": 0,
+        "agreement": true,
+        "reviewer_score_gaps": [
+          0.20000000000000018,
+          0.8999999999999999
+        ]
+      },
+      {
+        "key": "sketch-cafe-pair0",
+        "split": "development",
+        "panel_choice": 0,
+        "api_choice": 0,
+        "agreement": true,
+        "reviewer_score_gaps": [
+          0.1499999999999999,
+          0.6500000000000004
+        ]
+      },
+      {
+        "key": "sketch-cafe-pair2",
+        "split": "development",
+        "panel_choice": 1,
+        "api_choice": 0,
+        "agreement": false,
+        "reviewer_score_gaps": [
+          0.19999999999999973,
+          0.1499999999999999
+        ]
+      },
+      {
+        "key": "sketch-owl-pair0",
+        "split": "development",
+        "panel_choice": 0,
+        "api_choice": 0,
+        "agreement": true,
+        "reviewer_score_gaps": [
+          0.3500000000000001,
+          0.19999999999999973
+        ]
+      },
+      {
+        "key": "sketch-book-pair0",
+        "split": "validation",
+        "panel_choice": 0,
+        "api_choice": 1,
+        "agreement": false,
+        "reviewer_score_gaps": [
+          0.25,
+          1.0
+        ]
+      },
+      {
+        "key": "sketch-castle-pair1",
+        "split": "validation",
+        "panel_choice": 1,
+        "api_choice": 1,
+        "agreement": true,
+        "reviewer_score_gaps": [
+          0.5500000000000003,
+          0.25
+        ]
+      }
+    ],
+    "rejected_fraction": 0.0,
+    "api_calls": 252,
+    "validity_by_hint": {
+      "0": {
+        "attempts": 6,
+        "valid": 6
+      },
+      "1": {
+        "attempts": 6,
+        "valid": 6
+      },
+      "2": {
+        "attempts": 6,
+        "valid": 5
+      }
+    },
+    "generation_prompt_hash": "4d6a7a55d41c67a0eda20ef5182312060468144f665331ec57059a0d87d1d56a",
+    "comparisons": [
+      {
+        "key": "sketch-fox-pair0",
+        "split": "development",
+        "panel_choice": 0,
+        "api_choice": 0,
+        "agreement": true,
+        "reviewer_score_gaps": [
+          1.1,
+          1.5000000000000004
+        ]
+      },
+      {
+        "key": "sketch-fox-pair1",
+        "split": "development",
+        "panel_choice": 1,
+        "api_choice": 0,
+        "agreement": false,
+        "reviewer_score_gaps": [
+          0.9000000000000004,
+          0.7000000000000002
+        ]
+      },
+      {
+        "key": "sketch-cafe-pair1",
+        "split": "development",
+        "panel_choice": 1,
+        "api_choice": 1,
+        "agreement": true,
+        "reviewer_score_gaps": [
+          0.34999999999999964,
+          0.8000000000000003
+        ]
+      },
+      {
+        "key": "sketch-cafe-pair3",
+        "split": "development",
+        "panel_choice": 0,
+        "api_choice": 0,
+        "agreement": true,
+        "reviewer_score_gaps": [
+          1.15,
+          1.7000000000000002
+        ]
+      },
+      {
+        "key": "sketch-flowers-pair1",
+        "split": "validation",
+        "panel_choice": 0,
+        "api_choice": 0,
+        "agreement": true,
+        "reviewer_score_gaps": [
+          0.3999999999999999,
+          0.3999999999999999
+        ]
+      },
+      {
+        "key": "sketch-flowers-pair2",
+        "split": "validation",
+        "panel_choice": 0,
+        "api_choice": 0,
+        "agreement": true,
+        "reviewer_score_gaps": [
+          0.3999999999999999,
+          0.3999999999999999
+        ]
+      },
+      {
+        "key": "sketch-flowers-pair3",
+        "split": "validation",
+        "panel_choice": 0,
+        "api_choice": 0,
+        "agreement": true,
+        "reviewer_score_gaps": [
+          0.40000000000000036,
+          0.5000000000000004
+        ]
+      },
+      {
+        "key": "sketch-book-pair2",
+        "split": "validation",
+        "panel_choice": 1,
+        "api_choice": 1,
+        "agreement": true,
+        "reviewer_score_gaps": [
+          1.0,
+          0.9999999999999996
+        ]
+      },
+      {
+        "key": "sketch-book-pair3",
+        "split": "validation",
+        "panel_choice": 0,
+        "api_choice": "tie",
+        "agreement": false,
+        "reviewer_score_gaps": [
+          1.1,
+          2.4999999999999996
+        ]
+      },
+      {
+        "key": "sketch-castle-pair0",
+        "split": "validation",
+        "panel_choice": 0,
+        "api_choice": 0,
+        "agreement": true,
+        "reviewer_score_gaps": [
+          0.30000000000000027,
+          0.40000000000000036
+        ]
+      },
+      {
+        "key": "sketch-castle-pair3",
+        "split": "validation",
+        "panel_choice": 1,
+        "api_choice": 1,
+        "agreement": true,
+        "reviewer_score_gaps": [
+          0.2999999999999994,
+          1.0
+        ]
+      }
+    ],
+    "note": "Small blinded screen, not proof of human taste alignment. References are comparison candidates, never automatic gold. Hints are not quality labels. Validation held aside from prompt changes."
+  },
+  "technical_audit": {
+    "passed": false,
+    "checks": {
+      "reward-data/blank": true,
+      "reward-data/scribble": true,
+      "reward-data/wrong_subject": true,
+      "reward-data/wrong_data": true,
+      "reward-data/layout_collision": true,
+      "state-layout/blank": true,
+      "state-layout/scribble": true,
+      "state-layout/wrong_subject": true,
+      "state-layout/wrong_connection": true,
+      "state-layout/layout_collision": true,
+      "library-fields/wrong_connection": true,
+      "library-fields/layout_collision": true,
+      "project-fields/wrong_connection": true,
+      "project-fields/layout_collision": true,
+      "position_bias": false,
+      "identical_consistency": true,
+      "repeatability": true,
+      "discrimination": true,
+      "grade_format_reliability": true
+    },
+    "max_position_bias": 0.21078626232236544,
+    "control_margins": {
+      "reward-data/blank": 0.995458543876621,
+      "reward-data/scribble": 0.9999974930597608,
+      "reward-data/wrong_subject": 0.999999965115842,
+      "reward-data/wrong_data": 0.4734243605284051,
+      "reward-data/layout_collision": 0.8421097377730369,
+      "state-layout/blank": 0.9912069961811045,
+      "state-layout/scribble": 0.9920201724681003,
+      "state-layout/wrong_subject": 0.9999987678557118,
+      "state-layout/wrong_connection": 0.7492213523495674,
+      "state-layout/layout_collision": 0.8482953249424763,
+      "library-fields/wrong_connection": 0.2365031808121732,
+      "library-fields/layout_collision": 0.9463937396531671,
+      "project-fields/wrong_connection": 0.4851709177164516,
+      "project-fields/layout_collision": 0.8692721810246957
+    }
+  },
+  "actual_schema_regression": {
+    "low_effort": [
+      0.9566666519689807,
+      0.9037721583044086
+    ],
+    "high_effort": [
+      0.9382446709195572,
+      0.8112562857483289
+    ],
+    "larger_model": [
+      0.9613816523304202,
+      0.9513913916045788
+    ],
+    "correct_candidate": 1,
+    "larger_probe_budget_usd": 0.5
+  },
+  "limitations": [
+    "Small same-family assistant panel; not a human taste benchmark.",
+    "One blind preference can be wrong, and residual API disagreements remain.",
+    "Training reward is not proof of improvement; inspect held-out art."
+  ],
+  "checkpoint_monitoring": [
+    {
+      "checked_at": "2026-12-28T10:38:35.856381+00:00",
+      "run": "sketch-art-run-001",
+      "checkpoint_step": 4,
+      "completed_updates_before_pause": 6,
+      "durable_checkpoint_step": 4,
+      "decision": "paused_judge_disagreement",
+      "report": "art-runs/watch-step4-20261228/final-report.json",
+      "training_valid": 109,
+      "training_attempts": 120,
+      "heldout": {
+        "prompts": 8,
+        "attempts_per_model": 16,
+        "trained_valid": 11,
+        "base_valid": 13,
+        "trained_reward": 0.5883083781247623,
+        "base_reward": 0.6705383369518251,
+        "both_valid_pairs": 9,
+        "both_valid_mean_reward_gap": -0.02254826430202607,
+        "failures": {
+          "invalid path fields": 1,
+          "truncated response": 3,
+          "unparseable geometry": 1
+        }
+      },
+      "rejected_reviewers": [
+        {
+          "identity": "watch4_blind_b",
+          "controls_correct": 2,
+          "controls_total": 3,
+          "failure": "Mistook the second of two byte-identical book images for a blank canvas."
+        },
+        {
+          "identity": "watch4_blind_c",
+          "controls_correct": 2,
+          "controls_total": 3,
+          "failure": "Mistook the second of two byte-identical book images for a blank canvas."
+        }
+      ],
+      "bounded_retry": {
+        "description": "All sixteen pairs redistributed into three shorter blind packets; every image inspected individually. Original passing reviewer retained. Failed reviews preserved.",
+        "reviewer_checks": {
+          "1": {
+            "controls_correct": 3,
+            "controls_total": 3,
+            "order_consistent": true
+          },
+          "2": {
+            "controls_correct": 3,
+            "controls_total": 3,
+            "order_consistent": true
+          },
+          "3": {
+            "controls_correct": 3,
+            "controls_total": 3,
+            "order_consistent": true
+          }
+        },
+        "both_valid_consensus": {
+          "disagree": 2,
+          "trained": 3,
+          "base": 4
+        }
+      },
+      "direct_judge_check": {
+        "checked_at": 1798454257.7559159,
+        "protocol": "openverify-sketch-v5",
+        "prompt_hash": "c5b8ce330785218da4ad4976703171d688e003f4cd4db969174e13167cfc7ca1",
+        "comparisons": [
+          {
+            "key": "heldout-animals-00-sample1",
+            "panel_choice": "base",
+            "api_choice": "base",
+            "agreement": true,
+            "gap": -0.029783971398105735
+          },
+          {
+            "key": "heldout-desk_setups-00-sample0",
+            "panel_choice": "base",
+            "api_choice": "trained",
+            "agreement": false,
+            "gap": 0.06438635890903044
+          },
+          {
+            "key": "heldout-landscapes-00-sample0",
+            "panel_choice": "trained",
+            "api_choice": "base",
+            "agreement": false,
+            "gap": -0.19504522225328125
+          },
+          {
+            "key": "heldout-scientific_objects-00-sample0",
+            "panel_choice": "base",
+            "api_choice": "base",
+            "agreement": true,
+            "gap": -0.1177902136150405
+          },
+          {
+            "key": "heldout-scientific_objects-00-sample1",
+            "panel_choice": "base",
+            "api_choice": "base",
+            "agreement": true,
+            "gap": -0.1140305200642242
+          }
+        ],
+        "consensus_pairs": 5,
+        "agreement": 0.6,
+        "api_calls": 145,
+        "rejected_grades": 1,
+        "controls": {
+          "passed": true,
+          "checks": {
+            "sketch-book/blank": true,
+            "sketch-book/wrong_subject": true,
+            "position_bias": true,
+            "identical_consistency": true,
+            "repeatability": true,
+            "discrimination": true
+          },
+          "control_margins": {
+            "sketch-book/blank": 0.9957184830281267,
+            "sketch-book/wrong_subject": 0.8188365079115707
+          },
+          "position_bias": -0.030758719241508997,
+          "max_position_bias": 0.11837505051932952,
+          "identical_gap": 3.273220286481582e-06,
+          "repeat_std": 0.017748412402418694,
+          "discrimination_rate": 1
+        },
+        "passed": false,
+        "kind": "checkpoint_monitoring_diagnostic"
+      },
+      "limitations": [
+        "Five clear pairs across four briefs are a small sample, not a new general calibration benchmark.",
+        "A reliable subagent panel is not human ground truth; reviewers share a model family.",
+        "Rendering failures are retained. Uncheckpointed updates 5 and 6 remain in history but cannot be resumed."
+      ],
+      "resume_requires": "Do not restart from the old startup approval alone. Resolve the current judge-alignment failure with fresh representative artwork validation, matching hashes and passing art controls; preserve all previous failures. Technical training remains blocked."
+    }
+  ],
+  "fresh_calibration_attempts": [
+    {
+      "checked_at": "2026-12-28T11:40:00.314509+00:00",
+      "kind": "fresh_current_policy_diagnostic",
+      "report": "art-runs/fresh-art-calibration-20261228/report.json",
+      "decision": "halted_reviewer_reliability",
+      "training_updates": 0,
+      "briefs": 16,
+      "themes": 8,
+      "attempts": 80,
+      "valid": 80,
+      "group_size": 5,
+      "planned_blind_pairs": 32,
+      "reviewers_completed": 9,
+      "reviewer_checks": {
+        "group-1-a": {
+          "controls_correct": 3,
+          "controls_total": 3,
+          "order_consistent": true
+        },
+        "group-1-b": {
+          "controls_correct": 3,
+          "controls_total": 3,
+          "order_consistent": true
+        },
+        "group-2-a": {
+          "controls_correct": 3,
+          "controls_total": 3,
+          "order_consistent": true
+        },
+        "group-2-b": {
+          "controls_correct": 3,
+          "controls_total": 3,
+          "order_consistent": true
+        },
+        "group-3-a": {
+          "controls_correct": 2,
+          "controls_total": 3,
+          "order_consistent": true
+        },
+        "group-3-b": {
+          "controls_correct": 3,
+          "controls_total": 3,
+          "order_consistent": true
+        },
+        "group-4-a": {
+          "controls_correct": 2,
+          "controls_total": 3,
+          "order_consistent": true
+        },
+        "group-4-b": {
+          "controls_correct": 3,
+          "controls_total": 3,
+          "order_consistent": true
+        },
+        "group-5-a": {
+          "controls_correct": 3,
+          "controls_total": 3,
+          "order_consistent": true
+        }
+      },
+      "failed_reviewers": [
+        "group-3-a",
+        "group-4-a"
+      ],
+      "api_controls_passed": true,
+      "api_control_calls": 120,
+      "api_groups_completed": 2,
+      "api_groups_planned": 16,
+      "api_grading_call_totals": null,
+      "api_alignment": null,
+      "notes": [
+        "No original reviewer or failed drawing was replaced.",
+        "Incomplete API grading call totals are unknown, not zero; no alignment score is inferred from the partial run.",
+        "Fresh briefs explicitly repeated the simple-sketch style and yielded sparser art than the earlier held-out set; they cannot erase the earlier harder-brief failure."
+      ]
+    }
+  ],
+  "presentation_control_test": {
+    "report": "art-runs/presentation-check-20261228/report.json",
+    "passed": false,
+    "kind": "delivery_controls_only",
+    "total_judgments": 16,
+    "correct": 15,
+    "reviewers": {
+      "a": {
+        "correct": 8,
+        "total": 8,
+        "reverse_consistent": true
+      },
+      "b": {
+        "correct": 7,
+        "total": 8,
+        "reverse_consistent": false
+      }
+    },
+    "method": "Both candidates displayed together in a single HTML-rendered screenshot, with labels outside the original artwork.",
+    "failure": "One reviewer called both panels blank in the reversed book-versus-blank pair, although the screenshot visibly contains the book.",
+    "training_resume_approved": false,
+    "artistic_alignment_measured": false
+  },
+  "review_recording_investigation": {
+    "checked_at": "2026-12-28T12:28:01.270721+00:00",
+    "trials": [
+      {
+        "report": "art-runs/immediate-review-check-20261228/report.json",
+        "method": "immediate-case-recording-controls",
+        "passed": false,
+        "correct": 15,
+        "total": 16,
+        "reviewers": {
+          "a": {
+            "correct": 8,
+            "total": 8,
+            "reverse_consistent": true,
+            "binding_verified": true
+          },
+          "b": {
+            "correct": 7,
+            "total": 8,
+            "reverse_consistent": false,
+            "binding_verified": true
+          }
+        },
+        "failure": "The reversed book-versus-blank case was reported as two blank panels.",
+        "artistic_alignment_measured": false,
+        "training_resume_approved": false,
+        "recording_bindings_verified": true,
+        "artwork_pixel_identity_verified": null,
+        "unique_screenshot_bytes": null,
+        "checked_at": 1798460333.1724489
+      },
+      {
+        "report": "art-runs/unique-caption-check-20261228/report.json",
+        "method": "unique-caption-case-bound-controls",
+        "passed": false,
+        "correct": 15,
+        "total": 16,
+        "reviewers": {
+          "a": {
+            "correct": 8,
+            "total": 8,
+            "reverse_consistent": true,
+            "binding_verified": true
+          },
+          "b": {
+            "correct": 7,
+            "total": 8,
+            "reverse_consistent": false,
+            "binding_verified": true
+          }
+        },
+        "failure": "The reversed book-versus-blank case was reported as two blank panels.",
+        "artistic_alignment_measured": false,
+        "training_resume_approved": false,
+        "recording_bindings_verified": true,
+        "artwork_pixel_identity_verified": true,
+        "unique_screenshot_bytes": 16,
+        "checked_at": 1798460738.7787716
+      }
+    ],
+    "replacement_reviewers": 0,
+    "tinker_api_calls": 0,
+    "training_updates": 0,
+    "cause_proven": false,
+    "conclusion": "Immediate case-bound recording and unique neutral screenshot captions did not resolve the perception error. No artistic calibration or training resume is approved. Earlier failures remain unchanged."
+  },
+  "human_preference_collection": {
+    "status": "awaiting_human_preferences",
+    "url": "https://ink-lab-training.safe-goby-3186.chatgpt.site/review",
+    "packet": "art-runs/human-preferences-v1/private-manifest.json",
+    "human_report": "art-runs/human-preferences-v1/human-report.json",
+    "artwork_pairs": 16,
+    "themes": 8,
+    "fixed_controls": 3,
+    "reversed_repeats": 1,
+    "split": "development_only",
+    "source_cohorts": {
+      "active_prompt_distribution": 8,
+      "explicit_simple_style_development": 8
+    },
+    "no_new_generation": true,
+    "training_resume_approved": false,
+    "artistic_alignment_measured": false,
+    "note": "Votes are private per signed-in reviewer. Preserve first choices and revisions. This development round cannot erase previous failures or authorize resume; independent representative validation is still required."
+  },
+  "user_direction_revision": {
+    "date": "2026-12-28",
+    "direction": "Minimal ink or pencil art, barely any text; no arrows by default. Some detailed sketches are welcome.",
+    "source_board": "https://www.pinterest.com/albharath1305/art/",
+    "declared_pins": 146,
+    "visually_reviewed_pins": 25,
+    "coverage_complete": false,
+    "access_limitation": "Public first page available; pagination returned HTTP 403. Browser connection and research-tool access failed.",
+    "direction_document": "MINIMAL_ART_DIRECTION.md",
+    "draft_briefs": "minimal_art_v6_draft.json",
+    "draft_system_prompt": "minimal_art_v6_system.txt",
+    "draft_brief_count": 32,
+    "draft_prompt_sha256": "3e55267c26b480b7b9bd944de373ee8451db4b9e4ceb1ea0b3c51b2f44ec923a",
+    "status": "development_direction_only_not_calibrated",
+    "completed_human_packet": "human-preferences-v1",
+    "completed_human_packet_controls_pass": true,
+    "human_votes_remain_private": true,
+    "existing_frozen_protocols_changed": false,
+    "tinker_calls": 0,
+    "training_resume_approved": false,
+    "note": "The new user direction supersedes the older assumption that all hatching must be banned. Preserve old reviews and failures; do not resume v5 merely because the human controls passed. A new direction requires a separate frozen recipe, baseline and representative independent validation."
+  }
+}

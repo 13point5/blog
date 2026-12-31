@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local art training environments, credentials, and generated experiments
+.venv*/
+__pycache__/
+.pytest_cache/
+/art-runs/
+/.secrets/

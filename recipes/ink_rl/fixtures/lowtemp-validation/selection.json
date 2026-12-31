@@ -1,0 +1,11 @@
+{
+  "ids": [
+    "train-00-icon",
+    "train-02-cover",
+    "train-04-icon"
+  ],
+  "seed": 8341,
+  "selection": "First candidate is the control anchor; first prompt supplies all five ranking candidates. IDs and seeds fixed before generation.",
+  "protocol": "ink-pointwise-lowtemp-v1",
+  "judge_temperature": 0.3
+}

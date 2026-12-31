@@ -1,0 +1,9 @@
+{
+  "calibration": "Existing design/paper-and-ink blog art and a five-candidate base-policy icon group.",
+  "validation": "First unselected candidate from each of three prompts in the pre-update calibration batch. This exposed paired position bias and became a challenge set for later protocol changes.",
+  "control_images": "Blank and seeded scribble test canvases generated locally.",
+  "external_images": false,
+  "source_revision": "4a5dd3e1fcec5e4ec2baa428769f05523b943593",
+  "final-validation": "First candidates on three additional prompts from that batch. Originally fresh for pointwise temperature 1; retained as a challenge set after that protocol failed.",
+  "lowtemp-validation": "Fresh base samples from v3 train-00-icon, train-02-cover and train-04-icon, fixed seed 8341 plus prompt index. First candidates are controls; all five first-prompt draws enter ranking. Generated after freezing temperature 0.3; no candidate chosen by judge score."
+}

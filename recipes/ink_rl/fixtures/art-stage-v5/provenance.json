@@ -1,0 +1,6 @@
+{
+  "dataset": "v5-art",
+  "known_controls": true,
+  "scope": "illustration",
+  "note": "User blog vectors rendered for known semantic controls; not training targets. Technical failures are not approved by this audit."
+}

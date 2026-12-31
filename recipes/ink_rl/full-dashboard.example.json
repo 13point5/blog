@@ -1,0 +1,33 @@
+{
+  "runs": [
+    "sketch-art-run-001"
+  ],
+  "baseline": "sketch-art-baseline",
+  "dataset": {
+    "train": 384,
+    "heldout": 24
+  },
+  "probe_size": 8,
+  "evaluation_prefix": "sketch-art-run-",
+  "target": 96,
+  "supervised": true,
+  "state": "checking judge",
+  "preview_dir": "sketch-preview-v5",
+  "panel_file": "sketch-panel-v2/summary.json",
+  "calibration_file": "sketch-results-v2/report.json",
+  "audit_file": "judge-art-stage-startup.json",
+  "next_dataset_file": "art-prompts-v5.json",
+  "stage_note": "Artwork stage \u00b7 technical training paused for judge calibration",
+  "references": [],
+  "planned_config": {
+    "dataset": "v5-art",
+    "steps": 96,
+    "group_size": 5,
+    "prompts_per_step": 4,
+    "rank": 32,
+    "learning_rate": 4e-05,
+    "judge_protocol": "openverify-sketch-v5",
+    "verifier_repeats": 2,
+    "max_tokens": 32768
+  }
+}

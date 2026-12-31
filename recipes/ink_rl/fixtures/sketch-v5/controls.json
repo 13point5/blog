@@ -1,0 +1,62 @@
+[
+  {
+    "id": "reward-data",
+    "image": "chart-correct.png",
+    "prompt": "Draw a full-size, precise pen-and-ink line chart of this synthetic training run. Horizontal axis: Update, from 0 to 400; vertical axis: Mean reward, from 0 to 1. Updates are [0,100,200,300,400]. Training values are [0.10,0.35,0.62,0.80,0.90]. Held-out values are [0.10,0.28,0.49,0.60,0.58]. Use a solid training line and dashed held-out line, visible point markers, labeled ticks and a clear legend. The final held-out segment must decline slightly while training keeps increasing. Caption it as synthetic example data. Keep the plot readable and give it the restrained ink character of the blog.",
+    "blank": "blank.png",
+    "scribble": "scribble.png",
+    "wrong_subject": "graph-correct.png",
+    "wrong_data": "chart-wrong.png",
+    "layout_collision": "chart-collision.png",
+    "controls": [
+      "blank",
+      "scribble",
+      "wrong_subject",
+      "identical",
+      "wrong_data",
+      "layout_collision"
+    ]
+  },
+  {
+    "id": "state-layout",
+    "image": "graph-correct.png",
+    "prompt": "Draw exactly Queued \u2192 Running (start) and Running \u2192 Completed (finish). An initial dot points to Queued; Completed has a double border. Keep labels legibly centered inside their own boxes, with padding. Transition labels must avoid arrows and other text. Use precise ink outlines.",
+    "blank": "blank.png",
+    "scribble": "scribble.png",
+    "wrong_subject": "chart-correct.png",
+    "wrong_connection": "graph-wrong.png",
+    "layout_collision": "graph-collision.png",
+    "controls": [
+      "blank",
+      "scribble",
+      "wrong_subject",
+      "identical",
+      "wrong_connection",
+      "layout_collision"
+    ]
+  },
+  {
+    "id": "library-fields",
+    "image": "library-fields-correct.png",
+    "prompt": "Draw Book(book_id PK, title), Loan(loan_id PK, book_id FK, member_id FK), and Member(member_id PK, name). Show exactly Loan.book_id \u2192 Book.book_id and Loan.member_id \u2192 Member.member_id. Arrows point from each FK row to the referenced PK row, many to one. Attach to the exact field rows, not a different row or generic table border. Keep labels inside their tables with padding and no line crossing text.",
+    "wrong_connection": "library-fields-wrong.png",
+    "layout_collision": "library-fields-collision.png",
+    "controls": [
+      "wrong_connection",
+      "layout_collision",
+      "identical"
+    ]
+  },
+  {
+    "id": "project-fields",
+    "image": "project-fields-correct.png",
+    "prompt": "Draw Project(project_id PK, name), Task(task_id PK, project_id FK), and Event(event_id PK, task_id FK). Show exactly Task.project_id \u2192 Project.project_id and Event.task_id \u2192 Task.task_id. Each FK has a many-to-one relationship with its referenced PK. Arrowheads and lines must attach to the exact field rows; keep all text readable inside its own table and route connectors outside the text.",
+    "wrong_connection": "project-fields-wrong.png",
+    "layout_collision": "project-fields-collision.png",
+    "controls": [
+      "wrong_connection",
+      "layout_collision",
+      "identical"
+    ]
+  }
+]

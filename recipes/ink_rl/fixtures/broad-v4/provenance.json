@@ -1,0 +1,6 @@
+{
+  "dataset": "v4",
+  "known_controls": true,
+  "seed": 713,
+  "note": "Procedural fixtures with known numerical, arrow-direction and text-overlap defects. Not model held-out art."
+}

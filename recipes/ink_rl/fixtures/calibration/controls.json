@@ -1,0 +1,18 @@
+[
+  {
+    "id": "site-cover",
+    "prompt": "An owl watches a vintage computer draw a flowchart beside a rising reward curve.. Format: cover.",
+    "image": "site-cover.png",
+    "blank": "site-cover-blank.png",
+    "scribble": "site-cover-scribble.png",
+    "wrong_subject": "wrong-subject.png"
+  },
+  {
+    "id": "site-icon",
+    "prompt": "A vintage computer terminal.. Format: icon.",
+    "image": "site-icon.png",
+    "blank": "site-icon-blank.png",
+    "scribble": "site-icon-scribble.png",
+    "wrong_subject": "wrong-subject.png"
+  }
+]
