@@ -21,11 +21,6 @@ export const metadata: Metadata = {
   description:
     "Applied Researcher on the post-training team at Chakra Labs. Building RL environments for foundation labs.",
   metadataBase: new URL("https://www.sriraam.me"),
-  icons: {
-    icon: "/zoro.png",
-    shortcut: "/zoro.png",
-    apple: "/zoro.png",
-  },
   openGraph: {
     title: "sriraam",
     description:
